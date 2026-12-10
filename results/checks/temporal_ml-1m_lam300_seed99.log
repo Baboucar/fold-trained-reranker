@@ -1,0 +1,16 @@
+=== head trained on folds of the random remaining items
+fold 0: 3051 lists; fold EASE HR@10 of the removed item 24.87; 19s
+fold 1: 3069 lists; fold EASE HR@10 of the removed item 24.87; 23s
+fold 2: 3034 lists; fold EASE HR@10 of the removed item 24.60; 27s
+fold 3: 2970 lists; fold EASE HR@10 of the removed item 24.17; 31s
+fold 4: 3065 lists; fold EASE HR@10 of the removed item 24.50; 35s
+random item Q: EASE HR@10 25.41; EASE + head 25.99; head - EASE +0.58 (SE 0.23); 81s
+latest item L: EASE HR@10 9.88; EASE + head 10.33; head - EASE +0.45 (SE 0.18); 81s
+=== head trained on folds of the most recent remaining items
+fold 0: 1985 lists; fold EASE HR@10 of the removed item 9.95; 85s
+fold 1: 2091 lists; fold EASE HR@10 of the removed item 11.46; 89s
+fold 2: 2232 lists; fold EASE HR@10 of the removed item 12.53; 93s
+fold 3: 2416 lists; fold EASE HR@10 of the removed item 14.62; 98s
+fold 4: 2518 lists; fold EASE HR@10 of the removed item 16.34; 104s
+random item Q: EASE HR@10 25.41; EASE + head 22.86; head - EASE -2.55 (SE 0.44); 154s
+latest item L: EASE HR@10 9.88; EASE + head 11.18; head - EASE +1.29 (SE 0.31); 154s
