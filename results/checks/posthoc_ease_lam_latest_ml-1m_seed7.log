@@ -1,0 +1,7 @@
+ml-1m: order by time; split seed 7; 6040 users; training data only
+lam 10     random item Q: EASE HR@10 20.17; most recent item L: EASE HR@10 9.09; 24s
+lam 30     random item Q: EASE HR@10 22.28; most recent item L: EASE HR@10 9.40; 53s
+lam 100    random item Q: EASE HR@10 24.19; most recent item L: EASE HR@10 9.93; 87s
+lam 300    random item Q: EASE HR@10 25.88; most recent item L: EASE HR@10 10.12; 113s
+lam 1000   random item Q: EASE HR@10 25.99; most recent item L: EASE HR@10 9.70; 136s
+lam 3000   random item Q: EASE HR@10 24.44; most recent item L: EASE HR@10 9.27; 159s

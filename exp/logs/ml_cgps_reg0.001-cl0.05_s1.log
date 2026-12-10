@@ -1,0 +1,63 @@
+<python-env>/lib/python3.10/site-packages/torch/cuda/__init__.py:716: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+graph product: sym; max |diff| vs COO kernel (value, gradient) = 1.5e-07
+[ml_cgps_reg0.001-cl0.05_s1] model=lgn users=6040 items=3706 train_rows=988129 params=0.624M seed=1 val=1 layers=3 cl=0.05 cl_sep=1 reg=0.001 wd=0.0 lr=0.001 batch=2048 code=c2ac76da5c75
+ep 001 | loss=1.0679 main=0.6930 cl=7.4775 | 12s
+ep 002 | loss=1.0473 main=0.6930 cl=7.0656 | 12s
+ep 003 | loss=1.0390 main=0.6930 cl=6.8999 | 12s
+ep 004 | loss=1.0339 main=0.6930 cl=6.7967 | 12s
+ep 005 | loss=1.0304 main=0.6930 cl=6.7259 | 12s | val HR=0.0919 NDCG=0.0391 full HR=0.0013 | test HR=0.0881 NDCG=0.0383  *best  *best-full
+ep 006 | loss=1.0276 main=0.6930 cl=6.6692 | 12s
+ep 007 | loss=1.0253 main=0.6930 cl=6.6240 | 12s
+ep 008 | loss=1.0236 main=0.6930 cl=6.5890 | 12s
+ep 009 | loss=1.0221 main=0.6930 cl=6.5593 | 12s
+ep 010 | loss=1.0208 main=0.6929 cl=6.5333 | 12s | val HR=0.0826 NDCG=0.0348 full HR=0.0005 | test HR=0.0810 NDCG=0.0344
+ep 011 | loss=1.0196 main=0.6929 cl=6.5097 | 12s
+ep 012 | loss=1.0188 main=0.6929 cl=6.4920 | 12s
+ep 013 | loss=1.0179 main=0.6929 cl=6.4734 | 12s
+ep 014 | loss=1.0171 main=0.6929 cl=6.4575 | 12s
+ep 015 | loss=1.0163 main=0.6929 cl=6.4427 | 12s | val HR=0.0801 NDCG=0.0329 full HR=0.0007 | test HR=0.0813 NDCG=0.0336
+ep 016 | loss=1.0157 main=0.6929 cl=6.4300 | 12s
+ep 017 | loss=1.0152 main=0.6929 cl=6.4198 | 12s
+ep 018 | loss=1.0146 main=0.6929 cl=6.4070 | 12s
+ep 019 | loss=1.0141 main=0.6929 cl=6.3962 | 12s
+ep 020 | loss=1.0135 main=0.6929 cl=6.3852 | 12s | val HR=0.0773 NDCG=0.0315 full HR=0.0010 | test HR=0.0757 NDCG=0.0310
+ep 021 | loss=1.0132 main=0.6929 cl=6.3788 | 12s
+ep 022 | loss=1.0128 main=0.6929 cl=6.3703 | 12s
+ep 023 | loss=1.0124 main=0.6929 cl=6.3621 | 12s
+ep 024 | loss=1.0120 main=0.6929 cl=6.3539 | 12s
+ep 025 | loss=1.0117 main=0.6929 cl=6.3471 | 12s | val HR=0.0732 NDCG=0.0302 full HR=0.0010 | test HR=0.0747 NDCG=0.0307
+ep 026 | loss=1.0114 main=0.6929 cl=6.3414 | 12s
+ep 027 | loss=1.0110 main=0.6929 cl=6.3339 | 12s
+ep 028 | loss=1.0107 main=0.6928 cl=6.3268 | 12s
+ep 029 | loss=1.0105 main=0.6928 cl=6.3222 | 12s
+ep 030 | loss=1.0102 main=0.6928 cl=6.3167 | 12s | val HR=0.0707 NDCG=0.0290 full HR=0.0007 | test HR=0.0724 NDCG=0.0299
+ep 031 | loss=1.0099 main=0.6928 cl=6.3116 | 12s
+ep 032 | loss=1.0097 main=0.6928 cl=6.3068 | 12s
+ep 033 | loss=1.0094 main=0.6928 cl=6.3009 | 12s
+ep 034 | loss=1.0092 main=0.6928 cl=6.2968 | 12s
+ep 035 | loss=1.0090 main=0.6928 cl=6.2923 | 12s | val HR=0.0705 NDCG=0.0289 full HR=0.0005 | test HR=0.0730 NDCG=0.0302
+ep 036 | loss=1.0088 main=0.6928 cl=6.2870 | 12s
+ep 037 | loss=1.0086 main=0.6928 cl=6.2831 | 12s
+ep 038 | loss=1.0084 main=0.6928 cl=6.2790 | 12s
+ep 039 | loss=1.0081 main=0.6928 cl=6.2738 | 12s
+ep 040 | loss=1.0080 main=0.6928 cl=6.2710 | 12s | val HR=0.0680 NDCG=0.0281 full HR=0.0007 | test HR=0.0733 NDCG=0.0301
+ep 041 | loss=1.0078 main=0.6928 cl=6.2672 | 12s
+ep 042 | loss=1.0076 main=0.6928 cl=6.2640 | 12s
+ep 043 | loss=1.0075 main=0.6928 cl=6.2607 | 12s
+ep 044 | loss=1.0072 main=0.6928 cl=6.2550 | 12s
+ep 045 | loss=1.0071 main=0.6927 cl=6.2529 | 12s | val HR=0.0687 NDCG=0.0279 full HR=0.0007 | test HR=0.0742 NDCG=0.0305
+ep 046 | loss=1.0069 main=0.6927 cl=6.2480 | 12s
+ep 047 | loss=1.0068 main=0.6927 cl=6.2456 | 12s
+ep 048 | loss=1.0066 main=0.6927 cl=6.2419 | 12s
+ep 049 | loss=1.0064 main=0.6927 cl=6.2390 | 12s
+ep 050 | loss=1.0062 main=0.6927 cl=6.2347 | 12s | val HR=0.0656 NDCG=0.0269 full HR=0.0005 | test HR=0.0728 NDCG=0.0302
+ep 051 | loss=1.0062 main=0.6927 cl=6.2337 | 12s
+ep 052 | loss=1.0059 main=0.6927 cl=6.2279 | 12s
+ep 053 | loss=1.0059 main=0.6927 cl=6.2271 | 12s
+ep 054 | loss=1.0057 main=0.6927 cl=6.2236 | 12s
+ep 055 | loss=1.0056 main=0.6927 cl=6.2207 | 12s | val HR=0.0657 NDCG=0.0268 full HR=0.0003 | test HR=0.0704 NDCG=0.0294
+early stop: no validation gain for 10 evaluations
+<python-env>/lib/python3.10/site-packages/torch/cuda/__init__.py:716: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+FINAL [ml_cgps_reg0.001-cl0.05_s1] best_ep=5 sampled HR@10=0.0881 NDCG@10=0.0383 | full-rank (ep 5) HR@10=0.0013 NDCG@10=0.0005 HR@20=0.0041 NDCG@20=0.0012 | 11.7s/epoch | status=completed stop=early_stop

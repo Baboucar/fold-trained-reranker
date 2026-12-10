@@ -1,0 +1,3 @@
+GF-CF on pinterest-20: 55187 users, 9916 items, 1353207 training pairs; smallest of the 256 singular values 0.3195; built in 14s
+validation  full ranking HR@10 11.03 NDCG@10 5.69 | sampled HR@10 90.52 NDCG@10 62.55
+test        full ranking HR@10 7.46 NDCG@10 3.76 | sampled HR@10 88.27 NDCG@10 57.44

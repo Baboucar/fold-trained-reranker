@@ -1,0 +1,15 @@
+graph filter: a=0.5 b=1.0 c=0.25 lam=-0.5 K=200; item-item operator 59154700 non-zeros; table 2.45 GB; built in 97s
+
+dev_gow_x0.full.pt (layers 3, layer 0 in the read-out: 0); validation, full ranking; 40s
+  encoder        HR@10  16.08   NDCG@10   9.31
+  filter         HR@10  18.21   NDCG@10  10.53
+  z(enc)+0.25g   HR@10  18.35   NDCG@10  10.70
+  z(enc)+0.5g    HR@10  18.72   NDCG@10  10.87
+  z(enc)+1g      HR@10  18.70   NDCG@10  10.86
+  z(enc)+2g      HR@10  18.53   NDCG@10  10.79
+  z(enc)+4g      HR@10  18.40   NDCG@10  10.67
+  enc+0.05g      HR@10  17.07   NDCG@10   9.93
+  enc+0.1g       HR@10  17.65   NDCG@10  10.28
+  enc+0.2g       HR@10  18.26   NDCG@10  10.64
+  enc+0.5g       HR@10  18.60   NDCG@10  10.82
+  enc+1g         HR@10  18.61   NDCG@10  10.80

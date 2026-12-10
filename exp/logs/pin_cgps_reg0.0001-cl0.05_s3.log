@@ -1,0 +1,120 @@
+<python-env>/lib/python3.10/site-packages/torch/cuda/__init__.py:716: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+run_exp.py:216: UserWarning: Sparse CSR tensor support is in beta state. If you miss a functionality in the sparse tensor support, please submit a feature request to https://github.com/pytorch/pytorch/issues. (Triggered internally at /opt/conda/conda-bld/pytorch_1729647327489/work/aten/src/ATen/SparseCsrTensorImpl.cpp:53.)
+  csr = adj.to_sparse_csr()
+graph product: csr; max |diff| vs COO kernel (value, gradient) = 1.8e-07
+[pin_cgps_reg0.0001-cl0.05_s3] model=lgn users=55187 items=9916 train_rows=1353207 params=4.167M seed=3 val=1 layers=3 cl=0.05 cl_sep=1 reg=0.0001 wd=0.0 lr=0.001 batch=2048 code=c2ac76da5c75
+ep 001 | loss=1.0195 main=0.6835 cl=6.7161 | 22s
+ep 002 | loss=0.9689 main=0.6483 cl=6.4081 | 21s
+ep 003 | loss=0.9221 main=0.6035 cl=6.3657 | 22s
+ep 004 | loss=0.8791 main=0.5593 cl=6.3852 | 22s
+ep 005 | loss=0.8272 main=0.5035 cl=6.4609 | 22s | val HR=0.5083 NDCG=0.3415 full HR=0.0595 | test HR=0.4663 NDCG=0.3032  *best  *best-full
+ep 006 | loss=0.7793 main=0.4486 cl=6.5974 | 22s
+ep 007 | loss=0.7195 main=0.3735 cl=6.8971 | 22s
+ep 008 | loss=0.6442 main=0.2792 cl=7.2699 | 22s
+ep 009 | loss=0.5870 main=0.2127 cl=7.4510 | 21s
+ep 010 | loss=0.5549 main=0.1776 cl=7.5057 | 21s | val HR=0.8206 NDCG=0.5533 full HR=0.0870 | test HR=0.7910 NDCG=0.5049  *best  *best-full
+ep 011 | loss=0.5259 main=0.1432 cl=7.6076 | 21s
+ep 012 | loss=0.4881 main=0.1011 cl=7.6896 | 21s
+ep 013 | loss=0.4670 main=0.0818 cl=7.6479 | 21s
+ep 014 | loss=0.4570 main=0.0743 cl=7.5946 | 22s
+ep 015 | loss=0.4503 main=0.0700 cl=7.5427 | 22s | val HR=0.9046 NDCG=0.6168 full HR=0.0974 | test HR=0.8805 NDCG=0.5665  *best  *best-full
+ep 016 | loss=0.4450 main=0.0672 cl=7.4911 | 22s
+ep 017 | loss=0.4403 main=0.0647 cl=7.4430 | 22s
+ep 018 | loss=0.4368 main=0.0631 cl=7.4002 | 22s
+ep 019 | loss=0.4337 main=0.0620 cl=7.3596 | 22s
+ep 020 | loss=0.4308 main=0.0607 cl=7.3228 | 22s | val HR=0.9051 NDCG=0.6215 full HR=0.0995 | test HR=0.8773 NDCG=0.5663  *best  *best-full
+ep 021 | loss=0.4278 main=0.0593 cl=7.2877 | 21s
+ep 022 | loss=0.4255 main=0.0585 cl=7.2550 | 21s
+ep 023 | loss=0.4229 main=0.0573 cl=7.2252 | 21s
+ep 024 | loss=0.4208 main=0.0564 cl=7.1977 | 21s
+ep 025 | loss=0.4186 main=0.0554 cl=7.1707 | 21s | val HR=0.9021 NDCG=0.6216 full HR=0.1019 | test HR=0.8711 NDCG=0.5643  *best-full
+ep 026 | loss=0.4168 main=0.0547 cl=7.1464 | 21s
+ep 027 | loss=0.4152 main=0.0542 cl=7.1224 | 21s
+ep 028 | loss=0.4134 main=0.0533 cl=7.1005 | 21s
+ep 029 | loss=0.4115 main=0.0524 cl=7.0785 | 21s
+ep 030 | loss=0.4104 main=0.0522 cl=7.0582 | 21s | val HR=0.8989 NDCG=0.6213 full HR=0.1027 | test HR=0.8659 NDCG=0.5629  *best-full
+ep 031 | loss=0.4091 main=0.0518 cl=7.0367 | 22s
+ep 032 | loss=0.4076 main=0.0511 cl=7.0175 | 22s
+ep 033 | loss=0.4056 main=0.0501 cl=6.9980 | 22s
+ep 034 | loss=0.4042 main=0.0495 cl=6.9797 | 22s
+ep 035 | loss=0.4035 main=0.0495 cl=6.9616 | 22s | val HR=0.8955 NDCG=0.6198 full HR=0.1033 | test HR=0.8597 NDCG=0.5606  *best-full
+ep 036 | loss=0.4022 main=0.0490 cl=6.9439 | 22s
+ep 037 | loss=0.4007 main=0.0482 cl=6.9271 | 22s
+ep 038 | loss=0.3993 main=0.0475 cl=6.9106 | 22s
+ep 039 | loss=0.3985 main=0.0474 cl=6.8943 | 22s
+ep 040 | loss=0.3972 main=0.0468 cl=6.8787 | 22s | val HR=0.8908 NDCG=0.6169 full HR=0.1031 | test HR=0.8521 NDCG=0.5578
+ep 041 | loss=0.3962 main=0.0464 cl=6.8635 | 21s
+ep 042 | loss=0.3954 main=0.0463 cl=6.8485 | 22s
+ep 043 | loss=0.3938 main=0.0453 cl=6.8349 | 22s
+ep 044 | loss=0.3930 main=0.0451 cl=6.8197 | 22s
+ep 045 | loss=0.3921 main=0.0447 cl=6.8062 | 22s | val HR=0.8851 NDCG=0.6141 full HR=0.1033 | test HR=0.8439 NDCG=0.5547  *best-full
+ep 046 | loss=0.3915 main=0.0447 cl=6.7930 | 22s
+ep 047 | loss=0.3901 main=0.0439 cl=6.7792 | 22s
+ep 048 | loss=0.3894 main=0.0438 cl=6.7649 | 22s
+ep 049 | loss=0.3883 main=0.0432 cl=6.7524 | 22s
+ep 050 | loss=0.3876 main=0.0431 cl=6.7400 | 22s | val HR=0.8785 NDCG=0.6104 full HR=0.1043 | test HR=0.8345 NDCG=0.5504  *best-full
+ep 051 | loss=0.3867 main=0.0427 cl=6.7272 | 21s
+ep 052 | loss=0.3859 main=0.0424 cl=6.7163 | 22s
+ep 053 | loss=0.3848 main=0.0418 cl=6.7037 | 22s
+ep 054 | loss=0.3840 main=0.0414 cl=6.6917 | 21s
+ep 055 | loss=0.3837 main=0.0416 cl=6.6808 | 22s | val HR=0.8713 NDCG=0.6073 full HR=0.1038 | test HR=0.8249 NDCG=0.5458
+ep 056 | loss=0.3826 main=0.0410 cl=6.6698 | 21s
+ep 057 | loss=0.3820 main=0.0408 cl=6.6587 | 21s
+ep 058 | loss=0.3812 main=0.0405 cl=6.6479 | 21s
+ep 059 | loss=0.3807 main=0.0403 cl=6.6377 | 21s
+ep 060 | loss=0.3795 main=0.0396 cl=6.6273 | 21s | val HR=0.8636 NDCG=0.6033 full HR=0.1048 | test HR=0.8139 NDCG=0.5413  *best-full
+ep 061 | loss=0.3791 main=0.0396 cl=6.6174 | 22s
+ep 062 | loss=0.3784 main=0.0394 cl=6.6073 | 22s
+ep 063 | loss=0.3776 main=0.0390 cl=6.5978 | 22s
+ep 064 | loss=0.3774 main=0.0391 cl=6.5870 | 22s
+ep 065 | loss=0.3762 main=0.0383 cl=6.5777 | 22s | val HR=0.8552 NDCG=0.5991 full HR=0.1048 | test HR=0.8037 NDCG=0.5363
+ep 066 | loss=0.3762 main=0.0387 cl=6.5681 | 22s
+ep 067 | loss=0.3752 main=0.0381 cl=6.5589 | 22s
+ep 068 | loss=0.3745 main=0.0377 cl=6.5505 | 22s
+ep 069 | loss=0.3742 main=0.0378 cl=6.5411 | 22s
+ep 070 | loss=0.3733 main=0.0373 cl=6.5317 | 22s | val HR=0.8465 NDCG=0.5942 full HR=0.1037 | test HR=0.7936 NDCG=0.5313
+ep 071 | loss=0.3726 main=0.0370 cl=6.5223 | 21s
+ep 072 | loss=0.3722 main=0.0369 cl=6.5143 | 21s
+ep 073 | loss=0.3717 main=0.0367 cl=6.5058 | 21s
+ep 074 | loss=0.3709 main=0.0363 cl=6.4974 | 21s
+ep 075 | loss=0.3705 main=0.0362 cl=6.4894 | 21s | val HR=0.8374 NDCG=0.5893 full HR=0.1037 | test HR=0.7836 NDCG=0.5258
+ep 076 | loss=0.3699 main=0.0360 cl=6.4807 | 21s
+ep 077 | loss=0.3693 main=0.0357 cl=6.4732 | 22s
+ep 078 | loss=0.3688 main=0.0355 cl=6.4658 | 21s
+ep 079 | loss=0.3686 main=0.0356 cl=6.4581 | 22s
+ep 080 | loss=0.3679 main=0.0352 cl=6.4502 | 22s | val HR=0.8289 NDCG=0.5849 full HR=0.1032 | test HR=0.7734 NDCG=0.5208
+ep 081 | loss=0.3673 main=0.0349 cl=6.4428 | 22s
+ep 082 | loss=0.3668 main=0.0347 cl=6.4348 | 22s
+ep 083 | loss=0.3664 main=0.0346 cl=6.4280 | 22s
+ep 084 | loss=0.3658 main=0.0342 cl=6.4221 | 22s
+ep 085 | loss=0.3656 main=0.0343 cl=6.4147 | 22s | val HR=0.8200 NDCG=0.5799 full HR=0.1026 | test HR=0.7636 NDCG=0.5156
+ep 086 | loss=0.3649 main=0.0340 cl=6.4076 | 22s
+ep 087 | loss=0.3644 main=0.0337 cl=6.3999 | 22s
+ep 088 | loss=0.3641 main=0.0337 cl=6.3932 | 22s
+ep 089 | loss=0.3634 main=0.0333 cl=6.3861 | 22s
+ep 090 | loss=0.3631 main=0.0332 cl=6.3800 | 22s | val HR=0.8122 NDCG=0.5750 full HR=0.1027 | test HR=0.7542 NDCG=0.5104
+ep 091 | loss=0.3626 main=0.0329 cl=6.3740 | 21s
+ep 092 | loss=0.3622 main=0.0328 cl=6.3673 | 21s
+ep 093 | loss=0.3619 main=0.0328 cl=6.3609 | 21s
+ep 094 | loss=0.3615 main=0.0327 cl=6.3538 | 21s
+ep 095 | loss=0.3612 main=0.0326 cl=6.3474 | 21s | val HR=0.8033 NDCG=0.5696 full HR=0.1027 | test HR=0.7451 NDCG=0.5051
+ep 096 | loss=0.3607 main=0.0323 cl=6.3409 | 21s
+ep 097 | loss=0.3603 main=0.0322 cl=6.3346 | 21s
+ep 098 | loss=0.3599 main=0.0321 cl=6.3294 | 21s
+ep 099 | loss=0.3593 main=0.0317 cl=6.3235 | 22s
+ep 100 | loss=0.3594 main=0.0320 cl=6.3178 | 22s | val HR=0.7946 NDCG=0.5646 full HR=0.1026 | test HR=0.7356 NDCG=0.4998
+ep 101 | loss=0.3589 main=0.0317 cl=6.3122 | 22s
+ep 102 | loss=0.3586 main=0.0317 cl=6.3061 | 22s
+ep 103 | loss=0.3582 main=0.0315 cl=6.3000 | 22s
+ep 104 | loss=0.3574 main=0.0309 cl=6.2946 | 22s
+ep 105 | loss=0.3570 main=0.0308 cl=6.2889 | 22s | val HR=0.7867 NDCG=0.5594 full HR=0.1021 | test HR=0.7263 NDCG=0.4941
+ep 106 | loss=0.3575 main=0.0314 cl=6.2839 | 22s
+ep 107 | loss=0.3569 main=0.0310 cl=6.2781 | 21s
+ep 108 | loss=0.3565 main=0.0309 cl=6.2735 | 21s
+ep 109 | loss=0.3560 main=0.0306 cl=6.2678 | 21s
+ep 110 | loss=0.3556 main=0.0303 cl=6.2630 | 21s | val HR=0.7791 NDCG=0.5541 full HR=0.1019 | test HR=0.7183 NDCG=0.4890
+early stop: no validation gain for 10 evaluations
+<python-env>/lib/python3.10/site-packages/torch/cuda/__init__.py:716: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+FINAL [pin_cgps_reg0.0001-cl0.05_s3] best_ep=20 sampled HR@10=0.8773 NDCG@10=0.5663 | full-rank (ep 60) HR@10=0.0708 NDCG@10=0.0353 HR@20=0.1190 NDCG@20=0.0474 | 21.5s/epoch | status=completed stop=early_stop

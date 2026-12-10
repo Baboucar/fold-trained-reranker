@@ -1,0 +1,86 @@
+run_exp.py:215: UserWarning: Sparse CSR tensor support is in beta state. If you miss a functionality in the sparse tensor support, please submit a feature request to https://github.com/pytorch/pytorch/issues. (Triggered internally at /opt/conda/conda-bld/pytorch_1729647327489/work/aten/src/ATen/SparseCsrTensorImpl.cpp:53.)
+  csr = adj.to_sparse_csr()
+graph product: csr; max |diff| vs COO kernel (value, gradient) = 2.4e-07
+[gow_cgps_reg1e-05-cl0.2_s1] model=lgn users=29858 items=40981 train_rows=967654 params=4.534M seed=1 val=1 layers=3 cl=0.2 cl_sep=1 reg=1e-05 wd=0.0 lr=0.001 batch=2048 code=efdd1728aaa2
+ep 001 | loss=1.9621 main=0.6892 cl=6.3642 | 14s
+ep 002 | loss=1.8947 main=0.6794 cl=6.0760 | 14s
+ep 003 | loss=1.8575 main=0.6618 cl=5.9787 | 14s
+ep 004 | loss=1.8248 main=0.6406 cl=5.9208 | 14s
+ep 005 | loss=1.7883 main=0.6106 cl=5.8882 | 14s | val HR=0.4324 NDCG=0.3049 full HR=0.0457 | test HR=0.4353 NDCG=0.3068  *best  *best-full
+ep 006 | loss=1.7426 main=0.5664 cl=5.8808 | 14s
+ep 007 | loss=1.6891 main=0.5114 cl=5.8881 | 14s
+ep 008 | loss=1.6342 main=0.4537 cl=5.9017 | 14s
+ep 009 | loss=1.5830 main=0.4002 cl=5.9130 | 14s
+ep 010 | loss=1.5376 main=0.3537 cl=5.9187 | 14s | val HR=0.6538 NDCG=0.5198 full HR=0.1054 | test HR=0.6579 NDCG=0.5236  *best  *best-full
+ep 011 | loss=1.4982 main=0.3135 cl=5.9224 | 14s
+ep 012 | loss=1.4639 main=0.2793 cl=5.9216 | 14s
+ep 013 | loss=1.4336 main=0.2494 cl=5.9195 | 14s
+ep 014 | loss=1.4076 main=0.2243 cl=5.9148 | 14s
+ep 015 | loss=1.3845 main=0.2023 cl=5.9095 | 14s | val HR=0.7256 NDCG=0.5893 full HR=0.1270 | test HR=0.7266 NDCG=0.5898  *best  *best-full
+ep 016 | loss=1.3646 main=0.1837 cl=5.9028 | 14s
+ep 017 | loss=1.3466 main=0.1671 cl=5.8955 | 14s
+ep 018 | loss=1.3309 main=0.1529 cl=5.8875 | 14s
+ep 019 | loss=1.3169 main=0.1404 cl=5.8804 | 14s
+ep 020 | loss=1.3042 main=0.1295 cl=5.8709 | 14s | val HR=0.7402 NDCG=0.6042 full HR=0.1349 | test HR=0.7408 NDCG=0.6042  *best  *best-full
+ep 021 | loss=1.2933 main=0.1200 cl=5.8637 | 14s
+ep 022 | loss=1.2831 main=0.1115 cl=5.8553 | 14s
+ep 023 | loss=1.2742 main=0.1043 cl=5.8470 | 14s
+ep 024 | loss=1.2662 main=0.0977 cl=5.8399 | 14s
+ep 025 | loss=1.2589 main=0.0919 cl=5.8322 | 14s | val HR=0.7370 NDCG=0.6006 full HR=0.1386 | test HR=0.7360 NDCG=0.6001  *best-full
+ep 026 | loss=1.2521 main=0.0864 cl=5.8252 | 14s
+ep 027 | loss=1.2460 main=0.0818 cl=5.8178 | 14s
+ep 028 | loss=1.2402 main=0.0774 cl=5.8106 | 14s
+ep 029 | loss=1.2351 main=0.0735 cl=5.8047 | 14s
+ep 030 | loss=1.2302 main=0.0700 cl=5.7978 | 14s | val HR=0.7275 NDCG=0.5906 full HR=0.1388 | test HR=0.7273 NDCG=0.5895  *best-full
+ep 031 | loss=1.2255 main=0.0663 cl=5.7923 | 14s
+ep 032 | loss=1.2216 main=0.0635 cl=5.7868 | 14s
+ep 033 | loss=1.2181 main=0.0610 cl=5.7818 | 14s
+ep 034 | loss=1.2144 main=0.0581 cl=5.7774 | 14s
+ep 035 | loss=1.2110 main=0.0558 cl=5.7719 | 14s | val HR=0.7156 NDCG=0.5778 full HR=0.1365 | test HR=0.7160 NDCG=0.5772
+ep 036 | loss=1.2081 main=0.0537 cl=5.7675 | 14s
+ep 037 | loss=1.2056 main=0.0520 cl=5.7638 | 14s
+ep 038 | loss=1.2023 main=0.0496 cl=5.7594 | 14s
+ep 039 | loss=1.1998 main=0.0479 cl=5.7553 | 14s
+ep 040 | loss=1.1973 main=0.0462 cl=5.7510 | 14s | val HR=0.7042 NDCG=0.5654 full HR=0.1338 | test HR=0.7043 NDCG=0.5645
+ep 041 | loss=1.1951 main=0.0446 cl=5.7480 | 14s
+ep 042 | loss=1.1930 main=0.0432 cl=5.7445 | 14s
+ep 043 | loss=1.1908 main=0.0417 cl=5.7407 | 14s
+ep 044 | loss=1.1888 main=0.0404 cl=5.7372 | 14s
+ep 045 | loss=1.1873 main=0.0394 cl=5.7345 | 14s | val HR=0.6927 NDCG=0.5526 full HR=0.1318 | test HR=0.6923 NDCG=0.5518
+ep 046 | loss=1.1858 main=0.0385 cl=5.7316 | 14s
+ep 047 | loss=1.1839 main=0.0370 cl=5.7291 | 14s
+ep 048 | loss=1.1821 main=0.0359 cl=5.7259 | 14s
+ep 049 | loss=1.1805 main=0.0347 cl=5.7234 | 14s
+ep 050 | loss=1.1796 main=0.0343 cl=5.7213 | 14s | val HR=0.6830 NDCG=0.5406 full HR=0.1284 | test HR=0.6818 NDCG=0.5403
+ep 051 | loss=1.1783 main=0.0335 cl=5.7190 | 14s
+ep 052 | loss=1.1769 main=0.0326 cl=5.7163 | 14s
+ep 053 | loss=1.1757 main=0.0318 cl=5.7139 | 14s
+ep 054 | loss=1.1745 main=0.0311 cl=5.7116 | 14s
+ep 055 | loss=1.1735 main=0.0304 cl=5.7097 | 14s | val HR=0.6736 NDCG=0.5295 full HR=0.1251 | test HR=0.6727 NDCG=0.5293
+ep 056 | loss=1.1724 main=0.0298 cl=5.7074 | 14s
+ep 057 | loss=1.1713 main=0.0290 cl=5.7058 | 14s
+ep 058 | loss=1.1704 main=0.0284 cl=5.7041 | 14s
+ep 059 | loss=1.1694 main=0.0278 cl=5.7022 | 14s
+ep 060 | loss=1.1687 main=0.0275 cl=5.7001 | 14s | val HR=0.6646 NDCG=0.5199 full HR=0.1219 | test HR=0.6612 NDCG=0.5184
+ep 061 | loss=1.1680 main=0.0269 cl=5.6992 | 14s
+ep 062 | loss=1.1671 main=0.0264 cl=5.6974 | 14s
+ep 063 | loss=1.1660 main=0.0256 cl=5.6958 | 14s
+ep 064 | loss=1.1652 main=0.0252 cl=5.6937 | 14s
+ep 065 | loss=1.1646 main=0.0248 cl=5.6923 | 14s | val HR=0.6543 NDCG=0.5103 full HR=0.1182 | test HR=0.6531 NDCG=0.5088
+ep 066 | loss=1.1639 main=0.0244 cl=5.6911 | 14s
+ep 067 | loss=1.1633 main=0.0241 cl=5.6894 | 14s
+ep 068 | loss=1.1628 main=0.0238 cl=5.6884 | 14s
+ep 069 | loss=1.1619 main=0.0233 cl=5.6866 | 14s
+ep 070 | loss=1.1616 main=0.0230 cl=5.6862 | 14s | val HR=0.6471 NDCG=0.5016 full HR=0.1155 | test HR=0.6449 NDCG=0.4993
+ep 071 | loss=1.1606 main=0.0225 cl=5.6838 | 14s
+ep 072 | loss=1.1602 main=0.0222 cl=5.6831 | 14s
+ep 073 | loss=1.1597 main=0.0219 cl=5.6821 | 14s
+ep 074 | loss=1.1592 main=0.0217 cl=5.6809 | 14s
+ep 075 | loss=1.1586 main=0.0213 cl=5.6797 | 14s | val HR=0.6390 NDCG=0.4930 full HR=0.1131 | test HR=0.6369 NDCG=0.4911
+ep 076 | loss=1.1582 main=0.0210 cl=5.6791 | 14s
+ep 077 | loss=1.1578 main=0.0209 cl=5.6779 | 14s
+ep 078 | loss=1.1575 main=0.0205 cl=5.6779 | 14s
+ep 079 | loss=1.1570 main=0.0204 cl=5.6758 | 14s
+ep 080 | loss=1.1564 main=0.0201 cl=5.6746 | 14s | val HR=0.6324 NDCG=0.4862 full HR=0.1107 | test HR=0.6309 NDCG=0.4837
+early stop: no validation gain for 10 evaluations
+FINAL [gow_cgps_reg1e-05-cl0.2_s1] best_ep=20 sampled HR@10=0.7408 NDCG@10=0.6042 | full-rank (ep 30) HR@10=0.1373 NDCG@10=0.0798 HR@20=0.1938 NDCG@20=0.0940 | 13.8s/epoch | status=completed stop=early_stop

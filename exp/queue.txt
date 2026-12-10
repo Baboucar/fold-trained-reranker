@@ -1,0 +1,133 @@
+# written by exp/plan.py; do not edit by hand
+dev_gow_x0 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model dev --reg 1e-05 --seed 1 --layers 3 --cl 0.2 --eps 0.2 --tau 0.15 --dev rank=noisy,cl=cross,lc=1,ro0=0,sep=1
+dev_gow_rankclean --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model dev --reg 1e-05 --seed 1 --layers 3 --cl 0.2 --eps 0.2 --tau 0.15 --dev rank=clean,cl=cross,lc=1,ro0=0,sep=1
+dev_gow_fres_b0.5 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model dev --reg 1e-05 --seed 1 --layers 3 --cl 0.2 --eps 0.2 --tau 0.15 --dev rank=noisy,cl=cross,lc=1,ro0=0,sep=1,filt=1,beta=0.5
+dev_gow_fpost_b0.5 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model dev --reg 1e-05 --seed 1 --layers 3 --cl 0.2 --eps 0.2 --tau 0.15 --dev rank=noisy,cl=cross,lc=1,ro0=0,sep=1,filt=1,beta=0.5,resid=0
+dev_gow_fhn_b0.5_hn0.5 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model dev --reg 1e-05 --seed 1 --layers 3 --cl 0.2 --eps 0.2 --tau 0.15 --dev rank=noisy,cl=cross,lc=1,ro0=0,sep=1,filt=1,beta=0.5,hn=0.5,hk=100
+dev_gow_fhn_b0.5_hn0.5_nores --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model dev --reg 1e-05 --seed 1 --layers 3 --cl 0.2 --eps 0.2 --tau 0.15 --dev rank=noisy,cl=cross,lc=1,ro0=0,sep=1,filt=1,beta=0.5,hn=0.5,hk=100,resid=0
+dev_gow_hneg_hn1_k100 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model dev --reg 1e-05 --seed 1 --layers 3 --cl 0.2 --eps 0.2 --tau 0.15 --dev rank=noisy,cl=cross,lc=1,ro0=0,sep=1,filt=1,beta=0.5,resid=0,hn=1,hk=100
+dev_gow_hneg_hn0.5_k20 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model dev --reg 1e-05 --seed 1 --layers 3 --cl 0.2 --eps 0.2 --tau 0.15 --dev rank=noisy,cl=cross,lc=1,ro0=0,sep=1,filt=1,beta=0.5,resid=0,hn=0.5,hk=20
+dev_gow_hneg_hn0.5_k200 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model dev --reg 1e-05 --seed 1 --layers 3 --cl 0.2 --eps 0.2 --tau 0.15 --dev rank=noisy,cl=cross,lc=1,ro0=0,sep=1,filt=1,beta=0.5,resid=0,hn=0.5,hk=200
+dev_gow_hneg_hn0.5_k100_s5 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model dev --reg 1e-05 --seed 1 --layers 3 --cl 0.2 --eps 0.2 --tau 0.15 --dev rank=noisy,cl=cross,lc=1,ro0=0,sep=1,filt=1,beta=0.5,resid=0,hn=0.5,hk=100,hs=5
+dev_gow_hneg_hn0.2_k100 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model dev --reg 1e-05 --seed 1 --layers 3 --cl 0.2 --eps 0.2 --tau 0.15 --dev rank=noisy,cl=cross,lc=1,ro0=0,sep=1,filt=1,beta=0.5,resid=0,hn=0.2,hk=100
+dev_gow_hneg_hn0.5_k100_clean --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model dev --reg 1e-05 --seed 1 --layers 3 --cl 0.2 --eps 0.2 --tau 0.15 --dev rank=clean,cl=cross,lc=1,ro0=0,sep=1,filt=1,beta=0.5,resid=0,hn=0.5,hk=100
+gow_lgn_reg1e-05_s1 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl 0 --reg 1e-05 --seed 1
+gow_lgn_reg0.0001_s1 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl 0 --reg 0.0001 --seed 1
+gow_lgn_reg0.001_s1 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl 0 --reg 0.001 --seed 1
+gow_lgn_reg0.01_s1 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl 0 --reg 0.01 --seed 1
+gow_cgp_reg1e-05-cl0.2_s1 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --reg 1e-05 --cl 0.2 --seed 1
+gow_cgp_reg1e-05-cl0.05_s1 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --reg 1e-05 --cl 0.05 --seed 1
+gow_cgp_reg1e-05-cl0.005_s1 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --reg 1e-05 --cl 0.005 --seed 1
+gow_cgps_reg1e-05-cl0.2_s1 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl_sep 1 --reg 1e-05 --cl 0.2 --seed 1
+gow_cgps_reg1e-05-cl0.05_s1 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl_sep 1 --reg 1e-05 --cl 0.05 --seed 1
+gow_cgps_reg1e-05-cl0.5_s1 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl_sep 1 --reg 1e-05 --cl 0.5 --seed 1
+gow_xsimgcl_reg1e-05-cl0.2-eps0.2-tau0.15_s1 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model xsimgcl --layers 3 --cl_layer 1 --reg 1e-05 --cl 0.2 --eps 0.2 --tau 0.15 --seed 1
+gow_xsimgcl_reg1e-05-cl0.2-eps0.1-tau0.2_s1 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model xsimgcl --layers 3 --cl_layer 1 --reg 1e-05 --cl 0.2 --eps 0.1 --tau 0.2 --seed 1
+gow_xsimgcl_reg1e-05-cl0.05-eps0.1-tau0.2_s1 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model xsimgcl --layers 3 --cl_layer 1 --reg 1e-05 --cl 0.05 --eps 0.1 --tau 0.2 --seed 1
+gow_xsimgcl_reg1e-05-layers2-cl0.2-eps0.2-tau0.15_s1 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model xsimgcl --layers 3 --cl_layer 1 --reg 1e-05 --layers 2 --cl 0.2 --eps 0.2 --tau 0.15 --seed 1
+ml_lgn_reg1e-05_s1 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl 0 --reg 1e-05 --seed 1
+ml_lgn_reg0.0001_s1 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl 0 --reg 0.0001 --seed 1
+ml_lgn_reg0.001_s1 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl 0 --reg 0.001 --seed 1
+ml_lgn_reg0.01_s1 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl 0 --reg 0.01 --seed 1
+pin_lgn_reg1e-05_s1 --data data/pinterest-20 --eval_chunk 128 --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl 0 --reg 1e-05 --seed 1
+pin_lgn_reg0.0001_s1 --data data/pinterest-20 --eval_chunk 128 --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl 0 --reg 0.0001 --seed 1
+pin_lgn_reg0.001_s1 --data data/pinterest-20 --eval_chunk 128 --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl 0 --reg 0.001 --seed 1
+pin_lgn_reg0.01_s1 --data data/pinterest-20 --eval_chunk 128 --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl 0 --reg 0.01 --seed 1
+ml_xsimgcl_reg0.001-cl0.2-eps0.2-tau0.15_s1 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model xsimgcl --layers 3 --cl_layer 1 --reg 0.001 --cl 0.2 --eps 0.2 --tau 0.15 --seed 1
+ml_xsimgcl_reg0.001-cl0.05-eps0.2-tau0.15_s1 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model xsimgcl --layers 3 --cl_layer 1 --reg 0.001 --cl 0.05 --eps 0.2 --tau 0.15 --seed 1
+ml_xsimgcl_reg0.001-cl0.2-eps0.1-tau0.2_s1 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model xsimgcl --layers 3 --cl_layer 1 --reg 0.001 --cl 0.2 --eps 0.1 --tau 0.2 --seed 1
+ml_xsimgcl_reg0.001-cl0.05-eps0.1-tau0.2_s1 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model xsimgcl --layers 3 --cl_layer 1 --reg 0.001 --cl 0.05 --eps 0.1 --tau 0.2 --seed 1
+ml_xsimgcl_reg0.001-layers2-cl0.2-eps0.2-tau0.15_s1 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model xsimgcl --layers 3 --cl_layer 1 --reg 0.001 --layers 2 --cl 0.2 --eps 0.2 --tau 0.15 --seed 1
+pin_xsimgcl_reg0.0001-cl0.2-eps0.2-tau0.15_s1 --data data/pinterest-20 --eval_chunk 128 --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model xsimgcl --layers 3 --cl_layer 1 --reg 0.0001 --cl 0.2 --eps 0.2 --tau 0.15 --seed 1
+pin_xsimgcl_reg0.0001-cl0.2-eps0.1-tau0.2_s1 --data data/pinterest-20 --eval_chunk 128 --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model xsimgcl --layers 3 --cl_layer 1 --reg 0.0001 --cl 0.2 --eps 0.1 --tau 0.2 --seed 1
+pin_xsimgcl_reg0.0001-cl0.05-eps0.1-tau0.2_s1 --data data/pinterest-20 --eval_chunk 128 --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model xsimgcl --layers 3 --cl_layer 1 --reg 0.0001 --cl 0.05 --eps 0.1 --tau 0.2 --seed 1
+pin_xsimgcl_reg0.0001-layers2-cl0.2-eps0.2-tau0.15_s1 --data data/pinterest-20 --eval_chunk 128 --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model xsimgcl --layers 3 --cl_layer 1 --reg 0.0001 --layers 2 --cl 0.2 --eps 0.2 --tau 0.15 --seed 1
+gow_simgcl_reg1e-05-cl0.05_s1 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model simgcl --layers 3 --eps 0.1 --tau 0.2 --reg 1e-05 --cl 0.05 --seed 1
+gow_simgcl_reg1e-05-cl0.2_s1 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model simgcl --layers 3 --eps 0.1 --tau 0.2 --reg 1e-05 --cl 0.2 --seed 1
+gow_simgcl_reg1e-05-cl0.5_s1 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model simgcl --layers 3 --eps 0.1 --tau 0.2 --reg 1e-05 --cl 0.5 --seed 1
+gow_simgcl_reg1e-05-layers2-cl0.5_s1 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model simgcl --layers 3 --eps 0.1 --tau 0.2 --reg 1e-05 --layers 2 --cl 0.5 --seed 1
+ml_simgcl_reg0.001-cl0.05_s1 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model simgcl --layers 3 --eps 0.1 --tau 0.2 --reg 0.001 --cl 0.05 --seed 1
+ml_simgcl_reg0.001-cl0.1_s1 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model simgcl --layers 3 --eps 0.1 --tau 0.2 --reg 0.001 --cl 0.1 --seed 1
+ml_simgcl_reg0.001-cl0.2_s1 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model simgcl --layers 3 --eps 0.1 --tau 0.2 --reg 0.001 --cl 0.2 --seed 1
+ml_simgcl_reg0.001-cl0.5_s1 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model simgcl --layers 3 --eps 0.1 --tau 0.2 --reg 0.001 --cl 0.5 --seed 1
+ml_simgcl_reg0.001-layers2-cl0.5_s1 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model simgcl --layers 3 --eps 0.1 --tau 0.2 --reg 0.001 --layers 2 --cl 0.5 --seed 1
+pin_simgcl_reg0.0001-cl0.05_s1 --data data/pinterest-20 --eval_chunk 128 --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model simgcl --layers 3 --eps 0.1 --tau 0.2 --reg 0.0001 --cl 0.05 --seed 1
+pin_simgcl_reg0.0001-cl0.2_s1 --data data/pinterest-20 --eval_chunk 128 --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model simgcl --layers 3 --eps 0.1 --tau 0.2 --reg 0.0001 --cl 0.2 --seed 1
+pin_simgcl_reg0.0001-cl0.5_s1 --data data/pinterest-20 --eval_chunk 128 --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model simgcl --layers 3 --eps 0.1 --tau 0.2 --reg 0.0001 --cl 0.5 --seed 1
+pin_simgcl_reg0.0001-layers2-cl0.5_s1 --data data/pinterest-20 --eval_chunk 128 --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model simgcl --layers 3 --eps 0.1 --tau 0.2 --reg 0.0001 --layers 2 --cl 0.5 --seed 1
+ml_mf_reg1e-05_s1 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --layers 0 --cl 0 --reg 1e-05 --seed 1
+ml_mf_reg0.0001_s1 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --layers 0 --cl 0 --reg 0.0001 --seed 1
+ml_mf_reg0.001_s1 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --layers 0 --cl 0 --reg 0.001 --seed 1
+ml_mf_reg0.01_s1 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --layers 0 --cl 0 --reg 0.01 --seed 1
+ml_mf_reg0.1_s1 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --layers 0 --cl 0 --reg 0.1 --seed 1
+gow_mf_reg1e-05_s1 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --layers 0 --cl 0 --reg 1e-05 --seed 1
+gow_mf_reg0.0001_s1 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --layers 0 --cl 0 --reg 0.0001 --seed 1
+gow_mf_reg0.001_s1 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --layers 0 --cl 0 --reg 0.001 --seed 1
+gow_mf_reg0.01_s1 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --layers 0 --cl 0 --reg 0.01 --seed 1
+gow_mf_reg0.1_s1 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --layers 0 --cl 0 --reg 0.1 --seed 1
+pin_mf_reg1e-05_s1 --data data/pinterest-20 --eval_chunk 128 --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --layers 0 --cl 0 --reg 1e-05 --seed 1
+pin_mf_reg0.0001_s1 --data data/pinterest-20 --eval_chunk 128 --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --layers 0 --cl 0 --reg 0.0001 --seed 1
+pin_mf_reg0.001_s1 --data data/pinterest-20 --eval_chunk 128 --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --layers 0 --cl 0 --reg 0.001 --seed 1
+pin_mf_reg0.01_s1 --data data/pinterest-20 --eval_chunk 128 --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --layers 0 --cl 0 --reg 0.01 --seed 1
+pin_mf_reg0.1_s1 --data data/pinterest-20 --eval_chunk 128 --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --layers 0 --cl 0 --reg 0.1 --seed 1
+ml_neumf_wd0_s1 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model neumf --loss bce --num_negs 4 --batch 256 --dropout 0 --epochs 60 --eval_every 1 --patience 10 --wd 0 --seed 1
+ml_neumf_wd1e-06_s1 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model neumf --loss bce --num_negs 4 --batch 256 --dropout 0 --epochs 60 --eval_every 1 --patience 10 --wd 1e-06 --seed 1
+ml_neumf_wd1e-05_s1 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model neumf --loss bce --num_negs 4 --batch 256 --dropout 0 --epochs 60 --eval_every 1 --patience 10 --wd 1e-05 --seed 1
+gow_neumf_wd0_s1 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model neumf --loss bce --num_negs 4 --batch 256 --dropout 0 --epochs 60 --eval_every 1 --patience 10 --wd 0 --seed 1
+gow_neumf_wd1e-05_s1 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model neumf --loss bce --num_negs 4 --batch 256 --dropout 0 --epochs 60 --eval_every 1 --patience 10 --wd 1e-05 --seed 1
+pin_neumf_wd0_s1 --data data/pinterest-20 --eval_chunk 128 --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model neumf --loss bce --num_negs 4 --batch 256 --dropout 0 --epochs 60 --eval_every 1 --patience 10 --wd 0 --seed 1
+pin_neumf_wd1e-05_s1 --data data/pinterest-20 --eval_chunk 128 --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model neumf --loss bce --num_negs 4 --batch 256 --dropout 0 --epochs 60 --eval_every 1 --patience 10 --wd 1e-05 --seed 1
+gow_lgn_reg1e-05_s2 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl 0 --reg 1e-05 --seed 2
+gow_lgn_reg1e-05_s3 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl 0 --reg 1e-05 --seed 3
+pin_lgn_reg0.0001_s2 --data data/pinterest-20 --eval_chunk 128 --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl 0 --reg 0.0001 --seed 2
+pin_lgn_reg0.0001_s3 --data data/pinterest-20 --eval_chunk 128 --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl 0 --reg 0.0001 --seed 3
+ml_lgn_reg0.001_s2 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl 0 --reg 0.001 --seed 2
+ml_lgn_reg0.001_s3 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl 0 --reg 0.001 --seed 3
+ml_lgn_reg0.001_s4 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl 0 --reg 0.001 --seed 4
+ml_lgn_reg0.001_s5 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl 0 --reg 0.001 --seed 5
+ml_xsimgcl_reg0.001-layers2-cl0.2-eps0.2-tau0.15_s2 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model xsimgcl --layers 3 --cl_layer 1 --reg 0.001 --layers 2 --cl 0.2 --eps 0.2 --tau 0.15 --seed 2
+ml_simgcl_reg0.001-cl0.05_s2 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model simgcl --layers 3 --eps 0.1 --tau 0.2 --reg 0.001 --cl 0.05 --seed 2
+ml_mf_reg0.01_s2 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --layers 0 --cl 0 --reg 0.01 --seed 2
+ml_neumf_wd1e-06_s2 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model neumf --loss bce --num_negs 4 --batch 256 --dropout 0 --epochs 60 --eval_every 1 --patience 10 --wd 1e-06 --seed 2
+ml_xsimgcl_reg0.001-layers2-cl0.2-eps0.2-tau0.15_s3 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model xsimgcl --layers 3 --cl_layer 1 --reg 0.001 --layers 2 --cl 0.2 --eps 0.2 --tau 0.15 --seed 3
+ml_simgcl_reg0.001-cl0.05_s3 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model simgcl --layers 3 --eps 0.1 --tau 0.2 --reg 0.001 --cl 0.05 --seed 3
+ml_mf_reg0.01_s3 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --layers 0 --cl 0 --reg 0.01 --seed 3
+ml_neumf_wd1e-06_s3 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model neumf --loss bce --num_negs 4 --batch 256 --dropout 0 --epochs 60 --eval_every 1 --patience 10 --wd 1e-06 --seed 3
+gow_sgl_reg1e-05-cl0.005_s1 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model sgl --in_batch_neg --edge_drop 0.1 --tau 0.2 --reg 1e-05 --cl 0.005 --seed 1
+gow_sgl_reg1e-05-cl0.02_s1 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model sgl --in_batch_neg --edge_drop 0.1 --tau 0.2 --reg 1e-05 --cl 0.02 --seed 1
+gow_sgl_reg1e-05-cl0.1_s1 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model sgl --in_batch_neg --edge_drop 0.1 --tau 0.2 --reg 1e-05 --cl 0.1 --seed 1
+gow_sgl_reg1e-05-cl0.5_s1 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model sgl --in_batch_neg --edge_drop 0.1 --tau 0.2 --reg 1e-05 --cl 0.5 --seed 1
+pin_sgl_reg0.0001-cl0.005_s1 --data data/pinterest-20 --eval_chunk 128 --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model sgl --in_batch_neg --edge_drop 0.1 --tau 0.2 --reg 0.0001 --cl 0.005 --seed 1
+pin_sgl_reg0.0001-cl0.02_s1 --data data/pinterest-20 --eval_chunk 128 --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model sgl --in_batch_neg --edge_drop 0.1 --tau 0.2 --reg 0.0001 --cl 0.02 --seed 1
+pin_sgl_reg0.0001-cl0.1_s1 --data data/pinterest-20 --eval_chunk 128 --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model sgl --in_batch_neg --edge_drop 0.1 --tau 0.2 --reg 0.0001 --cl 0.1 --seed 1
+pin_sgl_reg0.0001-cl0.5_s1 --data data/pinterest-20 --eval_chunk 128 --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model sgl --in_batch_neg --edge_drop 0.1 --tau 0.2 --reg 0.0001 --cl 0.5 --seed 1
+ml_sgl_reg0.001-cl0.005_s1 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model sgl --in_batch_neg --edge_drop 0.1 --tau 0.2 --reg 0.001 --cl 0.005 --seed 1
+ml_sgl_reg0.001-cl0.02_s1 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model sgl --in_batch_neg --edge_drop 0.1 --tau 0.2 --reg 0.001 --cl 0.02 --seed 1
+ml_sgl_reg0.001-cl0.05_s1 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model sgl --in_batch_neg --edge_drop 0.1 --tau 0.2 --reg 0.001 --cl 0.05 --seed 1
+ml_sgl_reg0.001-cl0.1_s1 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model sgl --in_batch_neg --edge_drop 0.1 --tau 0.2 --reg 0.001 --cl 0.1 --seed 1
+ml_sgl_reg0.001-cl0.5_s1 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model sgl --in_batch_neg --edge_drop 0.1 --tau 0.2 --reg 0.001 --cl 0.5 --seed 1
+ml_sgl_reg0.001-cl0.005_s2 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model sgl --in_batch_neg --edge_drop 0.1 --tau 0.2 --reg 0.001 --cl 0.005 --seed 2
+ml_sgl_reg0.001-cl0.005_s3 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model sgl --in_batch_neg --edge_drop 0.1 --tau 0.2 --reg 0.001 --cl 0.005 --seed 3
+pin_cgps_reg0.0001-cl0.2_s1 --data data/pinterest-20 --eval_chunk 128 --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl_sep 1 --reg 0.0001 --cl 0.2 --seed 1
+pin_cgps_reg0.0001-cl0.05_s1 --data data/pinterest-20 --eval_chunk 128 --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl_sep 1 --reg 0.0001 --cl 0.05 --seed 1
+pin_cgps_reg0.0001-cl0.5_s1 --data data/pinterest-20 --eval_chunk 128 --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl_sep 1 --reg 0.0001 --cl 0.5 --seed 1
+ml_cgps_reg0.001-cl0.02_s1 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl_sep 1 --reg 0.001 --cl 0.02 --seed 1
+ml_cgps_reg0.001-cl0.05_s1 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl_sep 1 --reg 0.001 --cl 0.05 --seed 1
+ml_cgps_reg0.001-cl0.1_s1 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl_sep 1 --reg 0.001 --cl 0.1 --seed 1
+ml_cgps_reg0.001-cl0.2_s1 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl_sep 1 --reg 0.001 --cl 0.2 --seed 1
+ml_cgps_reg0.001-cl0.5_s1 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl_sep 1 --reg 0.001 --cl 0.5 --seed 1
+gow_cgps_reg1e-05-cl0.05_s2 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl_sep 1 --reg 1e-05 --cl 0.05 --seed 2
+gow_cgps_reg1e-05-cl0.05_s3 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl_sep 1 --reg 1e-05 --cl 0.05 --seed 3
+pin_cgps_reg0.0001-cl0.05_s2 --data data/pinterest-20 --eval_chunk 128 --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl_sep 1 --reg 0.0001 --cl 0.05 --seed 2
+pin_cgps_reg0.0001-cl0.05_s3 --data data/pinterest-20 --eval_chunk 128 --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl_sep 1 --reg 0.0001 --cl 0.05 --seed 3
+ml_cgps_reg0.001-cl0.02_s2 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl_sep 1 --reg 0.001 --cl 0.02 --seed 2
+ml_cgps_reg0.001-cl0.02_s3 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl_sep 1 --reg 0.001 --cl 0.02 --seed 3
+ml_cgps_reg0.001-cl0.02_s4 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl_sep 1 --reg 0.001 --cl 0.02 --seed 4
+ml_cgps_reg0.001-cl0.02_s5 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl_sep 1 --reg 0.001 --cl 0.02 --seed 5
+ml_lgnL1_reg0.001_s2 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl 0 --layers 1 --reg 0.001 --seed 2
+ml_cgpL1_reg0.001-cl0.02_s2 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl_sep 1 --layers 1 --cl_layer 0 --reg 0.001 --cl 0.02 --seed 2
+ml_lgnL2_reg0.001_s2 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl 0 --layers 2 --reg 0.001 --seed 2
+ml_cgpL2_reg0.001-cl0.02_s2 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl_sep 1 --layers 2 --cl_layer 1 --reg 0.001 --cl 0.02 --seed 2
+ml_lgnL4_reg0.001_s2 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl 0 --layers 4 --reg 0.001 --seed 2
+ml_cgpL4_reg0.001-cl0.02_s2 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl_sep 1 --layers 4 --cl_layer 1 --reg 0.001 --cl 0.02 --seed 2
+ml_vit_reg0.001-cl0.02_s2 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn_vit --cl_sep 1 --fullrank 0 --epochs 800 --reg 0.001 --cl 0.02 --seed 2

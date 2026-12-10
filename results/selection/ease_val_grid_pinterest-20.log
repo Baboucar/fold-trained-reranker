@@ -1,0 +1,8 @@
+EASE on pinterest-20: 55187 users, 9916 items, 1353207 training pairs
+lam 10     validation  full ranking HR@10 10.52 NDCG@10 5.53 | sampled HR@10 70.19 NDCG@10 49.76 | 117s
+lam 30     validation  full ranking HR@10 10.81 NDCG@10 5.72 | sampled HR@10 72.51 NDCG@10 51.58 | 248s
+lam 100    validation  full ranking HR@10 11.43 NDCG@10 6.00 | sampled HR@10 77.26 NDCG@10 54.91 | 409s
+lam 300    validation  full ranking HR@10 11.59 NDCG@10 6.05 | sampled HR@10 83.00 NDCG@10 58.48 | 532s
+lam 1000   validation  full ranking HR@10 11.16 NDCG@10 5.77 | sampled HR@10 87.88 NDCG@10 60.95 | 639s
+lam 3000   validation  full ranking HR@10 10.29 NDCG@10 5.31 | sampled HR@10 89.19 NDCG@10 60.89 | 744s
+selected lam 300: validation full-ranking HR@10 11.59

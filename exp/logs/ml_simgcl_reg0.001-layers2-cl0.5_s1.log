@@ -1,0 +1,59 @@
+graph product: sym; max |diff| vs COO kernel (value, gradient) = 1.4e-07
+[ml_simgcl_reg0.001-layers2-cl0.5_s1] model=simgcl users=6040 items=3706 train_rows=988129 params=0.624M seed=1 val=1 layers=2 cl=0.5 cl_sep=0 reg=0.001 wd=0.0 lr=0.001 batch=2048 code=c2ac76da5c75
+ep 001 | loss=3.8078 main=0.6929 cl=6.2269 | 13s
+ep 002 | loss=3.4826 main=0.6926 cl=5.5752 | 13s
+ep 003 | loss=3.3871 main=0.6922 cl=5.3823 | 13s
+ep 004 | loss=3.3364 main=0.6918 cl=5.2789 | 13s
+ep 005 | loss=3.3045 main=0.6914 cl=5.2131 | 13s | val HR=0.4947 NDCG=0.3185 full HR=0.0950 | test HR=0.4081 NDCG=0.2433  *best  *best-full
+ep 006 | loss=3.2825 main=0.6911 cl=5.1668 | 13s
+ep 007 | loss=3.2665 main=0.6906 cl=5.1328 | 13s
+ep 008 | loss=3.2548 main=0.6902 cl=5.1073 | 13s
+ep 009 | loss=3.2457 main=0.6898 cl=5.0870 | 13s
+ep 010 | loss=3.2388 main=0.6894 cl=5.0714 | 13s | val HR=0.4652 NDCG=0.2986 full HR=0.0853 | test HR=0.3882 NDCG=0.2284
+ep 011 | loss=3.2328 main=0.6890 cl=5.0575 | 13s
+ep 012 | loss=3.2289 main=0.6886 cl=5.0482 | 13s
+ep 013 | loss=3.2245 main=0.6882 cl=5.0378 | 13s
+ep 014 | loss=3.2217 main=0.6878 cl=5.0309 | 13s
+ep 015 | loss=3.2184 main=0.6874 cl=5.0232 | 13s | val HR=0.4523 NDCG=0.2873 full HR=0.0796 | test HR=0.3763 NDCG=0.2200
+ep 016 | loss=3.2167 main=0.6871 cl=5.0188 | 13s
+ep 017 | loss=3.2150 main=0.6867 cl=5.0145 | 13s
+ep 018 | loss=3.2128 main=0.6864 cl=5.0091 | 13s
+ep 019 | loss=3.2115 main=0.6860 cl=5.0058 | 13s
+ep 020 | loss=3.2097 main=0.6857 cl=5.0016 | 13s | val HR=0.4503 NDCG=0.2839 full HR=0.0801 | test HR=0.3732 NDCG=0.2158
+ep 021 | loss=3.2089 main=0.6854 cl=4.9995 | 13s
+ep 022 | loss=3.2087 main=0.6851 cl=4.9986 | 13s
+ep 023 | loss=3.2070 main=0.6848 cl=4.9948 | 13s
+ep 024 | loss=3.2059 main=0.6846 cl=4.9923 | 13s
+ep 025 | loss=3.2053 main=0.6843 cl=4.9907 | 13s | val HR=0.4507 NDCG=0.2831 full HR=0.0790 | test HR=0.3685 NDCG=0.2138
+ep 026 | loss=3.2048 main=0.6840 cl=4.9896 | 13s
+ep 027 | loss=3.2036 main=0.6838 cl=4.9871 | 13s
+ep 028 | loss=3.2034 main=0.6835 cl=4.9864 | 13s
+ep 029 | loss=3.2024 main=0.6833 cl=4.9842 | 13s
+ep 030 | loss=3.2023 main=0.6830 cl=4.9840 | 13s | val HR=0.4538 NDCG=0.2847 full HR=0.0796 | test HR=0.3680 NDCG=0.2137
+ep 031 | loss=3.2014 main=0.6828 cl=4.9822 | 13s
+ep 032 | loss=3.2015 main=0.6826 cl=4.9822 | 13s
+ep 033 | loss=3.2008 main=0.6823 cl=4.9809 | 13s
+ep 034 | loss=3.2000 main=0.6821 cl=4.9792 | 13s
+ep 035 | loss=3.2003 main=0.6819 cl=4.9798 | 13s | val HR=0.4535 NDCG=0.2849 full HR=0.0800 | test HR=0.3649 NDCG=0.2134
+ep 036 | loss=3.1994 main=0.6817 cl=4.9779 | 13s
+ep 037 | loss=3.1991 main=0.6814 cl=4.9773 | 13s
+ep 038 | loss=3.1986 main=0.6812 cl=4.9764 | 13s
+ep 039 | loss=3.1980 main=0.6810 cl=4.9753 | 13s
+ep 040 | loss=3.1984 main=0.6808 cl=4.9761 | 13s | val HR=0.4555 NDCG=0.2884 full HR=0.0815 | test HR=0.3677 NDCG=0.2148
+ep 041 | loss=3.1978 main=0.6806 cl=4.9749 | 13s
+ep 042 | loss=3.1979 main=0.6804 cl=4.9752 | 13s
+ep 043 | loss=3.1975 main=0.6802 cl=4.9745 | 13s
+ep 044 | loss=3.1971 main=0.6800 cl=4.9737 | 13s
+ep 045 | loss=3.1972 main=0.6798 cl=4.9741 | 13s | val HR=0.4576 NDCG=0.2903 full HR=0.0825 | test HR=0.3700 NDCG=0.2159
+ep 046 | loss=3.1961 main=0.6796 cl=4.9718 | 13s
+ep 047 | loss=3.1961 main=0.6795 cl=4.9720 | 13s
+ep 048 | loss=3.1962 main=0.6793 cl=4.9722 | 13s
+ep 049 | loss=3.1959 main=0.6791 cl=4.9716 | 13s
+ep 050 | loss=3.1953 main=0.6789 cl=4.9705 | 13s | val HR=0.4606 NDCG=0.2929 full HR=0.0828 | test HR=0.3732 NDCG=0.2176
+ep 051 | loss=3.1956 main=0.6787 cl=4.9713 | 13s
+ep 052 | loss=3.1944 main=0.6786 cl=4.9689 | 13s
+ep 053 | loss=3.1950 main=0.6783 cl=4.9702 | 13s
+ep 054 | loss=3.1948 main=0.6782 cl=4.9699 | 13s
+ep 055 | loss=3.1945 main=0.6780 cl=4.9694 | 13s | val HR=0.4631 NDCG=0.2949 full HR=0.0829 | test HR=0.3747 NDCG=0.2186
+early stop: no validation gain for 10 evaluations
+FINAL [ml_simgcl_reg0.001-layers2-cl0.5_s1] best_ep=5 sampled HR@10=0.4081 NDCG@10=0.2433 | full-rank (ep 5) HR@10=0.0530 NDCG@10=0.0266 HR@20=0.0871 NDCG@20=0.0352 | 12.9s/epoch | status=completed stop=early_stop

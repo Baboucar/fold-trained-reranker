@@ -1,0 +1,59 @@
+graph product: sym; max |diff| vs COO kernel (value, gradient) = 1.4e-07
+[ml_xsimgcl_reg0.001-cl0.2-eps0.1-tau0.2_s1] model=xsimgcl users=6040 items=3706 train_rows=988129 params=0.624M seed=1 val=1 layers=3 cl=0.2 cl_sep=0 reg=0.001 wd=0.0 lr=0.001 batch=2048 code=c2ac76da5c75
+ep 001 | loss=2.0203 main=0.6910 cl=6.6405 | 7s
+ep 002 | loss=1.8714 main=0.6903 cl=5.8953 | 7s
+ep 003 | loss=1.8203 main=0.6900 cl=5.6372 | 7s
+ep 004 | loss=1.7913 main=0.6897 cl=5.4886 | 7s
+ep 005 | loss=1.7724 main=0.6894 cl=5.3902 | 7s | val HR=0.6149 NDCG=0.4141 full HR=0.1399 | test HR=0.4972 NDCG=0.3057  *best  *best-full
+ep 006 | loss=1.7591 main=0.6891 cl=5.3201 | 7s
+ep 007 | loss=1.7495 main=0.6889 cl=5.2684 | 7s
+ep 008 | loss=1.7424 main=0.6886 cl=5.2298 | 7s
+ep 009 | loss=1.7370 main=0.6884 cl=5.1996 | 7s
+ep 010 | loss=1.7329 main=0.6881 cl=5.1766 | 7s | val HR=0.5548 NDCG=0.3714 full HR=0.1202 | test HR=0.4515 NDCG=0.2758
+ep 011 | loss=1.7294 main=0.6879 cl=5.1571 | 7s
+ep 012 | loss=1.7270 main=0.6877 cl=5.1436 | 7s
+ep 013 | loss=1.7246 main=0.6875 cl=5.1298 | 7s
+ep 014 | loss=1.7229 main=0.6873 cl=5.1201 | 7s
+ep 015 | loss=1.7211 main=0.6871 cl=5.1101 | 7s | val HR=0.5334 NDCG=0.3505 full HR=0.1104 | test HR=0.4301 NDCG=0.2599
+ep 016 | loss=1.7200 main=0.6870 cl=5.1035 | 7s
+ep 017 | loss=1.7189 main=0.6868 cl=5.0974 | 7s
+ep 018 | loss=1.7177 main=0.6867 cl=5.0907 | 7s
+ep 019 | loss=1.7169 main=0.6866 cl=5.0860 | 7s
+ep 020 | loss=1.7159 main=0.6865 cl=5.0804 | 7s | val HR=0.5162 NDCG=0.3344 full HR=0.1030 | test HR=0.4154 NDCG=0.2491
+ep 021 | loss=1.7154 main=0.6864 cl=5.0773 | 7s
+ep 022 | loss=1.7151 main=0.6863 cl=5.0753 | 7s
+ep 023 | loss=1.7142 main=0.6862 cl=5.0707 | 7s
+ep 024 | loss=1.7137 main=0.6861 cl=5.0674 | 7s
+ep 025 | loss=1.7132 main=0.6860 cl=5.0649 | 7s | val HR=0.5041 NDCG=0.3237 full HR=0.0980 | test HR=0.4046 NDCG=0.2417
+ep 026 | loss=1.7130 main=0.6860 cl=5.0632 | 7s
+ep 027 | loss=1.7124 main=0.6859 cl=5.0599 | 7s
+ep 028 | loss=1.7122 main=0.6858 cl=5.0585 | 7s
+ep 029 | loss=1.7117 main=0.6858 cl=5.0559 | 7s
+ep 030 | loss=1.7116 main=0.6857 cl=5.0551 | 7s | val HR=0.4945 NDCG=0.3161 full HR=0.0927 | test HR=0.3988 NDCG=0.2376
+ep 031 | loss=1.7112 main=0.6856 cl=5.0527 | 7s
+ep 032 | loss=1.7112 main=0.6856 cl=5.0524 | 7s
+ep 033 | loss=1.7108 main=0.6855 cl=5.0505 | 7s
+ep 034 | loss=1.7105 main=0.6855 cl=5.0484 | 7s
+ep 035 | loss=1.7106 main=0.6855 cl=5.0486 | 7s | val HR=0.4917 NDCG=0.3124 full HR=0.0891 | test HR=0.3955 NDCG=0.2346
+ep 036 | loss=1.7101 main=0.6854 cl=5.0463 | 7s
+ep 037 | loss=1.7100 main=0.6854 cl=5.0454 | 7s
+ep 038 | loss=1.7097 main=0.6853 cl=5.0439 | 7s
+ep 039 | loss=1.7095 main=0.6853 cl=5.0426 | 7s
+ep 040 | loss=1.7097 main=0.6853 cl=5.0432 | 7s | val HR=0.4886 NDCG=0.3085 full HR=0.0879 | test HR=0.3947 NDCG=0.2326
+ep 041 | loss=1.7094 main=0.6852 cl=5.0417 | 7s
+ep 042 | loss=1.7094 main=0.6852 cl=5.0419 | 7s
+ep 043 | loss=1.7093 main=0.6852 cl=5.0408 | 7s
+ep 044 | loss=1.7091 main=0.6851 cl=5.0397 | 7s
+ep 045 | loss=1.7091 main=0.6851 cl=5.0397 | 7s | val HR=0.4834 NDCG=0.3060 full HR=0.0864 | test HR=0.3924 NDCG=0.2301
+ep 046 | loss=1.7087 main=0.6851 cl=5.0375 | 7s
+ep 047 | loss=1.7087 main=0.6850 cl=5.0374 | 7s
+ep 048 | loss=1.7087 main=0.6850 cl=5.0373 | 7s
+ep 049 | loss=1.7086 main=0.6850 cl=5.0367 | 7s
+ep 050 | loss=1.7083 main=0.6850 cl=5.0352 | 7s | val HR=0.4808 NDCG=0.3020 full HR=0.0831 | test HR=0.3914 NDCG=0.2286
+ep 051 | loss=1.7085 main=0.6849 cl=5.0359 | 7s
+ep 052 | loss=1.7080 main=0.6849 cl=5.0334 | 7s
+ep 053 | loss=1.7082 main=0.6849 cl=5.0344 | 7s
+ep 054 | loss=1.7082 main=0.6849 cl=5.0341 | 7s
+ep 055 | loss=1.7080 main=0.6849 cl=5.0334 | 7s | val HR=0.4772 NDCG=0.2990 full HR=0.0823 | test HR=0.3906 NDCG=0.2265
+early stop: no validation gain for 10 evaluations
+FINAL [ml_xsimgcl_reg0.001-cl0.2-eps0.1-tau0.2_s1] best_ep=5 sampled HR@10=0.4972 NDCG@10=0.3057 | full-rank (ep 5) HR@10=0.0637 NDCG@10=0.0313 HR@20=0.1103 NDCG@20=0.0429 | 7.3s/epoch | status=completed stop=early_stop

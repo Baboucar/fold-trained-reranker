@@ -1,0 +1,5 @@
+# tested with Python 3.11, numpy 2.4.2, scipy 1.17.1 and torch 2.11.0 (CPU runs);
+# the GPU study used Python 3.10, numpy 2.0.1, scipy 1.15.3 and torch 2.5.1
+numpy
+scipy
+torch

@@ -1,0 +1,9 @@
+low-memory path: one float32 40981 x 40981 matrix (6.3 GB), inverted in place
+EASE on gowalla: 29858 users, 40981 items, 967654 training pairs
+lam 10     validation  full ranking HR@10 17.43 NDCG@10 10.26 | sampled HR@10 75.14 NDCG@10 63.11 | 246s
+lam 30     validation  full ranking HR@10 18.47 NDCG@10 10.78 | sampled HR@10 79.95 NDCG@10 67.53 | 488s
+lam 100    validation  full ranking HR@10 18.29 NDCG@10 10.67 | sampled HR@10 85.01 NDCG@10 71.81 | 734s
+lam 300    validation  full ranking HR@10 17.17 NDCG@10 9.94 | sampled HR@10 89.05 NDCG@10 74.73 | 979s
+lam 1000   validation  full ranking HR@10 15.13 NDCG@10 8.68 | sampled HR@10 92.17 NDCG@10 75.80 | 1225s
+lam 3000   validation  full ranking HR@10 13.47 NDCG@10 7.68 | sampled HR@10 93.38 NDCG@10 74.71 | 1470s
+selected lam 30: validation full-ranking HR@10 18.47

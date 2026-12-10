@@ -1,0 +1,25 @@
+ml-1m: 6040 users, 3706 items, 988129 training pairs; filter (0.5, 0.5, 0.75, -0.5, 200); shortlist 50; 5 folds; fold seed 0
+validation lists ready (11s); the target is in the shortlist for 47.4% of users
+fold 0: 2800 training lists (46.4% of users have the removed item in the fold's shortlist; fold filter HR@10 of the removed item 21.26); 20s
+fold 1: 2768 training lists (45.8% of users have the removed item in the fold's shortlist; fold filter HR@10 of the removed item 20.94); 30s
+fold 2: 2830 training lists (46.9% of users have the removed item in the fold's shortlist; fold filter HR@10 of the removed item 21.01); 40s
+fold 3: 2753 training lists (45.6% of users have the removed item in the fold's shortlist; fold filter HR@10 of the removed item 20.55); 48s
+fold 4: 2820 training lists (46.7% of users have the removed item in the fold's shortlist; fold filter HR@10 of the removed item 22.22); 57s
+3 heads trained on 13971 lists (93s)
+
+VALIDATION (full ranking HR@10 NDCG@10 | sampled HR@10 NDCG@10)
+  filter                                        22.86  12.30 |  79.47  56.37
+  head, one seed each: full HR@10 24.65 24.62 24.77
+  head (mean of 3)                              24.80  13.89 |  79.47  56.94
+      head minus filter: +1.94 (paired SE 0.35)
+graphvit_model.py:51: UserWarning: 'where' used without 'out', expect unitialized memory in output. If this is intentional, use out=None.
+  dinv = np.power(deg, -0.5, where=deg > 0); dinv[deg == 0] = 0.0
+graphvit_model.py:56: UserWarning: Sparse invariant checks are implicitly disabled. Memory errors (e.g. SEGFAULT) will occur when operating on a sparse tensor which violates the invariants, but checks incur performance overhead. To silence this warning, explicitly opt in or out. See `torch.sparse.check_sparse_tensor_invariants.__doc__` for guidance.  (Triggered internally at /Users/runner/work/pytorch/pytorch/pytorch/aten/src/ATen/Context.cpp:767.)
+  return torch.sparse_coo_tensor(idx, val, (N, N)).coalesce().to(device)
+  LightGCN + 1 filter (inside the shortlist)    24.11  13.59 |  79.47  56.79
+      head + w z(LightGCN): w=0: 24.80 w=0.1: 24.98 w=0.2: 25.02 w=0.3: 25.08 w=0.5: 25.08 w=0.75: 24.88 w=1: 24.80 w=1.5: 24.64
+  head + 0.3 z(LightGCN)                        25.08  14.25 |  79.47  56.94
+      minus filter: +2.22 (paired SE 0.36)
+      minus head: +0.28 (paired SE 0.19)
+      minus LightGCN + filter: +0.98 (paired SE 0.28)
+done 94s

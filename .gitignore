@@ -3,37 +3,30 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 
-# IDE
+# editors and system files
 .idea/
+.vscode/
+.DS_Store
 
-# training artifacts / working files (not part of the release)
-bench/
-runs/
-**/runs/**
-checkpoints/
-**/checkpoints/**
-ckpts/
-**/ckpts/**
-model/
+# working files of training runs (the result files in exp/results and exp/logs are kept)
+exp/ckpts/
+exp/cache/
+exp/.worker.lock
+exp/STOP
+exp/logs/plan.last
+exp/logs/*.attempt1.log
+exp/queue.txt.tmp
+exp/results/*.retry
+exp/results/*.tmp
 *.pt
 *.pth
-*.log
 nohup.out
 
-# working duplicates of release files (canonical copies live in paper/ and figures/)
-/Vit4Rec_ICTExpress.docx
-Vit4Rec_package.zip
-Vit4Rec_package/
-/fig_arch.png
-/references.bib
-
-# local drafts and office files (paper/ carries the released copies)
-/*.docx
-*.doc
-/*.zip
-VisionTransformer for recommendation (1).pdf
-.~*
-
-# manuscript stays out of the public repo
+# the manuscript is not part of this repository; LaTeX rows written by the scripts are not kept either
+*.tex
 /paper/
-/legacy/
+exp/report/paper/
+*.docx
+*.doc
+*.pdf
+*.zip

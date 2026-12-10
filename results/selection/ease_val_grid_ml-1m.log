@@ -1,0 +1,8 @@
+EASE on ml-1m: 6040 users, 3706 items, 988129 training pairs
+lam 10     validation  full ranking HR@10 20.89 NDCG@10 11.88 | sampled HR@10 70.30 NDCG@10 49.75 | 15s
+lam 30     validation  full ranking HR@10 23.16 NDCG@10 13.20 | sampled HR@10 73.87 NDCG@10 53.13 | 24s
+lam 100    validation  full ranking HR@10 24.88 NDCG@10 14.22 | sampled HR@10 78.13 NDCG@10 56.85 | 33s
+lam 300    validation  full ranking HR@10 25.60 NDCG@10 14.94 | sampled HR@10 81.47 NDCG@10 59.33 | 39s
+lam 1000   validation  full ranking HR@10 25.71 NDCG@10 15.00 | sampled HR@10 83.21 NDCG@10 60.13 | 46s
+lam 3000   validation  full ranking HR@10 24.60 NDCG@10 14.32 | sampled HR@10 82.58 NDCG@10 58.75 | 54s
+selected lam 1000: validation full-ranking HR@10 25.71

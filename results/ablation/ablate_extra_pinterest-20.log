@@ -1,0 +1,16 @@
+pinterest-20: 55187 users, 9916 items, 1353207 training pairs; EASE lam 300; validation only
+validation item inside the first-stage top K: K=10: 11.59%, K=20: 17.98%, K=50: 30.30%, K=100: 42.51%; 69s
+no-fold lists ready: 239581 lists, label at position 0 in 4.8%; 139s
+fold 0: 23116 lists at K=100, label at position 0 in 4.8%; 187s
+fold 1: 23168 lists at K=100, label at position 0 in 4.5%; 234s
+fold 2: 23136 lists at K=100, label at position 0 in 4.7%; 290s
+fold 3: 22996 lists at K=100, label at position 0 in 4.6%; 356s
+fold 4: 23029 lists at K=100, label at position 0 in 4.6%; 423s
+
+VALIDATION, full ranking
+  EASE                               HR@10  11.59 NDCG@10   6.05
+  frozen                             HR@10  11.81 NDCG@10   6.19 | minus EASE +0.22 (SE 0.07) | 82017 lists; 913s
+  score and popularity, linear       HR@10  11.67 NDCG@10   6.12 | minus EASE +0.08 (SE 0.06) | 82017 lists; 929s
+  score and popularity, network      HR@10  11.78 NDCG@10   6.18 | minus EASE +0.20 (SE 0.06) | 82017 lists; 1469s
+  all features, linear, no folds     HR@10   9.22 NDCG@10   4.60 | minus EASE -2.37 (SE 0.13) | 192791 lists; 1601s
+done 1601s

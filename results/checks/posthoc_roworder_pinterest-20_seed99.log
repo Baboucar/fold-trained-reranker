@@ -1,0 +1,17 @@
+pinterest-20: order by rows; split seed 99; 55185 users; training data only
+=== head trained on folds of the random remaining items
+fold 0: 16293 lists; fold EASE HR@10 of the removed item 10.92; 232s
+fold 1: 16157 lists; fold EASE HR@10 of the removed item 10.87; 292s
+fold 2: 16027 lists; fold EASE HR@10 of the removed item 10.64; 355s
+fold 3: 16222 lists; fold EASE HR@10 of the removed item 10.89; 416s
+fold 4: 16296 lists; fold EASE HR@10 of the removed item 10.91; 479s
+random item Q: EASE HR@10 11.24; EASE + head 11.37; head - EASE +0.13 (SE 0.07); 1075s
+most recent item L: EASE HR@10 7.40; EASE + head 7.47; head - EASE +0.07 (SE 0.06); 1076s
+=== head trained on folds of the most recent remaining items
+fold 0: 12857 lists; fold EASE HR@10 of the removed item 7.35; 1139s
+fold 1: 13750 lists; fold EASE HR@10 of the removed item 7.99; 1200s
+fold 2: 14461 lists; fold EASE HR@10 of the removed item 8.47; 1260s
+fold 3: 14926 lists; fold EASE HR@10 of the removed item 8.90; 1323s
+fold 4: 15539 lists; fold EASE HR@10 of the removed item 9.44; 1382s
+random item Q: EASE HR@10 11.24; EASE + head 11.21; head - EASE -0.03 (SE 0.07); 1915s
+most recent item L: EASE HR@10 7.40; EASE + head 7.59; head - EASE +0.19 (SE 0.07); 1917s

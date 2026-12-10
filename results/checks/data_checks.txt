@@ -1,0 +1,13 @@
+ml-1m: 6040 users, 3706 items, 1000209 interactions (994169 distinct pairs in the training file + 6040 test items), 6040 validation items, 988129 training pairs
+ml-1m: 994169 rows in the training file, 0 of them repeat an earlier row; 1000209 rows in the released training and test files
+pinterest-20: 55187 users, 9916 items, 1463581 interactions (1408394 distinct pairs in the training file + 55187 test items), 55187 validation items, 1353207 training pairs
+pinterest-20: 1445622 rows in the training file, 37228 of them repeat an earlier row; 1500809 rows in the released training and test files
+gowalla: 29858 users, 40981 items, 1027370 interactions (997512 distinct pairs in the training file + 29858 test items), 29858 validation items, 967654 training pairs
+gowalla: 997512 rows in the training file, 0 of them repeat an earlier row; 1027370 rows in the released training and test files
+
+ml-1m: held-out item among its own negatives for 156 of 6040 users; negatives per user [99]
+pinterest-20: held-out item among its own negatives for 559 of 55187 users; negatives per user [99]
+gowalla: held-out item among its own negatives for 0 of 29858 users; negatives per user [99]
+
+ml-1m: the fold seed matters for 5137 of 6040 users (85.05%)
+ml-1m: training rows grouped by user: True; steps inside a user where the timestamp increases: 0 of 988129

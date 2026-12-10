@@ -1,0 +1,25 @@
+[ml_neumf_wd1e-06_s1] model=neumf users=6040 items=3706 train_rows=988129 params=1.274M seed=1 val=1 layers=3 cl=0.0 cl_sep=0 reg=0.0 wd=1e-06 lr=0.001 batch=256 code=c2ac76da5c75
+ep 001 | loss=0.3272 main=0.3272 cl=0.0000 | 32s | val HR=0.7190 NDCG=0.4572 full HR=0.1338 | test HR=0.5717 NDCG=0.3220  *best  *best-full
+ep 002 | loss=0.2791 main=0.2791 cl=0.0000 | 13s | val HR=0.7666 NDCG=0.5065 full HR=0.1652 | test HR=0.6308 NDCG=0.3631  *best  *best-full
+ep 003 | loss=0.2613 main=0.2613 cl=0.0000 | 14s | val HR=0.7897 NDCG=0.5311 full HR=0.1815 | test HR=0.6556 NDCG=0.3840  *best  *best-full
+ep 004 | loss=0.2504 main=0.2504 cl=0.0000 | 13s | val HR=0.8045 NDCG=0.5480 full HR=0.1930 | test HR=0.6785 NDCG=0.3986  *best  *best-full
+ep 005 | loss=0.2421 main=0.2421 cl=0.0000 | 13s | val HR=0.8081 NDCG=0.5505 full HR=0.1997 | test HR=0.6854 NDCG=0.4076  *best  *best-full
+ep 006 | loss=0.2355 main=0.2355 cl=0.0000 | 14s | val HR=0.8094 NDCG=0.5555 full HR=0.2003 | test HR=0.6922 NDCG=0.4127  *best  *best-full
+ep 007 | loss=0.2305 main=0.2305 cl=0.0000 | 13s | val HR=0.8134 NDCG=0.5630 full HR=0.2017 | test HR=0.6921 NDCG=0.4141  *best  *best-full
+ep 008 | loss=0.2264 main=0.2264 cl=0.0000 | 13s | val HR=0.8172 NDCG=0.5644 full HR=0.2101 | test HR=0.6982 NDCG=0.4189  *best  *best-full
+ep 009 | loss=0.2233 main=0.2233 cl=0.0000 | 14s | val HR=0.8154 NDCG=0.5634 full HR=0.2066 | test HR=0.6954 NDCG=0.4195
+ep 010 | loss=0.2203 main=0.2203 cl=0.0000 | 14s | val HR=0.8159 NDCG=0.5666 full HR=0.2070 | test HR=0.7007 NDCG=0.4180
+ep 011 | loss=0.2179 main=0.2179 cl=0.0000 | 14s | val HR=0.8205 NDCG=0.5657 full HR=0.2030 | test HR=0.6955 NDCG=0.4223  *best
+ep 012 | loss=0.2154 main=0.2154 cl=0.0000 | 28s | val HR=0.8215 NDCG=0.5654 full HR=0.2018 | test HR=0.6937 NDCG=0.4179  *best
+ep 013 | loss=0.2131 main=0.2131 cl=0.0000 | 24s | val HR=0.8159 NDCG=0.5665 full HR=0.2086 | test HR=0.6962 NDCG=0.4197
+ep 014 | loss=0.2109 main=0.2109 cl=0.0000 | 30s | val HR=0.8187 NDCG=0.5668 full HR=0.2048 | test HR=0.6998 NDCG=0.4228
+ep 015 | loss=0.2082 main=0.2082 cl=0.0000 | 29s | val HR=0.8169 NDCG=0.5629 full HR=0.2018 | test HR=0.6993 NDCG=0.4229
+ep 016 | loss=0.2061 main=0.2061 cl=0.0000 | 31s | val HR=0.8123 NDCG=0.5658 full HR=0.2013 | test HR=0.6975 NDCG=0.4192
+ep 017 | loss=0.2036 main=0.2036 cl=0.0000 | 25s | val HR=0.8118 NDCG=0.5635 full HR=0.2003 | test HR=0.6914 NDCG=0.4177
+ep 018 | loss=0.2020 main=0.2020 cl=0.0000 | 14s | val HR=0.8104 NDCG=0.5633 full HR=0.2017 | test HR=0.6925 NDCG=0.4182
+ep 019 | loss=0.2000 main=0.2000 cl=0.0000 | 14s | val HR=0.8149 NDCG=0.5627 full HR=0.2023 | test HR=0.6894 NDCG=0.4144
+ep 020 | loss=0.1976 main=0.1976 cl=0.0000 | 27s | val HR=0.8109 NDCG=0.5585 full HR=0.1977 | test HR=0.6834 NDCG=0.4126
+ep 021 | loss=0.1956 main=0.1956 cl=0.0000 | 24s | val HR=0.8106 NDCG=0.5615 full HR=0.2030 | test HR=0.6873 NDCG=0.4130
+ep 022 | loss=0.1936 main=0.1936 cl=0.0000 | 29s | val HR=0.8099 NDCG=0.5598 full HR=0.1988 | test HR=0.6853 NDCG=0.4094
+early stop: no validation gain for 10 evaluations
+FINAL [ml_neumf_wd1e-06_s1] best_ep=12 sampled HR@10=0.6937 NDCG@10=0.4179 | full-rank (ep 8) HR@10=0.0869 NDCG@10=0.0439 HR@20=0.1421 NDCG@20=0.0578 | 20.1s/epoch | status=completed stop=early_stop

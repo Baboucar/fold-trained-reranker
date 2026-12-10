@@ -1,0 +1,22 @@
+# Development runs on Gowalla, VALIDATION only. Base of every run: XSimGCL's selected setting (weight 0.2, eps 0.2,
+# tau 0.15, 3 layers, L2 weight 1e-5, seed 1). Graph filter: a=0.5, b=1, c=0.25, lam=-0.5, K=200 (18.21 alone).
+# Results so far (full-ranking HR@10): XSimGCL 16.08; filter in the loss 18.35; filter added at evaluation 18.78;
+# filter in the loss + negatives from the filter's list 18.63; negatives from the filter's list, filter added at
+# evaluation only 18.98. The offset in the loss hurt twice, so its remaining runs were dropped on 2026-12-07 13:30
+# (their lines are not kept in this repository).
+# 1. done
+dev_gow_x0 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model dev --reg 1e-05 --seed 1 --layers 3 --cl 0.2 --eps 0.2 --tau 0.15 --dev rank=noisy,cl=cross,lc=1,ro0=0,sep=1
+dev_gow_rankclean --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model dev --reg 1e-05 --seed 1 --layers 3 --cl 0.2 --eps 0.2 --tau 0.15 --dev rank=clean,cl=cross,lc=1,ro0=0,sep=1
+dev_gow_fres_b0.5 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model dev --reg 1e-05 --seed 1 --layers 3 --cl 0.2 --eps 0.2 --tau 0.15 --dev rank=noisy,cl=cross,lc=1,ro0=0,sep=1,filt=1,beta=0.5
+dev_gow_fpost_b0.5 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model dev --reg 1e-05 --seed 1 --layers 3 --cl 0.2 --eps 0.2 --tau 0.15 --dev rank=noisy,cl=cross,lc=1,ro0=0,sep=1,filt=1,beta=0.5,resid=0
+dev_gow_fhn_b0.5_hn0.5 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model dev --reg 1e-05 --seed 1 --layers 3 --cl 0.2 --eps 0.2 --tau 0.15 --dev rank=noisy,cl=cross,lc=1,ro0=0,sep=1,filt=1,beta=0.5,hn=0.5,hk=100
+dev_gow_fhn_b0.5_hn0.5_nores --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model dev --reg 1e-05 --seed 1 --layers 3 --cl 0.2 --eps 0.2 --tau 0.15 --dev rank=noisy,cl=cross,lc=1,ro0=0,sep=1,filt=1,beta=0.5,hn=0.5,hk=100,resid=0
+# 2. negatives from the filter's list (hn = share, hk = list length, hs = ranks skipped); filter added at evaluation only
+dev_gow_hneg_hn1_k100 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model dev --reg 1e-05 --seed 1 --layers 3 --cl 0.2 --eps 0.2 --tau 0.15 --dev rank=noisy,cl=cross,lc=1,ro0=0,sep=1,filt=1,beta=0.5,resid=0,hn=1,hk=100
+dev_gow_hneg_hn0.5_k20 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model dev --reg 1e-05 --seed 1 --layers 3 --cl 0.2 --eps 0.2 --tau 0.15 --dev rank=noisy,cl=cross,lc=1,ro0=0,sep=1,filt=1,beta=0.5,resid=0,hn=0.5,hk=20
+dev_gow_hneg_hn0.5_k200 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model dev --reg 1e-05 --seed 1 --layers 3 --cl 0.2 --eps 0.2 --tau 0.15 --dev rank=noisy,cl=cross,lc=1,ro0=0,sep=1,filt=1,beta=0.5,resid=0,hn=0.5,hk=200
+dev_gow_hneg_hn0.5_k100_s5 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model dev --reg 1e-05 --seed 1 --layers 3 --cl 0.2 --eps 0.2 --tau 0.15 --dev rank=noisy,cl=cross,lc=1,ro0=0,sep=1,filt=1,beta=0.5,resid=0,hn=0.5,hk=100,hs=5
+dev_gow_hneg_hn0.2_k100 --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model dev --reg 1e-05 --seed 1 --layers 3 --cl 0.2 --eps 0.2 --tau 0.15 --dev rank=noisy,cl=cross,lc=1,ro0=0,sep=1,filt=1,beta=0.5,resid=0,hn=0.2,hk=100
+# 3. same, ranking loss on the clean pass (the variant that matched XSimGCL alone: 16.14)
+dev_gow_hneg_hn0.5_k100_clean --data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model dev --reg 1e-05 --seed 1 --layers 3 --cl 0.2 --eps 0.2 --tau 0.15 --dev rank=clean,cl=cross,lc=1,ro0=0,sep=1,filt=1,beta=0.5,resid=0,hn=0.5,hk=100
+# The remaining ingredient runs of XSimGCL (same, ro0, cgpsx, noisenocl) were dropped on 2026-12-07 15:25; their lines are not kept in this repository.

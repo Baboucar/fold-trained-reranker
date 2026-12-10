@@ -1,0 +1,65 @@
+gowalla: 29858 users, 40981 items, 967654 training pairs; EASE lam 30; folds: random items; fold seeds [0, 1, 2, 3, 4]
+checks: test pairs inside the training pairs 0; validation pairs inside the training pairs 0; test item equal to the validation item 0
+selfcheck: lists, features and head scores identical under different test targets: True; validation item absent from every test shortlist: True; training items absent from the test shortlists: True
+gowalla: 29858 users, 40981 items, 967654 training pairs; EASE lam 30; folds: random items; fold seeds [0, 1, 2, 3, 4]
+checks: test pairs inside the training pairs 0; validation pairs inside the training pairs 0; test item equal to the validation item 0
+fold 0: 10465 lists; fold EASE HR@10 of the removed item 17.19; 514s
+fold 1: 10490 lists; fold EASE HR@10 of the removed item 17.31; 759s
+fold 2: 10375 lists; fold EASE HR@10 of the removed item 17.00; 1004s
+fold 3: 10509 lists; fold EASE HR@10 of the removed item 17.50; 1248s
+fold 4: 10412 lists; fold EASE HR@10 of the removed item 17.30; 1495s
+fold seed 0 done (1675s)
+fold 0: 10242 lists; fold EASE HR@10 of the removed item 17.21; 1920s
+fold 1: 10443 lists; fold EASE HR@10 of the removed item 16.93; 2159s
+fold 2: 10383 lists; fold EASE HR@10 of the removed item 17.45; 2401s
+fold 3: 10337 lists; fold EASE HR@10 of the removed item 17.44; 2642s
+fold 4: 10377 lists; fold EASE HR@10 of the removed item 17.28; 2884s
+fold seed 1 done (3063s)
+fold 0: 10305 lists; fold EASE HR@10 of the removed item 17.07; 3305s
+fold 1: 10306 lists; fold EASE HR@10 of the removed item 17.27; 3546s
+fold 2: 10374 lists; fold EASE HR@10 of the removed item 17.06; 3786s
+fold 3: 10371 lists; fold EASE HR@10 of the removed item 17.21; 4024s
+fold 4: 10410 lists; fold EASE HR@10 of the removed item 17.42; 4264s
+fold seed 2 done (4442s)
+fold 0: 10310 lists; fold EASE HR@10 of the removed item 16.93; 4681s
+fold 1: 10467 lists; fold EASE HR@10 of the removed item 17.69; 4923s
+fold 2: 10403 lists; fold EASE HR@10 of the removed item 17.40; 5163s
+fold 3: 10580 lists; fold EASE HR@10 of the removed item 17.49; 5405s
+fold 4: 10376 lists; fold EASE HR@10 of the removed item 17.17; 5645s
+fold seed 3 done (5819s)
+fold 0: 10377 lists; fold EASE HR@10 of the removed item 17.50; 6061s
+fold 1: 10319 lists; fold EASE HR@10 of the removed item 17.27; 6302s
+fold 2: 10332 lists; fold EASE HR@10 of the removed item 17.06; 6542s
+fold 3: 10384 lists; fold EASE HR@10 of the removed item 17.23; 6782s
+fold 4: 10406 lists; fold EASE HR@10 of the removed item 17.55; 7021s
+fold seed 4 done (7194s)
+
+VALIDATION
+  EASE                       full HR@10  18.47 NDCG@10  10.78 HR@20  25.49 NDCG@20  12.55 | sampled HR@10  79.95 NDCG@10  67.53
+  EASE + head, fold seed 0   full HR@10  19.33 NDCG@10  11.38 HR@20  26.40 NDCG@20  13.17 | sampled HR@10  79.95 NDCG@10  67.53
+  EASE + head, fold seed 1   full HR@10  19.33 NDCG@10  11.38 HR@20  26.44 NDCG@20  13.17 | sampled HR@10  79.95 NDCG@10  67.52
+  EASE + head, fold seed 2   full HR@10  19.26 NDCG@10  11.36 HR@20  26.40 NDCG@20  13.16 | sampled HR@10  79.95 NDCG@10  67.53
+  EASE + head, fold seed 3   full HR@10  19.37 NDCG@10  11.41 HR@20  26.44 NDCG@20  13.19 | sampled HR@10  79.95 NDCG@10  67.53
+  EASE + head, fold seed 4   full HR@10  19.32 NDCG@10  11.40 HR@20  26.43 NDCG@20  13.19 | sampled HR@10  79.95 NDCG@10  67.53
+  EASE + head over 5 fold seeds: full HR@10 19.32 (sd 0.04)  NDCG@10 11.39 (sd 0.02)
+      HR@10 head minus EASE: +0.85 (paired SE 0.11, z = +7.4)
+      NDCG@10 head minus EASE: +0.61 (paired SE 0.06, z = +10.9)
+  EASE + head over 5 fold seeds: full HR@20 26.42 (sd 0.02)  NDCG@20 13.18 (sd 0.01)
+      HR@20 head minus EASE: +0.93 (paired SE 0.12, z = +7.8)
+      NDCG@20 head minus EASE: +0.63 (paired SE 0.05, z = +12.3)
+
+TEST
+  EASE                       full HR@10  18.37 NDCG@10  10.92 HR@20  25.19 NDCG@20  12.64 | sampled HR@10  79.38 NDCG@10  67.13
+  EASE + head, fold seed 0   full HR@10  19.51 NDCG@10  11.51 HR@20  26.48 NDCG@20  13.27 | sampled HR@10  79.38 NDCG@10  67.17
+  EASE + head, fold seed 1   full HR@10  19.42 NDCG@10  11.50 HR@20  26.61 NDCG@20  13.31 | sampled HR@10  79.38 NDCG@10  67.18
+  EASE + head, fold seed 2   full HR@10  19.46 NDCG@10  11.48 HR@20  26.58 NDCG@20  13.28 | sampled HR@10  79.38 NDCG@10  67.17
+  EASE + head, fold seed 3   full HR@10  19.47 NDCG@10  11.52 HR@20  26.63 NDCG@20  13.33 | sampled HR@10  79.38 NDCG@10  67.17
+  EASE + head, fold seed 4   full HR@10  19.51 NDCG@10  11.52 HR@20  26.67 NDCG@20  13.33 | sampled HR@10  79.38 NDCG@10  67.17
+  EASE + head over 5 fold seeds: full HR@10 19.47 (sd 0.04)  NDCG@10 11.51 (sd 0.02)
+      HR@10 head minus EASE: +1.11 (paired SE 0.11, z = +9.7)
+      NDCG@10 head minus EASE: +0.59 (paired SE 0.06, z = +10.7)
+  EASE + head over 5 fold seeds: full HR@20 26.59 (sd 0.07)  NDCG@20 13.30 (sd 0.03)
+      HR@20 head minus EASE: +1.41 (paired SE 0.12, z = +11.8)
+      NDCG@20 head minus EASE: +0.66 (paired SE 0.05, z = +13.0)
+code {'ease.py': '8d9f6d2cff38', 'ease_head.py': 'dc146b5c06a9', 'ease_head_final.py': '8cdf3810ed30', 'fold_head.py': '8f02ed352a38', 'run_exp.py': 'a5dce1060c08'}
+done 7194s

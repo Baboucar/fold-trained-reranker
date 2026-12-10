@@ -1,0 +1,13 @@
+PyTorch 2.5.1, Quadro RTX 3000
+scores                 device   top-k rule HR / NDCG     mid-rank HR / NDCG
+constant scores        cpu         0.000 / 0.000         0.000 / 0.000
+constant scores        cuda        1.000 / 0.356         0.000 / 0.000
+saturated sigmoid      cpu         0.000 / 0.000         0.000 / 0.000
+saturated sigmoid      cuda        1.000 / 0.356         0.000 / 0.000
+NaN scores             cpu         0.000 / 0.000         1.000 / 1.000
+NaN scores             cuda        1.000 / 0.356         1.000 / 1.000
+untied random scores   cpu         0.120 / 0.055         0.120 / 0.055
+untied random scores   cuda        0.120 / 0.055         0.120 / 0.055
+
+With NaN scores every comparison is false, so the mid-rank rule alone would rank the item first;
+run_exp.py therefore stops with an error when a score is not finite.

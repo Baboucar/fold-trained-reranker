@@ -1,0 +1,289 @@
+2026-12-06 15:33:04 START ml_lgn_reg1e-05_s1
+2026-12-06 16:06:08 DONE  ml_lgn_reg1e-05_s1: FINAL [ml_lgn_reg1e-05_s1] best_ep=175 sampled HR@10=0.7129 NDCG@10=0.4297 | full-rank (ep 185) HR@10=0.0902 NDCG@10=0.0465 HR@20=0.1536 NDCG@20=0.0624 | 8.4s/epoch | status=completed stop=early_stop
+2026-12-06 16:06:08 START ml_lgn_reg0.0001_s1
+2026-12-06 16:32:50 DONE  ml_lgn_reg0.0001_s1: FINAL [ml_lgn_reg0.0001_s1] best_ep=175 sampled HR@10=0.7151 NDCG@10=0.4311 | full-rank (ep 215) HR@10=0.0929 NDCG@10=0.0476 HR@20=0.1530 NDCG@20=0.0626 | 6.0s/epoch | status=completed stop=early_stop
+2026-12-06 16:32:50 START ml_lgn_reg0.001_s1
+2026-12-06 17:26:14 DONE  ml_lgn_reg0.001_s1: FINAL [ml_lgn_reg0.001_s1] best_ep=475 sampled HR@10=0.7086 NDCG@10=0.4278 | full-rank (ep 480) HR@10=0.0896 NDCG@10=0.0451 HR@20=0.1482 NDCG@20=0.0598 | 6.0s/epoch | status=completed stop=early_stop
+2026-12-06 17:26:14 START ml_cgp_cl0.002_s1
+2026-12-06 18:24:23 DONE  ml_cgp_cl0.002_s1: FINAL [ml_cgp_cl0.002_s1] best_ep=240 sampled HR@10=0.7114 NDCG@10=0.4351 | full-rank (ep 205) HR@10=0.0927 NDCG@10=0.0480 HR@20=0.1568 NDCG@20=0.0641 | 12.0s/epoch | status=completed stop=early_stop
+2026-12-06 18:24:23 START ml_cgp_cl0.005_s1
+2026-12-06 19:15:51 DONE  ml_cgp_cl0.005_s1: FINAL [ml_cgp_cl0.005_s1] best_ep=205 sampled HR@10=0.7123 NDCG@10=0.4357 | full-rank (ep 140) HR@10=0.0902 NDCG@10=0.0468 HR@20=0.1568 NDCG@20=0.0634 | 12.1s/epoch | status=completed stop=early_stop
+2026-12-06 19:15:51 exp/STOP found, worker exiting
+2026-12-06 19:16:02 START ml_cgp_reg0.0001-cl0.02_s1
+2026-12-06 19:51:18 DONE  ml_cgp_reg0.0001-cl0.02_s1: FINAL [ml_cgp_reg0.0001-cl0.02_s1] best_ep=125 sampled HR@10=0.7051 NDCG@10=0.4296 | full-rank (ep 60) HR@10=0.0858 NDCG@10=0.0435 HR@20=0.1485 NDCG@20=0.0592 | 12.1s/epoch | status=completed stop=early_stop
+2026-12-06 19:51:20 START ml_cgp_reg0.0001-cl0.05_s1
+2026-12-06 20:21:35 DONE  ml_cgp_reg0.0001-cl0.05_s1: FINAL [ml_cgp_reg0.0001-cl0.05_s1] best_ep=100 sampled HR@10=0.6879 NDCG@10=0.4140 | full-rank (ep 95) HR@10=0.0833 NDCG@10=0.0429 HR@20=0.1505 NDCG@20=0.0598 | 12.1s/epoch | status=completed stop=early_stop
+2026-12-06 20:21:37 START ml_cgp_reg0.0001-cl0.2_s1
+2026-12-06 20:32:45 DONE  ml_cgp_reg0.0001-cl0.2_s1: FINAL [ml_cgp_reg0.0001-cl0.2_s1] best_ep=5 sampled HR@10=0.0884 NDCG@10=0.0380 | full-rank (ep 5) HR@10=0.0013 NDCG@10=0.0004 HR@20=0.0026 NDCG@20=0.0007 | 12.1s/epoch | status=completed stop=early_stop
+2026-12-06 20:32:46 START gow_lgn_reg1e-05_s1
+2026-12-06 21:15:01 DONE  gow_lgn_reg1e-05_s1: FINAL [gow_lgn_reg1e-05_s1] best_ep=105 sampled HR@10=0.9528 NDCG@10=0.7576 | full-rank (ep 335) HR@10=0.1476 NDCG@10=0.0859 HR@20=0.2085 NDCG@20=0.1012 | 6.4s/epoch | status=completed stop=early_stop
+2026-12-06 21:15:03 START gow_lgn_reg0.0001_s1
+2026-12-06 22:09:56 DONE  gow_lgn_reg0.0001_s1: FINAL [gow_lgn_reg0.0001_s1] best_ep=110 sampled HR@10=0.9543 NDCG@10=0.7588 | full-rank (ep 450) HR@10=0.1476 NDCG@10=0.0850 HR@20=0.2111 NDCG@20=0.1010 | 6.4s/epoch | status=completed stop=early_stop
+2026-12-06 22:09:57 START gow_lgn_reg0.001_s1
+2026-12-06 22:51:40 DONE  gow_lgn_reg0.001_s1: FINAL [gow_lgn_reg0.001_s1] best_ep=320 sampled HR@10=0.9587 NDCG@10=0.7662 | full-rank (ep 330) HR@10=0.1166 NDCG@10=0.0670 HR@20=0.1729 NDCG@20=0.0812 | 6.4s/epoch | status=completed stop=early_stop
+2026-12-06 22:51:42 START gow_lgn_reg0.01_s1
+2026-12-06 23:16:59 DONE  gow_lgn_reg0.01_s1: FINAL [gow_lgn_reg0.01_s1] best_ep=175 sampled HR@10=0.9325 NDCG@10=0.6879 | full-rank (ep 180) HR@10=0.0853 NDCG@10=0.0491 HR@20=0.1232 NDCG@20=0.0586 | 6.4s/epoch | status=completed stop=early_stop
+2026-12-06 23:17:00 START gow_cgp_reg0.001-cl0.005_s1
+2026-12-07 01:14:40 DONE  gow_cgp_reg0.001-cl0.005_s1: FINAL [gow_cgp_reg0.001-cl0.005_s1] best_ep=435 sampled HR@10=0.9586 NDCG@10=0.7697 | full-rank (ep 405) HR@10=0.1222 NDCG@10=0.0699 HR@20=0.1800 NDCG@20=0.0845 | 14.4s/epoch | status=completed stop=early_stop
+2026-12-07 01:14:42 START gow_cgp_reg0.001-cl0.05_s1
+2026-12-07 02:11:43 DONE  gow_cgp_reg0.001-cl0.05_s1: FINAL [gow_cgp_reg0.001-cl0.05_s1] best_ep=25 sampled HR@10=0.9513 NDCG@10=0.7532 | full-rank (ep 185) HR@10=0.1358 NDCG@10=0.0786 HR@20=0.1945 NDCG@20=0.0933 | 14.4s/epoch | status=completed stop=early_stop
+2026-12-07 02:11:44 START gow_cgp_reg0.001-cl0.2_s1
+2026-12-07 03:35:20 DONE  gow_cgp_reg0.001-cl0.2_s1: FINAL [gow_cgp_reg0.001-cl0.2_s1] best_ep=15 sampled HR@10=0.8935 NDCG@10=0.7327 | full-rank (ep 295) HR@10=0.1437 NDCG@10=0.0827 HR@20=0.2045 NDCG@20=0.0980 | 14.4s/epoch | status=completed stop=early_stop
+2026-12-07 03:35:22 START ml_lgn_reg0.01_s1
+2026-12-07 03:53:59 DONE  ml_lgn_reg0.01_s1: FINAL [ml_lgn_reg0.01_s1] best_ep=135 sampled HR@10=0.5642 NDCG@10=0.3181 | full-rank (ep 90) HR@10=0.0579 NDCG@10=0.0284 HR@20=0.0925 NDCG@20=0.0371 | 6.0s/epoch | status=completed stop=early_stop
+2026-12-07 03:54:01 START gow_cgp_reg1e-05-cl0.2_s1
+2026-12-07 04:18:20 DONE  gow_cgp_reg1e-05-cl0.2_s1: FINAL [gow_cgp_reg1e-05-cl0.2_s1] best_ep=15 sampled HR@10=0.8893 NDCG@10=0.7295 | full-rank (ep 50) HR@10=0.1360 NDCG@10=0.0790 HR@20=0.1964 NDCG@20=0.0942 | 14.4s/epoch | status=completed stop=early_stop
+2026-12-07 04:18:21 START gow_cgp_reg1e-05-cl0.05_s1
+2026-12-07 05:10:32 DONE  gow_cgp_reg1e-05-cl0.05_s1: FINAL [gow_cgp_reg1e-05-cl0.05_s1] best_ep=20 sampled HR@10=0.9498 NDCG@10=0.7485 | full-rank (ep 165) HR@10=0.1416 NDCG@10=0.0829 HR@20=0.2016 NDCG@20=0.0980 | 14.4s/epoch | status=completed stop=early_stop
+2026-12-07 05:10:34 START gow_cgp_reg1e-05-cl0.005_s1
+2026-12-07 07:07:58 DONE  gow_cgp_reg1e-05-cl0.005_s1: FINAL [gow_cgp_reg1e-05-cl0.005_s1] best_ep=80 sampled HR@10=0.9521 NDCG@10=0.7563 | full-rank (ep 420) HR@10=0.1496 NDCG@10=0.0879 HR@20=0.2115 NDCG@20=0.1035 | 14.8s/epoch | status=completed stop=early_stop
+2026-12-07 07:07:59 START gow_cgps_reg1e-05-cl0.2_s1
+2026-12-07 07:26:42 DONE  gow_cgps_reg1e-05-cl0.2_s1: FINAL [gow_cgps_reg1e-05-cl0.2_s1] best_ep=20 sampled HR@10=0.7408 NDCG@10=0.6042 | full-rank (ep 30) HR@10=0.1373 NDCG@10=0.0798 HR@20=0.1938 NDCG@20=0.0940 | 13.8s/epoch | status=completed stop=early_stop
+2026-12-07 07:26:43 START gow_cgps_reg1e-05-cl0.05_s1
+2026-12-07 07:52:27 DONE  gow_cgps_reg1e-05-cl0.05_s1: FINAL [gow_cgps_reg1e-05-cl0.05_s1] best_ep=10 sampled HR@10=0.9393 NDCG@10=0.7471 | full-rank (ep 60) HR@10=0.1403 NDCG@10=0.0818 HR@20=0.2002 NDCG@20=0.0970 | 13.9s/epoch | status=completed stop=early_stop
+2026-12-07 07:52:29 START gow_cgps_reg1e-05-cl0.5_s1
+2026-12-07 08:10:01 DONE  gow_cgps_reg1e-05-cl0.5_s1: FINAL [gow_cgps_reg1e-05-cl0.5_s1] best_ep=25 sampled HR@10=0.6058 NDCG@10=0.4720 | full-rank (ep 25) HR@10=0.1184 NDCG@10=0.0698 HR@20=0.1639 NDCG@20=0.0813 | 13.8s/epoch | status=completed stop=early_stop
+2026-12-07 08:10:03 START gow_xsimgcl_reg1e-05-cl0.2-eps0.2-tau0.15_s1
+2026-12-07 08:24:29 DONE  gow_xsimgcl_reg1e-05-cl0.2-eps0.2-tau0.15_s1: FINAL [gow_xsimgcl_reg1e-05-cl0.2-eps0.2-tau0.15_s1] best_ep=10 sampled HR@10=0.9110 NDCG@10=0.7492 | full-rank (ep 35) HR@10=0.1582 NDCG@10=0.0933 HR@20=0.2245 NDCG@20=0.1100 | 10.0s/epoch | status=completed stop=early_stop
+2026-12-07 08:24:31 START gow_xsimgcl_reg1e-05-cl0.2-eps0.1-tau0.2_s1
+2026-12-07 08:44:52 DONE  gow_xsimgcl_reg1e-05-cl0.2-eps0.1-tau0.2_s1: FINAL [gow_xsimgcl_reg1e-05-cl0.2-eps0.1-tau0.2_s1] best_ep=10 sampled HR@10=0.9265 NDCG@10=0.7519 | full-rank (ep 70) HR@10=0.1541 NDCG@10=0.0905 HR@20=0.2204 NDCG@20=0.1072 | 10.0s/epoch | status=completed stop=early_stop
+2026-12-07 08:44:54 START gow_xsimgcl_reg1e-05-cl0.05-eps0.1-tau0.2_s1
+2026-12-07 09:32:14 DONE  gow_xsimgcl_reg1e-05-cl0.05-eps0.1-tau0.2_s1: FINAL [gow_xsimgcl_reg1e-05-cl0.05-eps0.1-tau0.2_s1] best_ep=10 sampled HR@10=0.9480 NDCG@10=0.7473 | full-rank (ep 230) HR@10=0.1568 NDCG@10=0.0914 HR@20=0.2211 NDCG@20=0.1076 | 10.0s/epoch | status=completed stop=early_stop
+2026-12-07 09:32:16 START gow_xsimgcl_reg1e-05-layers2-cl0.2-eps0.2-tau0.15_s1
+2026-12-07 09:41:34 DONE  gow_xsimgcl_reg1e-05-layers2-cl0.2-eps0.2-tau0.15_s1: FINAL [gow_xsimgcl_reg1e-05-layers2-cl0.2-eps0.2-tau0.15_s1] best_ep=5 sampled HR@10=0.9045 NDCG@10=0.7387 | full-rank (ep 20) HR@10=0.1567 NDCG@10=0.0918 HR@20=0.2243 NDCG@20=0.1088 | 7.8s/epoch | status=completed stop=early_stop
+2026-12-07 09:41:35 START pin_lgn_reg1e-05_s1
+2026-12-07 10:16:26 DONE  pin_lgn_reg1e-05_s1: FINAL [pin_lgn_reg1e-05_s1] best_ep=105 sampled HR@10=0.8805 NDCG@10=0.5668 | full-rank (ep 150) HR@10=0.0694 NDCG@10=0.0347 HR@20=0.1165 NDCG@20=0.0465 | 10.3s/epoch | status=completed stop=early_stop
+2026-12-07 10:16:28 START pin_lgn_reg0.0001_s1
+2026-12-07 11:04:41 DONE  pin_lgn_reg0.0001_s1: FINAL [pin_lgn_reg0.0001_s1] best_ep=120 sampled HR@10=0.8824 NDCG@10=0.5705 | full-rank (ep 220) HR@10=0.0719 NDCG@10=0.0360 HR@20=0.1190 NDCG@20=0.0478 | 10.5s/epoch | status=completed stop=early_stop
+2026-12-07 11:04:42 START dev_gow_x0
+2026-12-07 11:20:05 DONE  dev_gow_x0: FINAL [dev_gow_x0] best_ep=10 sampled HR@10=0.9110 NDCG@10=0.7492 | full-rank (ep 35) HR@10=0.1583 NDCG@10=0.0933 HR@20=0.2245 NDCG@20=0.1100 | 10.7s/epoch | status=completed stop=early_stop
+2026-12-07 11:20:07 START dev_gow_rankclean
+2026-12-07 11:40:08 DONE  dev_gow_rankclean: FINAL [dev_gow_rankclean] best_ep=10 sampled HR@10=0.9145 NDCG@10=0.7505 | full-rank (ep 30) HR@10=0.1597 NDCG@10=0.0936 HR@20=0.2240 NDCG@20=0.1097 | 14.8s/epoch | status=completed stop=early_stop
+2026-12-07 11:40:09 START dev_gow_noisenocl
+Terminated
+2026-12-07 11:54:54 CRASH dev_gow_noisenocl (exit 143), will try once more: ep 104 | loss=0.0315 main=0.0299 cl=0.0000 | 8s
+2026-12-07 11:55:25 START dev_gow_fres_b0.5
+2026-12-07 12:21:51 DONE  dev_gow_fres_b0.5: FINAL [dev_gow_fres_b0.5] best_ep=15 sampled HR@10=0.9309 NDCG@10=0.7744 | full-rank (ep 70) HR@10=0.1841 NDCG@10=0.1089 HR@20=0.2562 NDCG@20=0.1270 | 10.7s/epoch | status=completed stop=early_stop
+2026-12-07 12:21:52 START dev_gow_fpost_b0.5
+2026-12-07 12:48:48 DONE  dev_gow_fpost_b0.5: FINAL [dev_gow_fpost_b0.5] best_ep=10 sampled HR@10=0.9332 NDCG@10=0.7756 | full-rank (ep 65) HR@10=0.1882 NDCG@10=0.1107 HR@20=0.2585 NDCG@20=0.1284 | 10.6s/epoch | status=completed stop=early_stop
+2026-12-07 12:48:50 START dev_gow_fhn_b0.5_hn0.5
+2026-12-07 13:03:21 DONE  dev_gow_fhn_b0.5_hn0.5: FINAL [dev_gow_fhn_b0.5_hn0.5] best_ep=5 sampled HR@10=0.9143 NDCG@10=0.7563 | full-rank (ep 15) HR@10=0.1874 NDCG@10=0.1101 HR@20=0.2581 NDCG@20=0.1279 | 10.7s/epoch | status=completed stop=early_stop
+2026-12-07 13:03:22 START dev_gow_fhn_b0.5_hn0.5_nores
+2026-12-07 13:22:10 DONE  dev_gow_fhn_b0.5_hn0.5_nores: FINAL [dev_gow_fhn_b0.5_hn0.5_nores] best_ep=5 sampled HR@10=0.9156 NDCG@10=0.7576 | full-rank (ep 35) HR@10=0.1901 NDCG@10=0.1118 HR@20=0.2618 NDCG@20=0.1298 | 10.7s/epoch | status=completed stop=early_stop
+2026-12-07 13:22:12 START dev_gow_fhn_b0.5_hn0.2
+Terminated
+2026-12-07 13:30:41 CRASH dev_gow_fhn_b0.5_hn0.2 (exit 143), will try once more: ep 039 | loss=1.1438 main=0.5138 cl=3.1392 | 11s
+2026-12-07 13:31:12 START dev_gow_hneg_hn1_k100
+2026-12-07 13:47:50 DONE  dev_gow_hneg_hn1_k100: FINAL [dev_gow_hneg_hn1_k100] best_ep=5 sampled HR@10=0.9140 NDCG@10=0.7554 | full-rank (ep 25) HR@10=0.1893 NDCG@10=0.1110 HR@20=0.2604 NDCG@20=0.1289 | 10.7s/epoch | status=completed stop=early_stop
+2026-12-07 13:47:52 START dev_gow_hneg_hn0.5_k20
+2026-12-07 14:04:30 DONE  dev_gow_hneg_hn0.5_k20: FINAL [dev_gow_hneg_hn0.5_k20] best_ep=5 sampled HR@10=0.9147 NDCG@10=0.7567 | full-rank (ep 25) HR@10=0.1887 NDCG@10=0.1114 HR@20=0.2599 NDCG@20=0.1293 | 10.7s/epoch | status=completed stop=early_stop
+2026-12-07 14:04:31 START dev_gow_hneg_hn0.5_k200
+2026-12-07 14:25:28 DONE  dev_gow_hneg_hn0.5_k200: FINAL [dev_gow_hneg_hn0.5_k200] best_ep=5 sampled HR@10=0.9163 NDCG@10=0.7585 | full-rank (ep 45) HR@10=0.1900 NDCG@10=0.1121 HR@20=0.2622 NDCG@20=0.1302 | 10.7s/epoch | status=completed stop=early_stop
+2026-12-07 14:25:29 START dev_gow_hneg_hn0.5_k100_s5
+2026-12-07 14:46:27 DONE  dev_gow_hneg_hn0.5_k100_s5: FINAL [dev_gow_hneg_hn0.5_k100_s5] best_ep=5 sampled HR@10=0.9158 NDCG@10=0.7577 | full-rank (ep 45) HR@10=0.1906 NDCG@10=0.1116 HR@20=0.2622 NDCG@20=0.1296 | 10.7s/epoch | status=completed stop=early_stop
+2026-12-07 14:46:29 START dev_gow_hneg_hn0.2_k100
+2026-12-07 15:06:21 DONE  dev_gow_hneg_hn0.2_k100: FINAL [dev_gow_hneg_hn0.2_k100] best_ep=10 sampled HR@10=0.9239 NDCG@10=0.7695 | full-rank (ep 40) HR@10=0.1898 NDCG@10=0.1118 HR@20=0.2622 NDCG@20=0.1300 | 10.7s/epoch | status=completed stop=early_stop
+2026-12-07 15:06:22 START dev_gow_hneg_hn0.5_k100_clean
+2026-12-07 15:32:27 DONE  dev_gow_hneg_hn0.5_k100_clean: FINAL [dev_gow_hneg_hn0.5_k100_clean] best_ep=5 sampled HR@10=0.9150 NDCG@10=0.7569 | full-rank (ep 40) HR@10=0.1901 NDCG@10=0.1117 HR@20=0.2622 NDCG@20=0.1299 | 14.8s/epoch | status=completed stop=early_stop
+2026-12-07 15:32:29 START pin_lgn_reg0.001_s1
+2026-12-07 16:40:12 DONE  pin_lgn_reg0.001_s1: FINAL [pin_lgn_reg0.001_s1] best_ep=330 sampled HR@10=0.8875 NDCG@10=0.5742 | full-rank (ep 340) HR@10=0.0674 NDCG@10=0.0337 HR@20=0.1138 NDCG@20=0.0454 | 10.3s/epoch | status=completed stop=early_stop
+2026-12-07 16:40:14 START pin_lgn_reg0.01_s1
+2026-12-07 17:22:47 DONE  pin_lgn_reg0.01_s1: FINAL [pin_lgn_reg0.01_s1] best_ep=190 sampled HR@10=0.8586 NDCG@10=0.5253 | full-rank (ep 195) HR@10=0.0543 NDCG@10=0.0273 HR@20=0.0911 NDCG@20=0.0365 | 10.3s/epoch | status=completed stop=early_stop
+2026-12-07 17:22:49 START ml_xsimgcl_reg0.001-cl0.2-eps0.2-tau0.15_s1
+2026-12-07 17:29:37 DONE  ml_xsimgcl_reg0.001-cl0.2-eps0.2-tau0.15_s1: FINAL [ml_xsimgcl_reg0.001-cl0.2-eps0.2-tau0.15_s1] best_ep=5 sampled HR@10=0.5101 NDCG@10=0.3138 | full-rank (ep 5) HR@10=0.0666 NDCG@10=0.0326 HR@20=0.1141 NDCG@20=0.0445 | 7.3s/epoch | status=completed stop=early_stop
+2026-12-07 17:29:39 START ml_xsimgcl_reg0.001-cl0.05-eps0.2-tau0.15_s1
+2026-12-07 17:54:50 DONE  ml_xsimgcl_reg0.001-cl0.05-eps0.2-tau0.15_s1: FINAL [ml_xsimgcl_reg0.001-cl0.05-eps0.2-tau0.15_s1] best_ep=155 sampled HR@10=0.6737 NDCG@10=0.3997 | full-rank (ep 145) HR@10=0.0753 NDCG@10=0.0385 HR@20=0.1323 NDCG@20=0.0528 | 7.3s/epoch | status=completed stop=early_stop
+2026-12-07 17:54:52 START ml_xsimgcl_reg0.001-cl0.2-eps0.1-tau0.2_s1
+2026-12-07 18:01:41 DONE  ml_xsimgcl_reg0.001-cl0.2-eps0.1-tau0.2_s1: FINAL [ml_xsimgcl_reg0.001-cl0.2-eps0.1-tau0.2_s1] best_ep=5 sampled HR@10=0.4972 NDCG@10=0.3057 | full-rank (ep 5) HR@10=0.0637 NDCG@10=0.0313 HR@20=0.1103 NDCG@20=0.0429 | 7.3s/epoch | status=completed stop=early_stop
+2026-12-07 18:01:43 START ml_xsimgcl_reg0.001-cl0.05-eps0.1-tau0.2_s1
+2026-12-07 18:36:02 DONE  ml_xsimgcl_reg0.001-cl0.05-eps0.1-tau0.2_s1: FINAL [ml_xsimgcl_reg0.001-cl0.05-eps0.1-tau0.2_s1] best_ep=230 sampled HR@10=0.6656 NDCG@10=0.3913 | full-rank (ep 215) HR@10=0.0742 NDCG@10=0.0371 HR@20=0.1252 NDCG@20=0.0499 | 7.3s/epoch | status=completed stop=early_stop
+2026-12-07 18:36:04 START ml_xsimgcl_reg0.001-layers2-cl0.2-eps0.2-tau0.15_s1
+2026-12-07 18:54:47 DONE  ml_xsimgcl_reg0.001-layers2-cl0.2-eps0.2-tau0.15_s1: FINAL [ml_xsimgcl_reg0.001-layers2-cl0.2-eps0.2-tau0.15_s1] best_ep=125 sampled HR@10=0.6929 NDCG@10=0.4295 | full-rank (ep 155) HR@10=0.0937 NDCG@10=0.0446 HR@20=0.1568 NDCG@20=0.0605 | 5.4s/epoch | status=completed stop=early_stop
+2026-12-07 18:54:49 START pin_xsimgcl_reg0.0001-cl0.2-eps0.2-tau0.15_s1
+2026-12-07 19:11:17 DONE  pin_xsimgcl_reg0.0001-cl0.2-eps0.2-tau0.15_s1: FINAL [pin_xsimgcl_reg0.0001-cl0.2-eps0.2-tau0.15_s1] best_ep=10 sampled HR@10=0.8319 NDCG@10=0.5579 | full-rank (ep 15) HR@10=0.0791 NDCG@10=0.0401 HR@20=0.1295 NDCG@20=0.0528 | 14.9s/epoch | status=completed stop=early_stop
+2026-12-07 19:11:19 START pin_xsimgcl_reg0.0001-cl0.2-eps0.1-tau0.2_s1
+2026-12-07 19:37:48 DONE  pin_xsimgcl_reg0.0001-cl0.2-eps0.1-tau0.2_s1: FINAL [pin_xsimgcl_reg0.0001-cl0.2-eps0.1-tau0.2_s1] best_ep=10 sampled HR@10=0.8619 NDCG@10=0.5681 | full-rank (ep 55) HR@10=0.0780 NDCG@10=0.0391 HR@20=0.1288 NDCG@20=0.0519 | 14.9s/epoch | status=completed stop=early_stop
+2026-12-07 19:37:50 START pin_xsimgcl_reg0.0001-cl0.05-eps0.1-tau0.2_s1
+2026-12-07 20:39:24 DONE  pin_xsimgcl_reg0.0001-cl0.05-eps0.1-tau0.2_s1: FINAL [pin_xsimgcl_reg0.0001-cl0.05-eps0.1-tau0.2_s1] best_ep=10 sampled HR@10=0.8799 NDCG@10=0.5681 | full-rank (ep 195) HR@10=0.0776 NDCG@10=0.0395 HR@20=0.1297 NDCG@20=0.0525 | 14.9s/epoch | status=completed stop=early_stop
+2026-12-07 20:39:26 START pin_xsimgcl_reg0.0001-layers2-cl0.2-eps0.2-tau0.15_s1
+2026-12-07 20:51:05 DONE  pin_xsimgcl_reg0.0001-layers2-cl0.2-eps0.2-tau0.15_s1: FINAL [pin_xsimgcl_reg0.0001-layers2-cl0.2-eps0.2-tau0.15_s1] best_ep=5 sampled HR@10=0.8299 NDCG@10=0.5549 | full-rank (ep 10) HR@10=0.0789 NDCG@10=0.0401 HR@20=0.1292 NDCG@20=0.0527 | 11.4s/epoch | status=completed stop=early_stop
+2026-12-07 20:51:07 START gow_simgcl_reg1e-05-cl0.05_s1
+2026-12-07 22:28:04 DONE  gow_simgcl_reg1e-05-cl0.05_s1: FINAL [gow_simgcl_reg1e-05-cl0.05_s1] best_ep=10 sampled HR@10=0.9475 NDCG@10=0.7477 | full-rank (ep 210) HR@10=0.1572 NDCG@10=0.0907 HR@20=0.2217 NDCG@20=0.1069 | 22.2s/epoch | status=completed stop=early_stop
+2026-12-07 22:28:06 START gow_simgcl_reg1e-05-cl0.2_s1
+2026-12-07 23:06:31 DONE  gow_simgcl_reg1e-05-cl0.2_s1: FINAL [gow_simgcl_reg1e-05-cl0.2_s1] best_ep=10 sampled HR@10=0.9156 NDCG@10=0.7446 | full-rank (ep 55) HR@10=0.1577 NDCG@10=0.0919 HR@20=0.2230 NDCG@20=0.1083 | 21.8s/epoch | status=completed stop=early_stop
+2026-12-07 23:06:34 START gow_simgcl_reg1e-05-cl0.5_s1
+2026-12-07 23:38:38 DONE  gow_simgcl_reg1e-05-cl0.5_s1: FINAL [gow_simgcl_reg1e-05-cl0.5_s1] best_ep=20 sampled HR@10=0.8580 NDCG@10=0.7058 | full-rank (ep 35) HR@10=0.1563 NDCG@10=0.0919 HR@20=0.2232 NDCG@20=0.1087 | 22.4s/epoch | status=completed stop=early_stop
+2026-12-07 23:38:40 START gow_simgcl_reg1e-05-layers2-cl0.5_s1
+2026-12-07 23:57:42 DONE  gow_simgcl_reg1e-05-layers2-cl0.5_s1: FINAL [gow_simgcl_reg1e-05-layers2-cl0.5_s1] best_ep=10 sampled HR@10=0.8610 NDCG@10=0.7047 | full-rank (ep 20) HR@10=0.1570 NDCG@10=0.0922 HR@20=0.2217 NDCG@20=0.1085 | 16.1s/epoch | status=completed stop=early_stop
+2026-12-07 23:57:45 START ml_simgcl_reg0.001-cl0.05_s1
+2026-12-08 02:08:21 DONE  ml_simgcl_reg0.001-cl0.05_s1: FINAL [ml_simgcl_reg0.001-cl0.05_s1] best_ep=350 sampled HR@10=0.6616 NDCG@10=0.3868 | full-rank (ep 360) HR@10=0.0732 NDCG@10=0.0367 HR@20=0.1227 NDCG@20=0.0490 | 19.1s/epoch | status=completed stop=early_stop
+2026-12-08 02:08:23 START ml_simgcl_reg0.001-cl0.1_s1
+2026-12-08 02:25:31 DONE  ml_simgcl_reg0.001-cl0.1_s1: FINAL [ml_simgcl_reg0.001-cl0.1_s1] best_ep=5 sampled HR@10=0.4152 NDCG@10=0.2468 | full-rank (ep 5) HR@10=0.0541 NDCG@10=0.0268 HR@20=0.0902 NDCG@20=0.0358 | 18.6s/epoch | status=completed stop=early_stop
+2026-12-08 02:25:33 START ml_simgcl_reg0.001-cl0.2_s1
+2026-12-08 02:42:35 DONE  ml_simgcl_reg0.001-cl0.2_s1: FINAL [ml_simgcl_reg0.001-cl0.2_s1] best_ep=5 sampled HR@10=0.4144 NDCG@10=0.2444 | full-rank (ep 5) HR@10=0.0536 NDCG@10=0.0262 HR@20=0.0877 NDCG@20=0.0347 | 18.5s/epoch | status=completed stop=early_stop
+2026-12-08 02:42:38 START ml_simgcl_reg0.001-cl0.5_s1
+2026-12-08 02:59:37 DONE  ml_simgcl_reg0.001-cl0.5_s1: FINAL [ml_simgcl_reg0.001-cl0.5_s1] best_ep=5 sampled HR@10=0.4123 NDCG@10=0.2427 | full-rank (ep 5) HR@10=0.0522 NDCG@10=0.0253 HR@20=0.0858 NDCG@20=0.0338 | 18.5s/epoch | status=completed stop=early_stop
+2026-12-08 02:59:40 START ml_simgcl_reg0.001-layers2-cl0.5_s1
+2026-12-08 03:11:33 DONE  ml_simgcl_reg0.001-layers2-cl0.5_s1: FINAL [ml_simgcl_reg0.001-layers2-cl0.5_s1] best_ep=5 sampled HR@10=0.4081 NDCG@10=0.2433 | full-rank (ep 5) HR@10=0.0530 NDCG@10=0.0266 HR@20=0.0871 NDCG@20=0.0352 | 12.9s/epoch | status=completed stop=early_stop
+2026-12-08 03:11:35 START pin_simgcl_reg0.0001-cl0.05_s1
+2026-12-08 05:24:37 DONE  pin_simgcl_reg0.0001-cl0.05_s1: FINAL [pin_simgcl_reg0.0001-cl0.05_s1] best_ep=15 sampled HR@10=0.8779 NDCG@10=0.5710 | full-rank (ep 185) HR@10=0.0777 NDCG@10=0.0395 HR@20=0.1286 NDCG@20=0.0523 | 33.8s/epoch | status=completed stop=early_stop
+2026-12-08 05:24:40 START pin_simgcl_reg0.0001-cl0.2_s1
+2026-12-08 06:18:36 DONE  pin_simgcl_reg0.0001-cl0.2_s1: FINAL [pin_simgcl_reg0.0001-cl0.2_s1] best_ep=15 sampled HR@10=0.8310 NDCG@10=0.5552 | full-rank (ep 45) HR@10=0.0780 NDCG@10=0.0395 HR@20=0.1284 NDCG@20=0.0521 | 33.9s/epoch | status=completed stop=early_stop
+2026-12-08 06:18:39 START pin_simgcl_reg0.0001-cl0.5_s1
+2026-12-08 07:01:10 DONE  pin_simgcl_reg0.0001-cl0.5_s1: FINAL [pin_simgcl_reg0.0001-cl0.5_s1] best_ep=25 sampled HR@10=0.7366 NDCG@10=0.5052 | full-rank (ep 25) HR@10=0.0783 NDCG@10=0.0394 HR@20=0.1286 NDCG@20=0.0520 | 33.8s/epoch | status=completed stop=early_stop
+2026-12-08 07:01:12 START pin_simgcl_reg0.0001-layers2-cl0.5_s1
+2026-12-08 07:27:29 DONE  pin_simgcl_reg0.0001-layers2-cl0.5_s1: FINAL [pin_simgcl_reg0.0001-layers2-cl0.5_s1] best_ep=15 sampled HR@10=0.7251 NDCG@10=0.4998 | full-rank (ep 15) HR@10=0.0786 NDCG@10=0.0397 HR@20=0.1277 NDCG@20=0.0520 | 24.0s/epoch | status=completed stop=early_stop
+2026-12-08 07:27:31 START ml_mf_reg1e-05_s1
+2026-12-08 07:29:45 DONE  ml_mf_reg1e-05_s1: FINAL [ml_mf_reg1e-05_s1] best_ep=60 sampled HR@10=0.6839 NDCG@10=0.4085 | full-rank (ep 45) HR@10=0.0828 NDCG@10=0.0418 HR@20=0.1369 NDCG@20=0.0552 | 1.2s/epoch | status=completed stop=early_stop
+2026-12-08 07:29:47 START ml_mf_reg0.0001_s1
+2026-12-08 07:31:59 DONE  ml_mf_reg0.0001_s1: FINAL [ml_mf_reg0.0001_s1] best_ep=60 sampled HR@10=0.6843 NDCG@10=0.4089 | full-rank (ep 45) HR@10=0.0831 NDCG@10=0.0420 HR@20=0.1379 NDCG@20=0.0556 | 1.2s/epoch | status=completed stop=early_stop
+2026-12-08 07:32:02 START ml_mf_reg0.001_s1
+2026-12-08 07:36:54 DONE  ml_mf_reg0.001_s1: FINAL [ml_mf_reg0.001_s1] best_ep=155 sampled HR@10=0.6853 NDCG@10=0.4136 | full-rank (ep 195) HR@10=0.0874 NDCG@10=0.0443 HR@20=0.1472 NDCG@20=0.0593 | 1.2s/epoch | status=completed stop=early_stop
+2026-12-08 07:36:56 START ml_mf_reg0.01_s1
+2026-12-08 07:41:30 DONE  ml_mf_reg0.01_s1: FINAL [ml_mf_reg0.01_s1] best_ep=145 sampled HR@10=0.7023 NDCG@10=0.4250 | full-rank (ep 180) HR@10=0.0902 NDCG@10=0.0464 HR@20=0.1488 NDCG@20=0.0611 | 1.2s/epoch | status=completed stop=early_stop
+2026-12-08 07:41:32 START ml_mf_reg0.1_s1
+2026-12-08 07:45:29 DONE  ml_mf_reg0.1_s1: FINAL [ml_mf_reg0.1_s1] best_ep=150 sampled HR@10=0.4909 NDCG@10=0.2733 | full-rank (ep 100) HR@10=0.0464 NDCG@10=0.0233 HR@20=0.0793 NDCG@20=0.0316 | 1.2s/epoch | status=completed stop=early_stop
+2026-12-08 07:45:31 START gow_mf_reg1e-05_s1
+2026-12-08 07:51:40 DONE  gow_mf_reg1e-05_s1: FINAL [gow_mf_reg1e-05_s1] best_ep=50 sampled HR@10=0.9283 NDCG@10=0.7098 | full-rank (ep 140) HR@10=0.1088 NDCG@10=0.0617 HR@20=0.1580 NDCG@20=0.0740 | 1.8s/epoch | status=completed stop=early_stop
+2026-12-08 07:51:42 START gow_mf_reg0.0001_s1
+2026-12-08 08:01:48 DONE  gow_mf_reg0.0001_s1: FINAL [gow_mf_reg0.0001_s1] best_ep=50 sampled HR@10=0.9287 NDCG@10=0.7104 | full-rank (ep 265) HR@10=0.1134 NDCG@10=0.0640 HR@20=0.1670 NDCG@20=0.0775 | 1.8s/epoch | status=completed stop=early_stop
+2026-12-08 08:01:51 START gow_mf_reg0.001_s1
+2026-12-08 08:17:01 DONE  gow_mf_reg0.001_s1: FINAL [gow_mf_reg0.001_s1] best_ep=420 sampled HR@10=0.9416 NDCG@10=0.7560 | full-rank (ep 425) HR@10=0.1216 NDCG@10=0.0691 HR@20=0.1815 NDCG@20=0.0842 | 1.8s/epoch | status=completed stop=early_stop
+2026-12-08 08:17:03 START gow_mf_reg0.01_s1
+2026-12-08 08:28:34 DONE  gow_mf_reg0.01_s1: FINAL [gow_mf_reg0.01_s1] best_ep=310 sampled HR@10=0.9589 NDCG@10=0.7515 | full-rank (ep 250) HR@10=0.1056 NDCG@10=0.0585 HR@20=0.1593 NDCG@20=0.0720 | 1.8s/epoch | status=completed stop=early_stop
+2026-12-08 08:28:37 START gow_mf_reg0.1_s1
+2026-12-08 08:32:51 DONE  gow_mf_reg0.1_s1: FINAL [gow_mf_reg0.1_s1] best_ep=80 sampled HR@10=0.8950 NDCG@10=0.6343 | full-rank (ep 10) HR@10=0.0776 NDCG@10=0.0423 HR@20=0.1150 NDCG@20=0.0517 | 1.8s/epoch | status=completed stop=early_stop
+2026-12-08 08:32:53 START pin_mf_reg1e-05_s1
+2026-12-08 08:36:20 DONE  pin_mf_reg1e-05_s1: FINAL [pin_mf_reg1e-05_s1] best_ep=30 sampled HR@10=0.8557 NDCG@10=0.5301 | full-rank (ep 25) HR@10=0.0536 NDCG@10=0.0265 HR@20=0.0934 NDCG@20=0.0365 | 2.4s/epoch | status=completed stop=early_stop
+2026-12-08 08:36:23 START pin_mf_reg0.0001_s1
+2026-12-08 08:39:50 DONE  pin_mf_reg0.0001_s1: FINAL [pin_mf_reg0.0001_s1] best_ep=30 sampled HR@10=0.8561 NDCG@10=0.5307 | full-rank (ep 25) HR@10=0.0536 NDCG@10=0.0265 HR@20=0.0932 NDCG@20=0.0365 | 2.4s/epoch | status=completed stop=early_stop
+2026-12-08 08:39:52 START pin_mf_reg0.001_s1
+2026-12-08 08:56:18 DONE  pin_mf_reg0.001_s1: FINAL [pin_mf_reg0.001_s1] best_ep=30 sampled HR@10=0.8599 NDCG@10=0.5349 | full-rank (ep 345) HR@10=0.0599 NDCG@10=0.0292 HR@20=0.1038 NDCG@20=0.0402 | 2.4s/epoch | status=completed stop=early_stop
+2026-12-08 08:56:20 START pin_mf_reg0.01_s1
+2026-12-08 09:13:50 DONE  pin_mf_reg0.01_s1: FINAL [pin_mf_reg0.01_s1] best_ep=325 sampled HR@10=0.8855 NDCG@10=0.5651 | full-rank (ep 370) HR@10=0.0616 NDCG@10=0.0306 HR@20=0.1066 NDCG@20=0.0418 | 2.4s/epoch | status=completed stop=early_stop
+2026-12-08 09:13:52 START pin_mf_reg0.1_s1
+2026-12-08 09:20:14 DONE  pin_mf_reg0.1_s1: FINAL [pin_mf_reg0.1_s1] best_ep=100 sampled HR@10=0.8241 NDCG@10=0.4940 | full-rank (ep 30) HR@10=0.0483 NDCG@10=0.0237 HR@20=0.0835 NDCG@20=0.0325 | 2.4s/epoch | status=completed stop=early_stop
+2026-12-08 09:20:17 START ml_neumf_wd0_s1
+2026-12-08 09:24:56 DONE  ml_neumf_wd0_s1: FINAL [ml_neumf_wd0_s1] best_ep=4 sampled HR@10=0.6947 NDCG@10=0.4175 | full-rank (ep 5) HR@10=0.0874 NDCG@10=0.0438 HR@20=0.1455 NDCG@20=0.0583 | 17.0s/epoch | status=completed stop=early_stop
+2026-12-08 09:25:02 START ml_neumf_wd1e-06_s1
+2026-12-08 09:33:02 DONE  ml_neumf_wd1e-06_s1: FINAL [ml_neumf_wd1e-06_s1] best_ep=12 sampled HR@10=0.6937 NDCG@10=0.4179 | full-rank (ep 8) HR@10=0.0869 NDCG@10=0.0439 HR@20=0.1421 NDCG@20=0.0578 | 20.1s/epoch | status=completed stop=early_stop
+2026-12-08 09:33:08 START ml_neumf_wd1e-05_s1
+2026-12-08 09:52:50 DONE  ml_neumf_wd1e-05_s1: FINAL [ml_neumf_wd1e-05_s1] best_ep=37 sampled HR@10=0.6806 NDCG@10=0.4006 | full-rank (ep 33) HR@10=0.0781 NDCG@10=0.0386 HR@20=0.1321 NDCG@20=0.0521 | 23.7s/epoch | status=completed stop=early_stop
+2026-12-08 09:52:54 START gow_neumf_wd0_s1
+2026-12-08 10:25:00 DONE  gow_neumf_wd0_s1: FINAL [gow_neumf_wd0_s1] best_ep=4 sampled HR@10=0.9308 NDCG@10=0.7086 | full-rank (ep 10) HR@10=0.0939 NDCG@10=0.0507 HR@20=0.1437 NDCG@20=0.0632 | 25.4s/epoch | status=completed stop=early_stop
+2026-12-08 10:25:04 START gow_neumf_wd1e-05_s1
+2026-12-08 11:12:53 DONE  gow_neumf_wd1e-05_s1: FINAL [gow_neumf_wd1e-05_s1] best_ep=18 sampled HR@10=0.9240 NDCG@10=0.6825 | full-rank (ep 22) HR@10=0.0801 NDCG@10=0.0451 HR@20=0.1203 NDCG@20=0.0552 | 23.4s/epoch | status=completed stop=early_stop
+2026-12-08 11:12:55 START pin_neumf_wd0_s1
+2026-12-08 11:22:59 DONE  pin_neumf_wd0_s1: FINAL [pin_neumf_wd0_s1] best_ep=2 sampled HR@10=0.8568 NDCG@10=0.5283 | full-rank (ep 2) HR@10=0.0514 NDCG@10=0.0251 HR@20=0.0908 NDCG@20=0.0349 | 20.1s/epoch | status=completed stop=early_stop
+2026-12-08 11:23:02 START pin_neumf_wd1e-05_s1
+2026-12-08 12:05:30 DONE  pin_neumf_wd1e-05_s1: FINAL [pin_neumf_wd1e-05_s1] best_ep=37 sampled HR@10=0.8562 NDCG@10=0.5303 | full-rank (ep 41) HR@10=0.0514 NDCG@10=0.0253 HR@20=0.0912 NDCG@20=0.0352 | 21.6s/epoch | status=completed stop=early_stop
+2026-12-08 12:05:33 START gow_lgn_reg1e-05_s2
+2026-12-08 13:40:57 DONE  gow_lgn_reg1e-05_s2: FINAL [gow_lgn_reg1e-05_s2] best_ep=95 sampled HR@10=0.9513 NDCG@10=0.7543 | full-rank (ep 375) HR@10=0.1457 NDCG@10=0.0857 HR@20=0.2081 NDCG@20=0.1015 | 13.2s/epoch | status=completed stop=early_stop
+2026-12-08 13:41:00 START gow_lgn_reg1e-05_s3
+2026-12-08 15:16:02 DONE  gow_lgn_reg1e-05_s3: FINAL [gow_lgn_reg1e-05_s3] best_ep=105 sampled HR@10=0.9524 NDCG@10=0.7566 | full-rank (ep 490) HR@10=0.1482 NDCG@10=0.0867 HR@20=0.2095 NDCG@20=0.1021 | 10.4s/epoch | status=completed stop=early_stop
+2026-12-08 15:16:05 START pin_lgn_reg0.0001_s2
+2026-12-08 18:49:19 START pin_lgn_reg0.0001_s2
+2026-12-08 19:36:17 DONE  pin_lgn_reg0.0001_s2: FINAL [pin_lgn_reg0.0001_s2] best_ep=110 sampled HR@10=0.8816 NDCG@10=0.5693 | full-rank (ep 220) HR@10=0.0714 NDCG@10=0.0360 HR@20=0.1195 NDCG@20=0.0480 | 10.3s/epoch | status=completed stop=early_stop
+2026-12-08 19:36:19 START pin_lgn_reg0.0001_s3
+2026-12-08 20:18:07 DONE  pin_lgn_reg0.0001_s3: FINAL [pin_lgn_reg0.0001_s3] best_ep=105 sampled HR@10=0.8815 NDCG@10=0.5679 | full-rank (ep 190) HR@10=0.0716 NDCG@10=0.0359 HR@20=0.1205 NDCG@20=0.0481 | 10.3s/epoch | status=completed stop=early_stop
+2026-12-08 20:18:09 START ml_lgn_reg0.001_s2
+2026-12-08 21:03:46 DONE  ml_lgn_reg0.001_s2: FINAL [ml_lgn_reg0.001_s2] best_ep=400 sampled HR@10=0.7076 NDCG@10=0.4267 | full-rank (ep 405) HR@10=0.0896 NDCG@10=0.0457 HR@20=0.1498 NDCG@20=0.0607 | 6.0s/epoch | status=completed stop=early_stop
+2026-12-08 21:03:49 START ml_lgn_reg0.001_s3
+2026-12-08 22:00:28 DONE  ml_lgn_reg0.001_s3: FINAL [ml_lgn_reg0.001_s3] best_ep=500 sampled HR@10=0.7083 NDCG@10=0.4288 | full-rank (ep 515) HR@10=0.0917 NDCG@10=0.0461 HR@20=0.1492 NDCG@20=0.0605 | 6.0s/epoch | status=completed stop=early_stop
+2026-12-08 22:00:31 START ml_lgn_reg0.001_s4
+2026-12-08 22:45:33 DONE  ml_lgn_reg0.001_s4: FINAL [ml_lgn_reg0.001_s4] best_ep=370 sampled HR@10=0.7073 NDCG@10=0.4253 | full-rank (ep 395) HR@10=0.0892 NDCG@10=0.0448 HR@20=0.1478 NDCG@20=0.0595 | 6.0s/epoch | status=completed stop=early_stop
+2026-12-08 22:45:36 START ml_lgn_reg0.001_s5
+2026-12-08 23:29:46 DONE  ml_lgn_reg0.001_s5: FINAL [ml_lgn_reg0.001_s5] best_ep=390 sampled HR@10=0.7075 NDCG@10=0.4263 | full-rank (ep 380) HR@10=0.0891 NDCG@10=0.0448 HR@20=0.1505 NDCG@20=0.0602 | 6.0s/epoch | status=completed stop=early_stop
+2026-12-08 23:29:49 START ml_xsimgcl_reg0.001-layers2-cl0.2-eps0.2-tau0.15_s2
+2026-12-09 00:10:26 DONE  ml_xsimgcl_reg0.001-layers2-cl0.2-eps0.2-tau0.15_s2: FINAL [ml_xsimgcl_reg0.001-layers2-cl0.2-eps0.2-tau0.15_s2] best_ep=395 sampled HR@10=0.6937 NDCG@10=0.4266 | full-rank (ep 145) HR@10=0.0909 NDCG@10=0.0442 HR@20=0.1551 NDCG@20=0.0603 | 5.5s/epoch | status=completed stop=early_stop
+2026-12-09 00:10:29 START ml_simgcl_reg0.001-cl0.05_s2
+2026-12-09 02:40:15 DONE  ml_simgcl_reg0.001-cl0.05_s2: FINAL [ml_simgcl_reg0.001-cl0.05_s2] best_ep=435 sampled HR@10=0.6614 NDCG@10=0.3867 | full-rank (ep 365) HR@10=0.0737 NDCG@10=0.0369 HR@20=0.1224 NDCG@20=0.0490 | 18.5s/epoch | status=completed stop=early_stop
+2026-12-09 02:40:18 START ml_mf_reg0.01_s2
+2026-12-09 02:48:37 DONE  ml_mf_reg0.01_s2: FINAL [ml_mf_reg0.01_s2] best_ep=300 sampled HR@10=0.7030 NDCG@10=0.4281 | full-rank (ep 375) HR@10=0.0919 NDCG@10=0.0469 HR@20=0.1513 NDCG@20=0.0619 | 1.2s/epoch | status=completed stop=early_stop
+2026-12-09 02:48:40 START ml_neumf_wd1e-06_s2
+2026-12-09 02:53:01 DONE  ml_neumf_wd1e-06_s2: FINAL [ml_neumf_wd1e-06_s2] best_ep=8 sampled HR@10=0.6985 NDCG@10=0.4185 | full-rank (ep 8) HR@10=0.0836 NDCG@10=0.0406 HR@20=0.1397 NDCG@20=0.0547 | 13.1s/epoch | status=completed stop=early_stop
+2026-12-09 02:53:04 START ml_xsimgcl_reg0.001-layers2-cl0.2-eps0.2-tau0.15_s3
+2026-12-09 03:11:47 DONE  ml_xsimgcl_reg0.001-layers2-cl0.2-eps0.2-tau0.15_s3: FINAL [ml_xsimgcl_reg0.001-layers2-cl0.2-eps0.2-tau0.15_s3] best_ep=150 sampled HR@10=0.6907 NDCG@10=0.4262 | full-rank (ep 155) HR@10=0.0906 NDCG@10=0.0437 HR@20=0.1570 NDCG@20=0.0603 | 5.4s/epoch | status=completed stop=early_stop
+2026-12-09 03:11:50 START ml_simgcl_reg0.001-cl0.05_s3
+2026-12-09 05:21:32 DONE  ml_simgcl_reg0.001-cl0.05_s3: FINAL [ml_simgcl_reg0.001-cl0.05_s3] best_ep=335 sampled HR@10=0.6603 NDCG@10=0.3861 | full-rank (ep 370) HR@10=0.0737 NDCG@10=0.0369 HR@20=0.1224 NDCG@20=0.0491 | 18.5s/epoch | status=completed stop=early_stop
+2026-12-09 05:21:35 START ml_mf_reg0.01_s3
+2026-12-09 05:27:11 DONE  ml_mf_reg0.01_s3: FINAL [ml_mf_reg0.01_s3] best_ep=235 sampled HR@10=0.7056 NDCG@10=0.4275 | full-rank (ep 155) HR@10=0.0912 NDCG@10=0.0464 HR@20=0.1488 NDCG@20=0.0610 | 1.2s/epoch | status=completed stop=early_stop
+2026-12-09 05:27:14 START ml_neumf_wd1e-06_s3
+2026-12-09 05:33:01 DONE  ml_neumf_wd1e-06_s3: FINAL [ml_neumf_wd1e-06_s3] best_ep=14 sampled HR@10=0.6922 NDCG@10=0.4164 | full-rank (ep 9) HR@10=0.0828 NDCG@10=0.0410 HR@20=0.1460 NDCG@20=0.0568 | 13.0s/epoch | status=completed stop=early_stop
+2026-12-09 05:33:04 START gow_sgl_reg1e-05-cl0.005_s1
+2026-12-09 07:05:40 DONE  gow_sgl_reg1e-05-cl0.005_s1: FINAL [gow_sgl_reg1e-05-cl0.005_s1] best_ep=55 sampled HR@10=0.9501 NDCG@10=0.7474 | full-rank (ep 260) HR@10=0.1480 NDCG@10=0.0868 HR@20=0.2097 NDCG@20=0.1023 | 17.8s/epoch | status=completed stop=early_stop
+2026-12-09 07:05:43 START gow_sgl_reg1e-05-cl0.02_s1
+2026-12-09 08:01:03 DONE  gow_sgl_reg1e-05-cl0.02_s1: FINAL [gow_sgl_reg1e-05-cl0.02_s1] best_ep=25 sampled HR@10=0.9498 NDCG@10=0.7488 | full-rank (ep 135) HR@10=0.1469 NDCG@10=0.0859 HR@20=0.2080 NDCG@20=0.1012 | 17.8s/epoch | status=completed stop=early_stop
+2026-12-09 08:01:06 START gow_sgl_reg1e-05-cl0.1_s1
+2026-12-09 08:31:03 DONE  gow_sgl_reg1e-05-cl0.1_s1: FINAL [gow_sgl_reg1e-05-cl0.1_s1] best_ep=10 sampled HR@10=0.9355 NDCG@10=0.7515 | full-rank (ep 50) HR@10=0.1466 NDCG@10=0.0853 HR@20=0.2056 NDCG@20=0.1001 | 17.8s/epoch | status=completed stop=early_stop
+2026-12-09 08:31:06 START gow_sgl_reg1e-05-cl0.5_s1
+2026-12-09 08:52:08 DONE  gow_sgl_reg1e-05-cl0.5_s1: FINAL [gow_sgl_reg1e-05-cl0.5_s1] best_ep=15 sampled HR@10=0.8557 NDCG@10=0.6971 | full-rank (ep 20) HR@10=0.1468 NDCG@10=0.0858 HR@20=0.2082 NDCG@20=0.1013 | 17.8s/epoch | status=completed stop=early_stop
+2026-12-09 08:52:12 START pin_sgl_reg0.0001-cl0.005_s1
+2026-12-09 10:14:08 DONE  pin_sgl_reg0.0001-cl0.005_s1: FINAL [pin_sgl_reg0.0001-cl0.005_s1] best_ep=65 sampled HR@10=0.8789 NDCG@10=0.5659 | full-rank (ep 120) HR@10=0.0714 NDCG@10=0.0358 HR@20=0.1187 NDCG@20=0.0477 | 28.7s/epoch | status=completed stop=early_stop
+2026-12-09 10:14:11 START pin_sgl_reg0.0001-cl0.02_s1
+2026-12-09 11:09:42 DONE  pin_sgl_reg0.0001-cl0.02_s1: FINAL [pin_sgl_reg0.0001-cl0.02_s1] best_ep=25 sampled HR@10=0.8727 NDCG@10=0.5600 | full-rank (ep 65) HR@10=0.0689 NDCG@10=0.0347 HR@20=0.1176 NDCG@20=0.0469 | 28.8s/epoch | status=completed stop=early_stop
+2026-12-09 11:09:45 START pin_sgl_reg0.0001-cl0.1_s1
+2026-12-09 11:41:11 DONE  pin_sgl_reg0.0001-cl0.1_s1: FINAL [pin_sgl_reg0.0001-cl0.1_s1] best_ep=10 sampled HR@10=0.8562 NDCG@10=0.5534 | full-rank (ep 15) HR@10=0.0695 NDCG@10=0.0351 HR@20=0.1155 NDCG@20=0.0466 | 28.8s/epoch | status=completed stop=early_stop
+2026-12-09 11:41:14 START pin_sgl_reg0.0001-cl0.5_s1
+2026-12-09 12:15:05 DONE  pin_sgl_reg0.0001-cl0.5_s1: FINAL [pin_sgl_reg0.0001-cl0.5_s1] best_ep=20 sampled HR@10=0.7144 NDCG@10=0.4707 | full-rank (ep 15) HR@10=0.0663 NDCG@10=0.0337 HR@20=0.1114 NDCG@20=0.0450 | 28.8s/epoch | status=completed stop=early_stop
+2026-12-09 12:15:08 START ml_sgl_reg0.001-cl0.005_s1
+2026-12-09 14:37:20 DONE  ml_sgl_reg0.001-cl0.005_s1: FINAL [ml_sgl_reg0.001-cl0.005_s1] best_ep=415 sampled HR@10=0.7159 NDCG@10=0.4350 | full-rank (ep 410) HR@10=0.0944 NDCG@10=0.0473 HR@20=0.1551 NDCG@20=0.0625 | 18.3s/epoch | status=completed stop=early_stop
+2026-12-09 14:37:23 START ml_sgl_reg0.001-cl0.02_s1
+2026-12-09 15:58:23 DONE  ml_sgl_reg0.001-cl0.02_s1: FINAL [ml_sgl_reg0.001-cl0.02_s1] best_ep=215 sampled HR@10=0.7204 NDCG@10=0.4392 | full-rank (ep 205) HR@10=0.0964 NDCG@10=0.0490 HR@20=0.1586 NDCG@20=0.0646 | 18.3s/epoch | status=completed stop=early_stop
+2026-12-09 15:58:26 START ml_sgl_reg0.001-cl0.05_s1
+2026-12-09 16:26:00 DONE  ml_sgl_reg0.001-cl0.05_s1: FINAL [ml_sgl_reg0.001-cl0.05_s1] best_ep=40 sampled HR@10=0.7010 NDCG@10=0.4245 | full-rank (ep 30) HR@10=0.0896 NDCG@10=0.0448 HR@20=0.1495 NDCG@20=0.0597 | 18.3s/epoch | status=completed stop=early_stop
+2026-12-09 16:26:03 START ml_sgl_reg0.001-cl0.1_s1
+2026-12-09 16:49:01 DONE  ml_sgl_reg0.001-cl0.1_s1: FINAL [ml_sgl_reg0.001-cl0.1_s1] best_ep=25 sampled HR@10=0.6697 NDCG@10=0.4071 | full-rank (ep 25) HR@10=0.0891 NDCG@10=0.0450 HR@20=0.1472 NDCG@20=0.0595 | 18.3s/epoch | status=completed stop=early_stop
+2026-12-09 16:49:04 START ml_sgl_reg0.001-cl0.5_s1
+2026-12-09 17:28:54 DONE  ml_sgl_reg0.001-cl0.5_s1: FINAL [ml_sgl_reg0.001-cl0.5_s1] best_ep=75 sampled HR@10=0.4786 NDCG@10=0.2947 | full-rank (ep 80) HR@10=0.0677 NDCG@10=0.0333 HR@20=0.1132 NDCG@20=0.0448 | 18.3s/epoch | status=completed stop=early_stop
+2026-12-09 17:28:57 START ml_sgl_reg0.001-cl0.005_s2
+2026-12-09 20:54:35 DONE  ml_sgl_reg0.001-cl0.005_s2: FINAL [ml_sgl_reg0.001-cl0.005_s2] best_ep=545 sampled HR@10=0.7217 NDCG@10=0.4391 | full-rank (ep 515) HR@10=0.0932 NDCG@10=0.0463 HR@20=0.1550 NDCG@20=0.0618 | 20.7s/epoch | status=completed stop=early_stop
+2026-12-09 20:54:38 START ml_sgl_reg0.001-cl0.005_s3
+2026-12-09 22:54:05 DONE  ml_sgl_reg0.001-cl0.005_s3: FINAL [ml_sgl_reg0.001-cl0.005_s3] best_ep=315 sampled HR@10=0.7147 NDCG@10=0.4332 | full-rank (ep 340) HR@10=0.0922 NDCG@10=0.0464 HR@20=0.1526 NDCG@20=0.0616 | 18.4s/epoch | status=completed stop=early_stop
+2026-12-09 22:54:08 START pin_cgps_reg0.0001-cl0.2_s1
+2026-12-09 23:21:22 DONE  pin_cgps_reg0.0001-cl0.2_s1: FINAL [pin_cgps_reg0.0001-cl0.2_s1] best_ep=25 sampled HR@10=0.5734 NDCG@10=0.4005 | full-rank (ep 25) HR@10=0.0682 NDCG@10=0.0348 HR@20=0.1129 NDCG@20=0.0460 | 21.5s/epoch | status=completed stop=early_stop
+2026-12-09 23:21:25 START pin_cgps_reg0.0001-cl0.05_s1
+2026-12-10 00:03:06 DONE  pin_cgps_reg0.0001-cl0.05_s1: FINAL [pin_cgps_reg0.0001-cl0.05_s1] best_ep=15 sampled HR@10=0.8786 NDCG@10=0.5661 | full-rank (ep 65) HR@10=0.0713 NDCG@10=0.0356 HR@20=0.1190 NDCG@20=0.0475 | 21.5s/epoch | status=completed stop=early_stop
+2026-12-10 00:03:09 START pin_cgps_reg0.0001-cl0.5_s1
+2026-12-10 00:32:10 DONE  pin_cgps_reg0.0001-cl0.5_s1: FINAL [pin_cgps_reg0.0001-cl0.5_s1] best_ep=30 sampled HR@10=0.4175 NDCG@10=0.2797 | full-rank (ep 25) HR@10=0.0562 NDCG@10=0.0290 HR@20=0.0895 NDCG@20=0.0374 | 21.5s/epoch | status=completed stop=early_stop
+2026-12-10 00:32:13 START ml_cgps_reg0.001-cl0.02_s1
+2026-12-10 00:43:03 DONE  ml_cgps_reg0.001-cl0.02_s1: FINAL [ml_cgps_reg0.001-cl0.02_s1] best_ep=5 sampled HR@10=0.0874 NDCG@10=0.0392 | full-rank (ep 5) HR@10=0.0022 NDCG@10=0.0008 HR@20=0.0045 NDCG@20=0.0014 | 11.7s/epoch | status=completed stop=early_stop
+2026-12-10 00:43:06 START ml_cgps_reg0.001-cl0.05_s1
+2026-12-10 00:53:56 DONE  ml_cgps_reg0.001-cl0.05_s1: FINAL [ml_cgps_reg0.001-cl0.05_s1] best_ep=5 sampled HR@10=0.0881 NDCG@10=0.0383 | full-rank (ep 5) HR@10=0.0013 NDCG@10=0.0005 HR@20=0.0041 NDCG@20=0.0012 | 11.7s/epoch | status=completed stop=early_stop
+2026-12-10 00:53:59 START ml_cgps_reg0.001-cl0.1_s1
+2026-12-10 01:04:49 DONE  ml_cgps_reg0.001-cl0.1_s1: FINAL [ml_cgps_reg0.001-cl0.1_s1] best_ep=5 sampled HR@10=0.0873 NDCG@10=0.0385 | full-rank (ep 5) HR@10=0.0015 NDCG@10=0.0005 HR@20=0.0035 NDCG@20=0.0010 | 11.7s/epoch | status=completed stop=early_stop
+2026-12-10 01:04:52 START ml_cgps_reg0.001-cl0.2_s1
+2026-12-10 01:15:42 DONE  ml_cgps_reg0.001-cl0.2_s1: FINAL [ml_cgps_reg0.001-cl0.2_s1] best_ep=5 sampled HR@10=0.0856 NDCG@10=0.0376 | full-rank (ep 5) HR@10=0.0012 NDCG@10=0.0004 HR@20=0.0036 NDCG@20=0.0010 | 11.7s/epoch | status=completed stop=early_stop
+2026-12-10 01:15:45 START ml_cgps_reg0.001-cl0.5_s1
+2026-12-10 01:26:34 DONE  ml_cgps_reg0.001-cl0.5_s1: FINAL [ml_cgps_reg0.001-cl0.5_s1] best_ep=5 sampled HR@10=0.0873 NDCG@10=0.0384 | full-rank (ep 5) HR@10=0.0013 NDCG@10=0.0005 HR@20=0.0038 NDCG@20=0.0011 | 11.7s/epoch | status=completed stop=early_stop
+2026-12-10 01:26:37 START gow_cgps_reg1e-05-cl0.05_s2
+2026-12-10 01:52:14 DONE  gow_cgps_reg1e-05-cl0.05_s2: FINAL [gow_cgps_reg1e-05-cl0.05_s2] best_ep=10 sampled HR@10=0.9393 NDCG@10=0.7469 | full-rank (ep 60) HR@10=0.1406 NDCG@10=0.0822 HR@20=0.2009 NDCG@20=0.0973 | 13.8s/epoch | status=completed stop=early_stop
+2026-12-10 01:52:18 START gow_cgps_reg1e-05-cl0.05_s3
+2026-12-10 02:19:04 DONE  gow_cgps_reg1e-05-cl0.05_s3: FINAL [gow_cgps_reg1e-05-cl0.05_s3] best_ep=10 sampled HR@10=0.9401 NDCG@10=0.7468 | full-rank (ep 65) HR@10=0.1385 NDCG@10=0.0811 HR@20=0.2024 NDCG@20=0.0971 | 13.8s/epoch | status=completed stop=early_stop
+2026-12-10 02:19:08 START pin_cgps_reg0.0001-cl0.05_s2
+2026-12-10 03:00:48 DONE  pin_cgps_reg0.0001-cl0.05_s2: FINAL [pin_cgps_reg0.0001-cl0.05_s2] best_ep=15 sampled HR@10=0.8798 NDCG@10=0.5660 | full-rank (ep 65) HR@10=0.0699 NDCG@10=0.0352 HR@20=0.1189 NDCG@20=0.0475 | 21.5s/epoch | status=completed stop=early_stop
+2026-12-10 03:00:51 START pin_cgps_reg0.0001-cl0.05_s3
+2026-12-10 03:40:40 DONE  pin_cgps_reg0.0001-cl0.05_s3: FINAL [pin_cgps_reg0.0001-cl0.05_s3] best_ep=20 sampled HR@10=0.8773 NDCG@10=0.5663 | full-rank (ep 60) HR@10=0.0708 NDCG@10=0.0353 HR@20=0.1190 NDCG@20=0.0474 | 21.5s/epoch | status=completed stop=early_stop
+2026-12-10 03:40:44 START ml_cgps_reg0.001-cl0.02_s2
+2026-12-10 03:57:25 DONE  ml_cgps_reg0.001-cl0.02_s2: FINAL [ml_cgps_reg0.001-cl0.02_s2] best_ep=5 sampled HR@10=0.0912 NDCG@10=0.0421 | full-rank (ep 35) HR@10=0.0010 NDCG@10=0.0004 HR@20=0.0017 NDCG@20=0.0005 | 11.7s/epoch | status=completed stop=early_stop
+2026-12-10 03:57:28 START ml_cgps_reg0.001-cl0.02_s3
+2026-12-10 04:08:18 DONE  ml_cgps_reg0.001-cl0.02_s3: FINAL [ml_cgps_reg0.001-cl0.02_s3] best_ep=5 sampled HR@10=0.0881 NDCG@10=0.0395 | full-rank (ep 5) HR@10=0.0010 NDCG@10=0.0004 HR@20=0.0040 NDCG@20=0.0012 | 11.7s/epoch | status=completed stop=early_stop
+2026-12-10 04:08:21 START ml_cgps_reg0.001-cl0.02_s4
+2026-12-10 04:19:11 DONE  ml_cgps_reg0.001-cl0.02_s4: FINAL [ml_cgps_reg0.001-cl0.02_s4] best_ep=5 sampled HR@10=0.0902 NDCG@10=0.0393 | full-rank (ep 5) HR@10=0.0017 NDCG@10=0.0006 HR@20=0.0035 NDCG@20=0.0011 | 11.7s/epoch | status=completed stop=early_stop
+2026-12-10 04:19:14 START ml_cgps_reg0.001-cl0.02_s5
+2026-12-10 04:30:04 DONE  ml_cgps_reg0.001-cl0.02_s5: FINAL [ml_cgps_reg0.001-cl0.02_s5] best_ep=5 sampled HR@10=0.0846 NDCG@10=0.0382 | full-rank (ep 5) HR@10=0.0023 NDCG@10=0.0009 HR@20=0.0045 NDCG@20=0.0014 | 11.7s/epoch | status=completed stop=early_stop
+2026-12-10 04:30:07 START ml_lgnL1_reg0.001_s2
+2026-12-10 04:39:04 DONE  ml_lgnL1_reg0.001_s2: FINAL [ml_lgnL1_reg0.001_s2] best_ep=170 sampled HR@10=0.7146 NDCG@10=0.4340 | full-rank (ep 175) HR@10=0.0921 NDCG@10=0.0460 HR@20=0.1611 NDCG@20=0.0633 | 2.4s/epoch | status=completed stop=early_stop
+2026-12-10 04:39:08 START ml_cgpL1_reg0.001-cl0.02_s2
+2026-12-10 04:48:17 DONE  ml_cgpL1_reg0.001-cl0.02_s2: FINAL [ml_cgpL1_reg0.001-cl0.02_s2] best_ep=30 sampled HR@10=0.6959 NDCG@10=0.4220 | full-rank (ep 55) HR@10=0.0896 NDCG@10=0.0444 HR@20=0.1492 NDCG@20=0.0594 | 5.2s/epoch | status=completed stop=early_stop
+2026-12-10 04:48:21 START ml_lgnL2_reg0.001_s2
+2026-12-10 05:06:35 DONE  ml_lgnL2_reg0.001_s2: FINAL [ml_lgnL2_reg0.001_s2] best_ep=210 sampled HR@10=0.7156 NDCG@10=0.4350 | full-rank (ep 210) HR@10=0.0906 NDCG@10=0.0466 HR@20=0.1571 NDCG@20=0.0632 | 4.2s/epoch | status=completed stop=early_stop
+2026-12-10 05:06:38 START ml_cgpL2_reg0.001-cl0.02_s2
+2026-12-10 05:53:33 DONE  ml_cgpL2_reg0.001-cl0.02_s2: FINAL [ml_cgpL2_reg0.001-cl0.02_s2] best_ep=190 sampled HR@10=0.7051 NDCG@10=0.4276 | full-rank (ep 265) HR@10=0.0929 NDCG@10=0.0462 HR@20=0.1541 NDCG@20=0.0615 | 8.9s/epoch | status=completed stop=early_stop
+2026-12-10 05:53:36 START ml_lgnL4_reg0.001_s2
+2026-12-10 07:07:57 DONE  ml_lgnL4_reg0.001_s2: FINAL [ml_lgnL4_reg0.001_s2] best_ep=515 sampled HR@10=0.6921 NDCG@10=0.4117 | full-rank (ep 520) HR@10=0.0811 NDCG@10=0.0405 HR@20=0.1440 NDCG@20=0.0561 | 7.8s/epoch | status=completed stop=early_stop
+2026-12-10 07:08:00 START ml_cgpL4_reg0.001-cl0.02_s2
+2026-12-10 07:21:24 DONE  ml_cgpL4_reg0.001-cl0.02_s2: FINAL [ml_cgpL4_reg0.001-cl0.02_s2] best_ep=5 sampled HR@10=0.0957 NDCG@10=0.0436 | full-rank (ep 5) HR@10=0.0020 NDCG@10=0.0009 HR@20=0.0051 NDCG@20=0.0017 | 14.5s/epoch | status=completed stop=early_stop
+2026-12-10 07:21:28 START ml_vit_reg0.001-cl0.02_s2
+2026-12-10 08:31:57 DONE  ml_vit_reg0.001-cl0.02_s2: FINAL [ml_vit_reg0.001-cl0.02_s2] best_ep=45 sampled HR@10=0.6189 NDCG@10=0.3609 | 42.7s/epoch | status=completed stop=early_stop
+2026-12-10 08:32:00 queue empty, worker exiting

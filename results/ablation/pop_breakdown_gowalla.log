@@ -1,0 +1,6 @@
+gowalla: 29858 users; popularity quartiles of the validation item [14. 27. 79.]; fold seeds [0, 1, 2, 3, 4]
+  group 1 (popularity 5 to 14, 8305 users): EASE HR@10 7.28; re-ranker 10.70; difference +3.42 (SE 0.20)
+  group 2 (popularity 15 to 27, 6933 users): EASE HR@10 11.63; re-ranker 12.19; difference +0.56 (SE 0.19)
+  group 3 (popularity 28 to 79, 7224 users): EASE HR@10 18.96; re-ranker 18.64; difference -0.32 (SE 0.22)
+  group 4 (popularity 80 to 2148, 7396 users): EASE HR@10 36.95; re-ranker 36.35; difference -0.60 (SE 0.28)
+  all users: difference +0.85 (SE 0.11)

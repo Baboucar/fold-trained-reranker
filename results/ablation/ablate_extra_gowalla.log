@@ -1,0 +1,17 @@
+gowalla: 29858 users, 40981 items, 967654 training pairs; EASE lam 30; validation only
+validation item inside the first-stage top K: K=10: 18.47%, K=20: 25.49%, K=50: 36.33%, K=100: 45.18%; 222s
+no-fold lists ready: 149270 lists, label at position 0 in 71.8%; 334s
+fold 0: 13097 lists at K=100, label at position 0 in 9.9%; 548s
+fold 1: 13125 lists at K=100, label at position 0 in 10.0%; 761s
+fold 2: 12985 lists at K=100, label at position 0 in 9.7%; 977s
+fold 3: 13173 lists at K=100, label at position 0 in 10.1%; 1193s
+fold 4: 13035 lists at K=100, label at position 0 in 10.0%; 1406s
+
+VALIDATION, full ranking
+  EASE                               HR@10  18.47 NDCG@10  10.78
+  frozen                             HR@10  19.32 NDCG@10  11.39 | minus EASE +0.85 (SE 0.12) | 52251 lists; 1593s
+  score and popularity, linear       HR@10  18.53 NDCG@10  10.88 | minus EASE +0.06 (SE 0.09) | 52251 lists; 1607s
+  score and popularity, network      HR@10  18.78 NDCG@10  11.03 | minus EASE +0.31 (SE 0.09) | 52251 lists; 1777s
+  all features, linear, no folds     HR@10  14.40 NDCG@10   8.37 | minus EASE -4.06 (SE 0.17) | 149225 lists; 1820s
+done 1820s
+exit 0

@@ -1,0 +1,170 @@
+
+================ MovieLens-1M
+method    selected                 seeds            f_hr          f_ndcg            s_hr          s_ndcg
+MF        reg0.01                      3       9.11±0.08       4.66±0.03      70.36±0.18      42.69±0.16
+NeuMF     wd1e-06                      3       8.44±0.22       4.18±0.18      69.48±0.33      41.76±0.11
+LightGCN  reg0.001                     5       8.98±0.11       4.53±0.06      70.78±0.06      42.70±0.14
+SGL       cl0.005                      3       9.33±0.11       4.67±0.06      71.74±0.37      43.58±0.30
+SimGCL    cl0.05                       3       7.35±0.03       3.68±0.01      66.11±0.07      38.65±0.04
+XSimGCL   layers2-cl0.2-eps0.2-tau0.15     3       9.17±0.17       4.42±0.05      69.24±0.15      42.75±0.18
+CGP       cl0.02                       5       0.16±0.06       0.06±0.02       8.83±0.26       3.96±0.15
+
+CGP minus LightGCN (percentage points; 95% bootstrap CI over users; randomisation p)
+  f_hr    -8.82 [-9.52, -8.11]  p=0.0001  seeds [1, 2, 3, 4, 5]  per seed: -8.74 -8.86 -9.07 -8.76 -8.68
+  f_ndcg  -4.47 [-4.87, -4.06]  p=0.0001  seeds [1, 2, 3, 4, 5]  per seed: -4.43 -4.53 -4.57 -4.41 -4.40
+  s_hr    -61.95 [-63.13, -60.77]  p=0.0001  seeds [1, 2, 3, 4, 5]  per seed: -62.12 -61.64 -62.02 -61.71 -62.28
+  s_ndcg  -38.73 [-39.64, -37.82]  p=0.0001  seeds [1, 2, 3, 4, 5]  per seed: -38.86 -38.46 -38.93 -38.60 -38.81
+  without the tuning seed: f_hr -8.84 [-9.53, -8.13] p=0.0001  f_ndcg -4.48 [-4.88, -4.07] p=0.0001  s_hr -61.91 [-63.09, -60.73] p=0.0001  s_ndcg -38.70 [-39.61, -37.78] p=0.0001
+
+CGP minus baseline (percentage points, Holm-adjusted p)
+  MF         -8.97 (p=0.000)   -4.60 (p=0.000)  -61.47 (p=0.000)  -38.66 (p=0.000)
+  NeuMF      -8.31 (p=0.000)   -4.13 (p=0.000)  -60.59 (p=0.000)  -37.74 (p=0.000)
+  SGL        -9.19 (p=0.000)   -4.62 (p=0.000)  -62.85 (p=0.000)  -39.55 (p=0.000)
+  SimGCL     -7.21 (p=0.000)   -3.63 (p=0.000)  -57.22 (p=0.000)  -34.63 (p=0.000)
+  XSimGCL    -9.03 (p=0.000)   -4.36 (p=0.000)  -60.35 (p=0.000)  -38.72 (p=0.000)
+
+================ Pinterest-20
+method    selected                 seeds            f_hr          f_ndcg            s_hr          s_ndcg
+MF        reg0.01                      1            6.16            3.06           88.55           56.51
+NeuMF     wd1e-05                      1            5.14            2.53           85.62           53.03
+LightGCN  reg0.0001                    3       7.16±0.02       3.60±0.01      88.18±0.05      56.92±0.13
+SGL       cl0.005                      1            7.14            3.58           87.89           56.59
+SimGCL    cl0.5                        1            7.83            3.94           73.66           50.52
+XSimGCL   cl0.2-eps0.2-tau0.15         1            7.91            4.01           83.19           55.79
+CGP       cl0.05                       3       7.07±0.07       3.54±0.02      87.85±0.13      56.61±0.02
+
+CGP minus LightGCN (percentage points; 95% bootstrap CI over users; randomisation p)
+  f_hr    -0.10 [-0.22, +0.03]  p=0.1368  seeds [1, 2, 3]  per seed: -0.06 -0.15 -0.08
+  f_ndcg  -0.06 [-0.12, +0.00]  p=0.0728  seeds [1, 2, 3]  per seed: -0.04 -0.08 -0.06
+  s_hr    -0.33 [-0.48, -0.18]  p=0.0001  seeds [1, 2, 3]  per seed: -0.38 -0.18 -0.42
+  s_ndcg  -0.31 [-0.43, -0.18]  p=0.0001  seeds [1, 2, 3]  per seed: -0.43 -0.33 -0.16
+  without the tuning seed: f_hr -0.12 [-0.26, +0.02] p=0.1125  f_ndcg -0.07 [-0.14, +0.00] p=0.0592  s_hr -0.30 [-0.47, -0.14] p=0.0005  s_ndcg -0.25 [-0.38, -0.12] p=0.0001
+
+CGP minus baseline (percentage points, Holm-adjusted p)
+  MF         +0.97 (p=0.000)   +0.50 (p=0.000)   -0.69 (p=0.000)   +0.10 (p=0.434)
+  NeuMF      +2.00 (p=0.000)   +1.03 (p=0.000)   +2.24 (p=0.000)   +3.58 (p=0.000)
+  SGL        -0.01 (p=0.924)   -0.02 (p=0.594)   -0.03 (p=0.758)   +0.02 (p=0.810)
+  SimGCL     -0.70 (p=0.000)   -0.38 (p=0.000)  +14.19 (p=0.000)   +6.09 (p=0.000)
+  XSimGCL    -0.78 (p=0.000)   -0.46 (p=0.000)   +4.67 (p=0.000)   +0.83 (p=0.000)
+
+================ Gowalla
+method    selected                 seeds            f_hr          f_ndcg            s_hr          s_ndcg
+MF        reg0.001                     1           12.16            6.91           94.16           75.60
+NeuMF     wd0                          1            9.39            5.07           93.08           70.86
+LightGCN  reg1e-05                     3      14.71±0.13       8.61±0.05      95.22±0.07      75.61±0.17
+SGL       cl0.005                      1           14.80            8.68           95.01           74.74
+SimGCL    cl0.2                        1           15.77            9.19           91.56           74.46
+XSimGCL   cl0.2-eps0.2-tau0.15         1           15.82            9.33           91.10           74.92
+CGP       cl0.05                       3      13.98±0.11       8.17±0.06      93.96±0.05      74.69±0.02
+
+CGP minus LightGCN (percentage points; 95% bootstrap CI over users; randomisation p)
+  f_hr    -0.73 [-0.98, -0.49]  p=0.0001  seeds [1, 2, 3]  per seed: -0.73 -0.51 -0.96
+  f_ndcg  -0.44 [-0.59, -0.30]  p=0.0001  seeds [1, 2, 3]  per seed: -0.41 -0.36 -0.57
+  s_hr    -1.26 [-1.43, -1.09]  p=0.0001  seeds [1, 2, 3]  per seed: -1.34 -1.21 -1.23
+  s_ndcg  -0.92 [-1.09, -0.75]  p=0.0001  seeds [1, 2, 3]  per seed: -1.05 -0.74 -0.98
+  without the tuning seed: f_hr -0.74 [-1.00, -0.48] p=0.0001  f_ndcg -0.46 [-0.62, -0.30] p=0.0001  s_hr -1.22 [-1.40, -1.03] p=0.0001  s_ndcg -0.86 [-1.04, -0.68] p=0.0001
+
+CGP minus baseline (percentage points, Holm-adjusted p)
+  MF         +1.87 (p=0.000)   +1.27 (p=0.000)   -0.23 (p=0.082)   -0.89 (p=0.000)
+  NeuMF      +4.64 (p=0.000)   +3.12 (p=0.000)   +0.85 (p=0.000)   +3.85 (p=0.000)
+  SGL        -0.77 (p=0.000)   -0.50 (p=0.000)   -1.08 (p=0.000)   -0.03 (p=0.735)
+  SimGCL     -1.74 (p=0.000)   -1.00 (p=0.000)   +2.37 (p=0.000)   +0.25 (p=0.046)
+  XSimGCL    -1.79 (p=0.000)   -1.15 (p=0.000)   +2.84 (p=0.000)   -0.21 (p=0.133)
+
+================ grid points with seed 1 (validation and test, per cent)
+  ml_lgn_reg1e-05_s1                       val 83.16  test HR 71.29 NDCG 42.97  full HR 9.02 NDCG 4.65  best ep 175/235  8.4 s/ep
+  ml_lgn_reg0.0001_s1                      val 83.41  test HR 71.51 NDCG 43.11  full HR 9.29 NDCG 4.76  best ep 175/265  6.0 s/ep
+  ml_lgn_reg0.001_s1                       val 83.13  test HR 70.86 NDCG 42.78  full HR 8.96 NDCG 4.51  best ep 475/530  6.0 s/ep
+  ml_lgn_reg0.01_s1                        val 70.46  test HR 56.42 NDCG 31.81  full HR 5.79 NDCG 2.84  best ep 135/185  6.0 s/ep
+  ml_cgps_reg0.001-cl0.02_s1               val 9.34  test HR 8.74 NDCG 3.92  full HR 0.22 NDCG 0.08  best ep 5/55  11.7 s/ep
+  ml_cgps_reg0.001-cl0.05_s1               val 9.19  test HR 8.81 NDCG 3.83  full HR 0.13 NDCG 0.05  best ep 5/55  11.7 s/ep
+  ml_cgps_reg0.001-cl0.1_s1                val 9.17  test HR 8.73 NDCG 3.85  full HR 0.15 NDCG 0.05  best ep 5/55  11.7 s/ep
+  ml_cgps_reg0.001-cl0.2_s1                val 9.32  test HR 8.56 NDCG 3.76  full HR 0.12 NDCG 0.04  best ep 5/55  11.7 s/ep
+  ml_cgps_reg0.001-cl0.5_s1                val 9.37  test HR 8.73 NDCG 3.84  full HR 0.13 NDCG 0.05  best ep 5/55  11.7 s/ep
+  ml_mf_reg1e-05_s1                        val 80.83  test HR 68.39 NDCG 40.85  full HR 8.28 NDCG 4.18  best ep 60/110  1.2 s/ep
+  ml_mf_reg0.0001_s1                       val 80.89  test HR 68.43 NDCG 40.89  full HR 8.31 NDCG 4.20  best ep 60/110  1.2 s/ep
+  ml_mf_reg0.001_s1                        val 81.56  test HR 68.53 NDCG 41.36  full HR 8.74 NDCG 4.43  best ep 155/245  1.2 s/ep
+  ml_mf_reg0.01_s1                         val 82.83  test HR 70.23 NDCG 42.50  full HR 9.02 NDCG 4.64  best ep 145/230  1.2 s/ep
+  ml_mf_reg0.1_s1                          val 62.52  test HR 49.09 NDCG 27.33  full HR 4.64 NDCG 2.33  best ep 150/200  1.2 s/ep
+  ml_neumf_wd0_s1                          val 81.89  test HR 69.47 NDCG 41.75  full HR 8.74 NDCG 4.38  best ep 4/15  17.0 s/ep
+  ml_neumf_wd1e-06_s1                      val 82.15  test HR 69.37 NDCG 41.79  full HR 8.69 NDCG 4.39  best ep 12/22  20.1 s/ep
+  ml_neumf_wd1e-05_s1                      val 81.47  test HR 68.06 NDCG 40.06  full HR 7.81 NDCG 3.86  best ep 37/47  23.7 s/ep
+  ml_sgl_reg0.001-cl0.005_s1               val 83.41  test HR 71.59 NDCG 43.50  full HR 9.44 NDCG 4.73  best ep 415/465  18.3 s/ep
+  ml_sgl_reg0.001-cl0.02_s1                val 83.74  test HR 72.04 NDCG 43.92  full HR 9.64 NDCG 4.90  best ep 215/265  18.3 s/ep
+  ml_sgl_reg0.001-cl0.05_s1                val 82.25  test HR 70.10 NDCG 42.45  full HR 8.96 NDCG 4.48  best ep 40/90  18.3 s/ep
+  ml_sgl_reg0.001-cl0.1_s1                 val 80.31  test HR 66.97 NDCG 40.71  full HR 8.91 NDCG 4.50  best ep 25/75  18.3 s/ep
+  ml_sgl_reg0.001-cl0.5_s1                 val 60.05  test HR 47.86 NDCG 29.47  full HR 6.77 NDCG 3.33  best ep 75/130  18.3 s/ep
+  ml_simgcl_reg0.001-cl0.05_s1             val 79.25  test HR 66.16 NDCG 38.68  full HR 7.32 NDCG 3.67  best ep 350/410  19.1 s/ep
+  ml_simgcl_reg0.001-cl0.1_s1              val 51.54  test HR 41.52 NDCG 24.68  full HR 5.41 NDCG 2.68  best ep 5/55  18.6 s/ep
+  ml_simgcl_reg0.001-cl0.2_s1              val 50.89  test HR 41.44 NDCG 24.44  full HR 5.36 NDCG 2.62  best ep 5/55  18.5 s/ep
+  ml_simgcl_reg0.001-cl0.5_s1              val 50.41  test HR 41.23 NDCG 24.27  full HR 5.22 NDCG 2.53  best ep 5/55  18.5 s/ep
+  ml_simgcl_reg0.001-layers2-cl0.5_s1      val 49.47  test HR 40.81 NDCG 24.33  full HR 5.30 NDCG 2.66  best ep 5/55  12.9 s/ep
+  ml_xsimgcl_reg0.001-cl0.2-eps0.2-tau0.15_s1 val 62.00  test HR 51.01 NDCG 31.38  full HR 6.66 NDCG 3.26  best ep 5/55  7.3 s/ep
+  ml_xsimgcl_reg0.001-cl0.05-eps0.2-tau0.15_s1 val 80.45  test HR 67.37 NDCG 39.97  full HR 7.53 NDCG 3.85  best ep 155/205  7.3 s/ep
+  ml_xsimgcl_reg0.001-cl0.2-eps0.1-tau0.2_s1 val 61.49  test HR 49.72 NDCG 30.57  full HR 6.37 NDCG 3.13  best ep 5/55  7.3 s/ep
+  ml_xsimgcl_reg0.001-cl0.05-eps0.1-tau0.2_s1 val 79.40  test HR 66.56 NDCG 39.13  full HR 7.42 NDCG 3.71  best ep 230/280  7.3 s/ep
+  ml_xsimgcl_reg0.001-layers2-cl0.2-eps0.2-tau0.15_s1 val 81.51  test HR 69.29 NDCG 42.95  full HR 9.37 NDCG 4.46  best ep 125/205  5.4 s/ep
+  ml_lgnL1_reg0.001_s2                     val 83.03  test HR 71.46 NDCG 43.40  full HR 9.21 NDCG 4.60  best ep 170/225  2.4 s/ep
+  ml_cgpL1_reg0.001-cl0.02_s2              val 81.71  test HR 69.59 NDCG 42.20  full HR 8.96 NDCG 4.44  best ep 30/105  5.2 s/ep
+  ml_lgnL2_reg0.001_s2                     val 83.34  test HR 71.56 NDCG 43.50  full HR 9.06 NDCG 4.66  best ep 210/260  4.2 s/ep
+  ml_cgpL2_reg0.001-cl0.02_s2              val 82.53  test HR 70.51 NDCG 42.76  full HR 9.29 NDCG 4.62  best ep 190/315  8.9 s/ep
+  ml_lgnL4_reg0.001_s2                     val 81.69  test HR 69.21 NDCG 41.17  full HR 8.11 NDCG 4.05  best ep 515/570  7.8 s/ep
+  ml_cgpL4_reg0.001-cl0.02_s2              val 8.64  test HR 9.57 NDCG 4.36  full HR 0.20 NDCG 0.09  best ep 5/55  14.5 s/ep
+  ml_vit_reg0.001-cl0.02_s2                val 74.34  test HR 61.89 NDCG 36.09  best ep 45/95  42.7 s/ep
+  pin_lgn_reg1e-05_s1                      val 90.54  test HR 88.05 NDCG 56.68  full HR 6.94 NDCG 3.47  best ep 105/200  10.3 s/ep
+  pin_lgn_reg0.0001_s1                     val 90.68  test HR 88.24 NDCG 57.05  full HR 7.19 NDCG 3.60  best ep 120/270  10.5 s/ep
+  pin_lgn_reg0.001_s1                      val 91.28  test HR 88.75 NDCG 57.42  full HR 6.74 NDCG 3.37  best ep 330/390  10.3 s/ep
+  pin_lgn_reg0.01_s1                       val 88.32  test HR 85.86 NDCG 52.53  full HR 5.43 NDCG 2.73  best ep 190/245  10.3 s/ep
+  pin_cgps_reg0.0001-cl0.2_s1              val 63.54  test HR 57.34 NDCG 40.05  full HR 6.82 NDCG 3.48  best ep 25/75  21.5 s/ep
+  pin_cgps_reg0.0001-cl0.05_s1             val 90.44  test HR 87.86 NDCG 56.61  full HR 7.13 NDCG 3.56  best ep 15/115  21.5 s/ep
+  pin_cgps_reg0.0001-cl0.5_s1              val 47.75  test HR 41.75 NDCG 27.97  full HR 5.62 NDCG 2.90  best ep 30/80  21.5 s/ep
+  pin_mf_reg1e-05_s1                       val 87.99  test HR 85.57 NDCG 53.01  full HR 5.36 NDCG 2.65  best ep 30/80  2.4 s/ep
+  pin_mf_reg0.0001_s1                      val 88.03  test HR 85.61 NDCG 53.07  full HR 5.36 NDCG 2.65  best ep 30/80  2.4 s/ep
+  pin_mf_reg0.001_s1                       val 88.40  test HR 85.99 NDCG 53.49  full HR 5.99 NDCG 2.92  best ep 30/395  2.4 s/ep
+  pin_mf_reg0.01_s1                        val 90.91  test HR 88.55 NDCG 56.51  full HR 6.16 NDCG 3.06  best ep 325/420  2.4 s/ep
+  pin_mf_reg0.1_s1                         val 83.86  test HR 82.41 NDCG 49.40  full HR 4.83 NDCG 2.37  best ep 100/150  2.4 s/ep
+  pin_neumf_wd0_s1                         val 88.39  test HR 85.68 NDCG 52.83  full HR 5.14 NDCG 2.51  best ep 2/12  20.1 s/ep
+  pin_neumf_wd1e-05_s1                     val 88.28  test HR 85.62 NDCG 53.03  full HR 5.14 NDCG 2.53  best ep 37/51  21.6 s/ep
+  pin_sgl_reg0.0001-cl0.005_s1             val 90.43  test HR 87.89 NDCG 56.59  full HR 7.14 NDCG 3.58  best ep 65/170  28.7 s/ep
+  pin_sgl_reg0.0001-cl0.02_s1              val 90.12  test HR 87.27 NDCG 56.00  full HR 6.89 NDCG 3.47  best ep 25/115  28.8 s/ep
+  pin_sgl_reg0.0001-cl0.1_s1               val 89.01  test HR 85.62 NDCG 55.34  full HR 6.95 NDCG 3.51  best ep 10/65  28.8 s/ep
+  pin_sgl_reg0.0001-cl0.5_s1               val 77.09  test HR 71.44 NDCG 47.07  full HR 6.63 NDCG 3.37  best ep 20/70  28.8 s/ep
+  pin_simgcl_reg0.0001-cl0.05_s1           val 90.66  test HR 87.79 NDCG 57.10  full HR 7.77 NDCG 3.95  best ep 15/235  33.8 s/ep
+  pin_simgcl_reg0.0001-cl0.2_s1            val 87.31  test HR 83.10 NDCG 55.52  full HR 7.80 NDCG 3.95  best ep 15/95  33.9 s/ep
+  pin_simgcl_reg0.0001-cl0.5_s1            val 79.21  test HR 73.66 NDCG 50.52  full HR 7.83 NDCG 3.94  best ep 25/75  33.8 s/ep
+  pin_simgcl_reg0.0001-layers2-cl0.5_s1    val 78.20  test HR 72.51 NDCG 49.98  full HR 7.86 NDCG 3.97  best ep 15/65  24.0 s/ep
+  pin_xsimgcl_reg0.0001-cl0.2-eps0.2-tau0.15_s1 val 87.41  test HR 83.19 NDCG 55.79  full HR 7.91 NDCG 4.01  best ep 10/65  14.9 s/ep
+  pin_xsimgcl_reg0.0001-cl0.2-eps0.1-tau0.2_s1 val 89.51  test HR 86.19 NDCG 56.81  full HR 7.80 NDCG 3.91  best ep 10/105  14.9 s/ep
+  pin_xsimgcl_reg0.0001-cl0.05-eps0.1-tau0.2_s1 val 90.76  test HR 87.99 NDCG 56.81  full HR 7.76 NDCG 3.95  best ep 10/245  14.9 s/ep
+  pin_xsimgcl_reg0.0001-layers2-cl0.2-eps0.2-tau0.15_s1 val 87.04  test HR 82.99 NDCG 55.49  full HR 7.89 NDCG 4.01  best ep 5/60  11.4 s/ep
+  gow_lgn_reg1e-05_s1                      val 95.46  test HR 95.28 NDCG 75.76  full HR 14.76 NDCG 8.59  best ep 105/385  6.4 s/ep
+  gow_lgn_reg0.0001_s1                     val 95.55  test HR 95.43 NDCG 75.88  full HR 14.76 NDCG 8.50  best ep 110/500  6.4 s/ep
+  gow_lgn_reg0.001_s1                      val 96.10  test HR 95.87 NDCG 76.62  full HR 11.66 NDCG 6.70  best ep 320/380  6.4 s/ep
+  gow_lgn_reg0.01_s1                       val 93.51  test HR 93.25 NDCG 68.79  full HR 8.53 NDCG 4.91  best ep 175/230  6.4 s/ep
+  gow_cgps_reg1e-05-cl0.2_s1               val 74.02  test HR 74.08 NDCG 60.42  full HR 13.73 NDCG 7.98  best ep 20/80  13.8 s/ep
+  gow_cgps_reg1e-05-cl0.05_s1              val 94.21  test HR 93.93 NDCG 74.71  full HR 14.03 NDCG 8.18  best ep 10/110  13.9 s/ep
+  gow_cgps_reg1e-05-cl0.5_s1               val 60.83  test HR 60.58 NDCG 47.20  full HR 11.84 NDCG 6.98  best ep 25/75  13.8 s/ep
+  gow_cgp_reg1e-05-cl0.2_s1                val 89.47  test HR 88.93 NDCG 72.95  full HR 13.60 NDCG 7.90  best ep 15/100  14.4 s/ep
+  gow_cgp_reg1e-05-cl0.05_s1               val 95.23  test HR 94.98 NDCG 74.85  full HR 14.16 NDCG 8.29  best ep 20/215  14.4 s/ep
+  gow_cgp_reg1e-05-cl0.005_s1              val 95.47  test HR 95.21 NDCG 75.63  full HR 14.96 NDCG 8.79  best ep 80/470  14.8 s/ep
+  gow_mf_reg1e-05_s1                       val 92.85  test HR 92.83 NDCG 70.98  full HR 10.88 NDCG 6.17  best ep 50/190  1.8 s/ep
+  gow_mf_reg0.0001_s1                      val 92.91  test HR 92.87 NDCG 71.04  full HR 11.34 NDCG 6.40  best ep 50/315  1.8 s/ep
+  gow_mf_reg0.001_s1                       val 94.31  test HR 94.16 NDCG 75.60  full HR 12.16 NDCG 6.91  best ep 420/475  1.8 s/ep
+  gow_mf_reg0.01_s1                        val 96.06  test HR 95.89 NDCG 75.15  full HR 10.56 NDCG 5.85  best ep 310/360  1.8 s/ep
+  gow_mf_reg0.1_s1                         val 89.76  test HR 89.50 NDCG 63.43  full HR 7.76 NDCG 4.23  best ep 80/130  1.8 s/ep
+  gow_neumf_wd0_s1                         val 93.42  test HR 93.08 NDCG 70.86  full HR 9.39 NDCG 5.07  best ep 4/20  25.4 s/ep
+  gow_neumf_wd1e-05_s1                     val 92.57  test HR 92.40 NDCG 68.25  full HR 8.01 NDCG 4.51  best ep 18/32  23.4 s/ep
+  gow_sgl_reg1e-05-cl0.005_s1              val 95.28  test HR 95.01 NDCG 74.74  full HR 14.80 NDCG 8.68  best ep 55/310  17.8 s/ep
+  gow_sgl_reg1e-05-cl0.02_s1               val 95.10  test HR 94.98 NDCG 74.88  full HR 14.69 NDCG 8.59  best ep 25/185  17.8 s/ep
+  gow_sgl_reg1e-05-cl0.1_s1                val 93.63  test HR 93.55 NDCG 75.15  full HR 14.66 NDCG 8.53  best ep 10/100  17.8 s/ep
+  gow_sgl_reg1e-05-cl0.5_s1                val 86.00  test HR 85.57 NDCG 69.71  full HR 14.68 NDCG 8.58  best ep 15/70  17.8 s/ep
+  gow_simgcl_reg1e-05-cl0.05_s1            val 94.97  test HR 94.75 NDCG 74.77  full HR 15.72 NDCG 9.07  best ep 10/260  22.2 s/ep
+  gow_simgcl_reg1e-05-cl0.2_s1             val 91.71  test HR 91.56 NDCG 74.46  full HR 15.77 NDCG 9.19  best ep 10/105  21.8 s/ep
+  gow_simgcl_reg1e-05-cl0.5_s1             val 85.88  test HR 85.80 NDCG 70.58  full HR 15.63 NDCG 9.19  best ep 20/85  22.4 s/ep
+  gow_simgcl_reg1e-05-layers2-cl0.5_s1     val 86.24  test HR 86.10 NDCG 70.47  full HR 15.70 NDCG 9.22  best ep 10/70  16.1 s/ep
+  gow_xsimgcl_reg1e-05-cl0.2-eps0.2-tau0.15_s1 val 91.21  test HR 91.10 NDCG 74.92  full HR 15.82 NDCG 9.33  best ep 10/85  10.0 s/ep
+  gow_xsimgcl_reg1e-05-cl0.2-eps0.1-tau0.2_s1 val 92.75  test HR 92.65 NDCG 75.19  full HR 15.41 NDCG 9.05  best ep 10/120  10.0 s/ep
+  gow_xsimgcl_reg1e-05-cl0.05-eps0.1-tau0.2_s1 val 94.95  test HR 94.80 NDCG 74.73  full HR 15.68 NDCG 9.14  best ep 10/280  10.0 s/ep
+  gow_xsimgcl_reg1e-05-layers2-cl0.2-eps0.2-tau0.15_s1 val 90.51  test HR 90.45 NDCG 73.87  full HR 15.67 NDCG 9.18  best ep 5/70  7.8 s/ep
+
+code versions among finished runs: ['b54b34d4770b', 'c2ac76da5c75', 'efdd1728aaa2']   (checked to give the same runs, see CODE_VERSIONS in exp/plan.py)

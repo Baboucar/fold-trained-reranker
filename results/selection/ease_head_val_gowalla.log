@@ -1,0 +1,11 @@
+gowalla: EASE lam 30; validation target in the shortlist of 50: 36.3%; 245s
+fold 0: 10465 lists; fold EASE HR@10 of the removed item 17.19; 486s
+fold 1: 10490 lists; fold EASE HR@10 of the removed item 17.31; 729s
+fold 2: 10375 lists; fold EASE HR@10 of the removed item 17.00; 971s
+fold 3: 10509 lists; fold EASE HR@10 of the removed item 17.50; 1214s
+fold 4: 10412 lists; fold EASE HR@10 of the removed item 17.30; 1460s
+VALIDATION (full ranking HR@10 NDCG@10 | sampled HR@10 NDCG@10)
+  EASE                          18.47  10.78 |  79.95  67.53
+  EASE + head (mean of 3)       19.33  11.38 |  79.95  67.53
+  head, one seed each: 19.32 19.23 19.34
+  head minus EASE: +0.86 (paired SE 0.12); 1644s

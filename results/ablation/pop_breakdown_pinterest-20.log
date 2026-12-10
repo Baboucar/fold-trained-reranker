@@ -1,0 +1,6 @@
+pinterest-20: 55187 users; popularity quartiles of the validation item [119. 190. 308.]; fold seeds [0, 1, 2, 3, 4]
+  group 1 (popularity 0 to 119, 13921 users): EASE HR@10 6.39; re-ranker 8.07; difference +1.69 (SE 0.12)
+  group 2 (popularity 120 to 190, 13812 users): EASE HR@10 7.75; re-ranker 8.48; difference +0.74 (SE 0.11)
+  group 3 (popularity 191 to 308, 13659 users): EASE HR@10 8.94; re-ranker 9.19; difference +0.25 (SE 0.11)
+  group 4 (popularity 309 to 1480, 13795 users): EASE HR@10 23.30; re-ranker 21.50; difference -1.80 (SE 0.15)
+  all users: difference +0.22 (SE 0.06)

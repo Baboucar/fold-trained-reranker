@@ -1,0 +1,67 @@
+
+=== ml
+lgn       reg1e-05: val 0.8316 full 0.2243 (ep 175) | reg0.0001: val 0.8341 full 0.2280 (ep 175) | reg0.001: val 0.8313 full 0.2285 (ep 475) | reg0.01: val 0.7046 full 0.1199 (ep 135)
+          -> selected reg0.001; 5/5 seeds; test HR@10 0.7078±0.0006 NDCG@10 0.4270±0.0014; full-rank HR@10 0.0898 NDCG@10 0.0453
+cgps      cl0.02: val 0.0934 full 0.0017 (ep 5) | cl0.05: val 0.0919 full 0.0013 (ep 5) | cl0.1: val 0.0917 full 0.0010 (ep 5) | cl0.2: val 0.0932 full 0.0010 (ep 5) | cl0.5: val 0.0937 full 0.0010 (ep 5)
+          -> selected cl0.02; 5/5 seeds; test HR@10 0.0883±0.0026 NDCG@10 0.0396±0.0015; full-rank HR@10 0.0016 NDCG@10 0.0006
+mf        reg1e-05: val 0.8083 full 0.2036 (ep 60) | reg0.0001: val 0.8089 full 0.2040 (ep 60) | reg0.001: val 0.8156 full 0.2078 (ep 155) | reg0.01: val 0.8283 full 0.2240 (ep 145) | reg0.1: val 0.6252 full 0.1050 (ep 150)
+          -> selected reg0.01; 3/3 seeds; test HR@10 0.7036±0.0018 NDCG@10 0.4269±0.0016; full-rank HR@10 0.0911 NDCG@10 0.0466
+neumf     wd0: val 0.8189 full 0.2028 (ep 4) | wd1e-06: val 0.8215 full 0.2101 (ep 12) | wd1e-05: val 0.8147 full 0.2045 (ep 37)
+          -> selected wd1e-06; 3/3 seeds; test HR@10 0.6948±0.0033 NDCG@10 0.4176±0.0011; full-rank HR@10 0.0844 NDCG@10 0.0418
+sgl       cl0.005: val 0.8341 full 0.2389 (ep 415) | cl0.02: val 0.8374 full 0.2382 (ep 215) | cl0.05: val 0.8225 full 0.2237 (ep 40) | cl0.1: val 0.8031 full 0.2179 (ep 25) | cl0.5: val 0.6005 full 0.1363 (ep 75)
+          -> selected cl0.005; 3/3 seeds; test HR@10 0.7174±0.0037 NDCG@10 0.4358±0.0030; full-rank HR@10 0.0933 NDCG@10 0.0467
+simgcl    cl0.05: val 0.7925 full 0.1965 (ep 350) | cl0.1: val 0.5154 full 0.0997 (ep 5) | cl0.2: val 0.5089 full 0.0962 (ep 5) | cl0.5: val 0.5041 full 0.0939 (ep 5) | layers2-cl0.5: val 0.4947 full 0.0950 (ep 5)
+          -> selected cl0.05; 3/3 seeds; test HR@10 0.6611±0.0007 NDCG@10 0.3865±0.0004; full-rank HR@10 0.0735 NDCG@10 0.0368
+xsimgcl   cl0.2-eps0.2-tau0.15: val 0.6200 full 0.1437 (ep 5) | cl0.05-eps0.2-tau0.15: val 0.8045 full 0.2066 (ep 155) | cl0.2-eps0.1-tau0.2: val 0.6149 full 0.1399 (ep 5) | cl0.05-eps0.1-tau0.2: val 0.7940 full 0.1992 (ep 230) | layers2-cl0.2-eps0.2-tau0.15: val 0.8151 full 0.2387 (ep 125)
+          -> selected layers2-cl0.2-eps0.2-tau0.15; 3/3 seeds; test HR@10 0.6924±0.0015 NDCG@10 0.4275±0.0018; full-rank HR@10 0.0917 NDCG@10 0.0442
+lgnL1     base: val 0.8303 full 0.2329 (ep 170)
+          -> selected base; 1/1 seeds; test HR@10 0.7146 NDCG@10 0.4340; full-rank HR@10 0.0921 NDCG@10 0.0460
+cgpL1     base: val 0.8171 full 0.2220 (ep 30)
+          -> selected base; 1/1 seeds; test HR@10 0.6959 NDCG@10 0.4220; full-rank HR@10 0.0896 NDCG@10 0.0444
+lgnL2     base: val 0.8334 full 0.2341 (ep 210)
+          -> selected base; 1/1 seeds; test HR@10 0.7156 NDCG@10 0.4350; full-rank HR@10 0.0906 NDCG@10 0.0466
+cgpL2     base: val 0.8253 full 0.2290 (ep 190)
+          -> selected base; 1/1 seeds; test HR@10 0.7051 NDCG@10 0.4276; full-rank HR@10 0.0929 NDCG@10 0.0462
+lgnL4     base: val 0.8169 full 0.2104 (ep 515)
+          -> selected base; 1/1 seeds; test HR@10 0.6921 NDCG@10 0.4117; full-rank HR@10 0.0811 NDCG@10 0.0405
+cgpL4     base: val 0.0864 full 0.0015 (ep 5)
+          -> selected base; 1/1 seeds; test HR@10 0.0957 NDCG@10 0.0436; full-rank HR@10 0.0020 NDCG@10 0.0009
+vit       base: val 0.7434 (ep 45)
+          -> selected base; 1/1 seeds; test HR@10 0.6189 NDCG@10 0.3609
+
+=== pin
+lgn       reg1e-05: val 0.9054 full 0.1017 (ep 105) | reg0.0001: val 0.9068 full 0.1051 (ep 120) | reg0.001: val 0.9128 full 0.0994 (ep 330) | reg0.01: val 0.8832 full 0.0703 (ep 190)
+          -> selected reg0.0001; 3/3 seeds; test HR@10 0.8818±0.0005 NDCG@10 0.5692±0.0013; full-rank HR@10 0.0716 NDCG@10 0.0360
+cgps      cl0.2: val 0.6354 full 0.1001 (ep 25) | cl0.05: val 0.9044 full 0.1047 (ep 15) | cl0.5: val 0.4775 full 0.0835 (ep 30)
+          -> selected cl0.05; 3/3 seeds; test HR@10 0.8785±0.0013 NDCG@10 0.5661±0.0002; full-rank HR@10 0.0707 NDCG@10 0.0354
+mf        reg1e-05: val 0.8799 full 0.0772 (ep 30) | reg0.0001: val 0.8803 full 0.0772 (ep 30) | reg0.001: val 0.8840 full 0.0844 (ep 30) | reg0.01: val 0.9091 full 0.0904 (ep 325) | reg0.1: val 0.8386 full 0.0610 (ep 100)
+          -> selected reg0.01; 1/1 seeds; test HR@10 0.8855 NDCG@10 0.5651; full-rank HR@10 0.0616 NDCG@10 0.0306
+neumf     wd0: val 0.8839 full 0.0727 (ep 2) | wd1e-05: val 0.8828 full 0.0738 (ep 37)
+          -> selected wd1e-05; 1/1 seeds; test HR@10 0.8562 NDCG@10 0.5303; full-rank HR@10 0.0514 NDCG@10 0.0253
+sgl       cl0.005: val 0.9043 full 0.1046 (ep 65) | cl0.02: val 0.9012 full 0.1037 (ep 25) | cl0.1: val 0.8901 full 0.1030 (ep 10) | cl0.5: val 0.7709 full 0.0991 (ep 20)
+          -> selected cl0.005; 1/1 seeds; test HR@10 0.8789 NDCG@10 0.5659; full-rank HR@10 0.0714 NDCG@10 0.0358
+simgcl    cl0.05: val 0.9066 full 0.1167 (ep 15) | cl0.2: val 0.8731 full 0.1162 (ep 15) | cl0.5: val 0.7921 full 0.1169 (ep 25) | layers2-cl0.5: val 0.7820 full 0.1152 (ep 15)
+          -> selected cl0.5; 1/1 seeds; test HR@10 0.7366 NDCG@10 0.5052; full-rank HR@10 0.0783 NDCG@10 0.0394
+xsimgcl   cl0.2-eps0.2-tau0.15: val 0.8741 full 0.1177 (ep 10) | cl0.2-eps0.1-tau0.2: val 0.8951 full 0.1160 (ep 10) | cl0.05-eps0.1-tau0.2: val 0.9076 full 0.1169 (ep 10) | layers2-cl0.2-eps0.2-tau0.15: val 0.8704 full 0.1174 (ep 5)
+          -> selected cl0.2-eps0.2-tau0.15; 1/1 seeds; test HR@10 0.8319 NDCG@10 0.5579; full-rank HR@10 0.0791 NDCG@10 0.0401
+
+=== gow
+lgn       reg1e-05: val 0.9546 full 0.1493 (ep 105) | reg0.0001: val 0.9555 full 0.1486 (ep 110) | reg0.001: val 0.9610 full 0.1203 (ep 320) | reg0.01: val 0.9351 full 0.0876 (ep 175)
+          -> selected reg1e-05; 3/3 seeds; test HR@10 0.9522±0.0007 NDCG@10 0.7561±0.0017; full-rank HR@10 0.1471 NDCG@10 0.0861
+cgps      cl0.2: val 0.7402 full 0.1388 (ep 20) | cl0.05: val 0.9421 full 0.1415 (ep 10) | cl0.5: val 0.6083 full 0.1175 (ep 25)
+          -> selected cl0.05; 3/3 seeds; test HR@10 0.9396±0.0005 NDCG@10 0.7469±0.0002; full-rank HR@10 0.1398 NDCG@10 0.0817
+cgp       cl0.2: val 0.8947 full 0.1389 (ep 15) | cl0.05: val 0.9523 full 0.1430 (ep 20) | cl0.005: val 0.9547 full 0.1516 (ep 80)
+          -> selected cl0.005; 1/1 seeds; test HR@10 0.9521 NDCG@10 0.7563; full-rank HR@10 0.1496 NDCG@10 0.0879
+mf        reg1e-05: val 0.9285 full 0.1111 (ep 50) | reg0.0001: val 0.9291 full 0.1163 (ep 50) | reg0.001: val 0.9431 full 0.1266 (ep 420) | reg0.01: val 0.9606 full 0.1082 (ep 310) | reg0.1: val 0.8976 full 0.0781 (ep 80)
+          -> selected reg0.001; 1/1 seeds; test HR@10 0.9416 NDCG@10 0.7560; full-rank HR@10 0.1216 NDCG@10 0.0691
+neumf     wd0: val 0.9342 full 0.0967 (ep 4) | wd1e-05: val 0.9257 full 0.0840 (ep 18)
+          -> selected wd0; 1/1 seeds; test HR@10 0.9308 NDCG@10 0.7086; full-rank HR@10 0.0939 NDCG@10 0.0507
+sgl       cl0.005: val 0.9528 full 0.1505 (ep 55) | cl0.02: val 0.9510 full 0.1473 (ep 25) | cl0.1: val 0.9363 full 0.1473 (ep 10) | cl0.5: val 0.8600 full 0.1483 (ep 15)
+          -> selected cl0.005; 1/1 seeds; test HR@10 0.9501 NDCG@10 0.7474; full-rank HR@10 0.1480 NDCG@10 0.0868
+simgcl    cl0.05: val 0.9497 full 0.1582 (ep 10) | cl0.2: val 0.9171 full 0.1600 (ep 10) | cl0.5: val 0.8588 full 0.1577 (ep 20) | layers2-cl0.5: val 0.8624 full 0.1577 (ep 10)
+          -> selected cl0.2; 1/1 seeds; test HR@10 0.9156 NDCG@10 0.7446; full-rank HR@10 0.1577 NDCG@10 0.0919
+xsimgcl   cl0.2-eps0.2-tau0.15: val 0.9121 full 0.1608 (ep 10) | cl0.2-eps0.1-tau0.2: val 0.9275 full 0.1578 (ep 10) | cl0.05-eps0.1-tau0.2: val 0.9495 full 0.1598 (ep 10) | layers2-cl0.2-eps0.2-tau0.15: val 0.9051 full 0.1602 (ep 5)
+          -> selected cl0.2-eps0.2-tau0.15; 1/1 seeds; test HR@10 0.9110 NDCG@10 0.7492; full-rank HR@10 0.1582 NDCG@10 0.0933
+
+queue: 120 runs listed so far, 0 still to run
+code versions among the results: b54b34d4770b (version of 2026-12-06); c2ac76da5c75 (2026-12-07: adds --model dev (variants defined in cgp_dev.py); checked on CPU and GPU to leave all other runs unchanged); efdd1728aaa2 (2026-12-07: adds the option --cl_sep (off by default); checked on CPU and GPU to leave all other runs unchanged)

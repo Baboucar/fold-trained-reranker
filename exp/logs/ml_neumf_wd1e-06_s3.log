@@ -1,0 +1,31 @@
+<python-env>/lib/python3.10/site-packages/torch/cuda/__init__.py:716: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+[ml_neumf_wd1e-06_s3] model=neumf users=6040 items=3706 train_rows=988129 params=1.274M seed=3 val=1 layers=3 cl=0.0 cl_sep=0 reg=0.0 wd=1e-06 lr=0.001 batch=256 code=c2ac76da5c75
+ep 001 | loss=0.3253 main=0.3253 cl=0.0000 | 13s | val HR=0.7257 NDCG=0.4629 full HR=0.1364 | test HR=0.5808 NDCG=0.3277  *best  *best-full
+ep 002 | loss=0.2780 main=0.2780 cl=0.0000 | 13s | val HR=0.7631 NDCG=0.5072 full HR=0.1664 | test HR=0.6265 NDCG=0.3627  *best  *best-full
+ep 003 | loss=0.2598 main=0.2598 cl=0.0000 | 13s | val HR=0.7924 NDCG=0.5369 full HR=0.1849 | test HR=0.6637 NDCG=0.3894  *best  *best-full
+ep 004 | loss=0.2471 main=0.2471 cl=0.0000 | 13s | val HR=0.8063 NDCG=0.5491 full HR=0.1959 | test HR=0.6833 NDCG=0.4054  *best  *best-full
+ep 005 | loss=0.2383 main=0.2383 cl=0.0000 | 13s | val HR=0.8136 NDCG=0.5567 full HR=0.1980 | test HR=0.6932 NDCG=0.4122  *best  *best-full
+ep 006 | loss=0.2318 main=0.2318 cl=0.0000 | 13s | val HR=0.8104 NDCG=0.5580 full HR=0.2041 | test HR=0.6921 NDCG=0.4136  *best-full
+ep 007 | loss=0.2268 main=0.2268 cl=0.0000 | 13s | val HR=0.8162 NDCG=0.5625 full HR=0.2036 | test HR=0.6969 NDCG=0.4183  *best
+ep 008 | loss=0.2234 main=0.2234 cl=0.0000 | 13s | val HR=0.8180 NDCG=0.5631 full HR=0.2046 | test HR=0.7007 NDCG=0.4223  *best  *best-full
+ep 009 | loss=0.2201 main=0.2201 cl=0.0000 | 12s | val HR=0.8167 NDCG=0.5666 full HR=0.2104 | test HR=0.6983 NDCG=0.4223  *best-full
+ep 010 | loss=0.2173 main=0.2173 cl=0.0000 | 13s | val HR=0.8195 NDCG=0.5657 full HR=0.2041 | test HR=0.6959 NDCG=0.4197  *best
+ep 011 | loss=0.2147 main=0.2147 cl=0.0000 | 13s | val HR=0.8200 NDCG=0.5657 full HR=0.2020 | test HR=0.6949 NDCG=0.4191  *best
+ep 012 | loss=0.2124 main=0.2124 cl=0.0000 | 13s | val HR=0.8194 NDCG=0.5607 full HR=0.2026 | test HR=0.6944 NDCG=0.4168
+ep 013 | loss=0.2099 main=0.2099 cl=0.0000 | 13s | val HR=0.8147 NDCG=0.5643 full HR=0.2035 | test HR=0.6970 NDCG=0.4218
+ep 014 | loss=0.2073 main=0.2073 cl=0.0000 | 14s | val HR=0.8205 NDCG=0.5668 full HR=0.2053 | test HR=0.6922 NDCG=0.4164  *best
+ep 015 | loss=0.2053 main=0.2053 cl=0.0000 | 13s | val HR=0.8132 NDCG=0.5667 full HR=0.2065 | test HR=0.6912 NDCG=0.4167
+ep 016 | loss=0.2032 main=0.2032 cl=0.0000 | 13s | val HR=0.8141 NDCG=0.5625 full HR=0.2023 | test HR=0.6907 NDCG=0.4160
+ep 017 | loss=0.2011 main=0.2011 cl=0.0000 | 13s | val HR=0.8089 NDCG=0.5593 full HR=0.2086 | test HR=0.6861 NDCG=0.4156
+ep 018 | loss=0.1987 main=0.1987 cl=0.0000 | 13s | val HR=0.8099 NDCG=0.5578 full HR=0.1980 | test HR=0.6881 NDCG=0.4146
+ep 019 | loss=0.1971 main=0.1971 cl=0.0000 | 13s | val HR=0.8056 NDCG=0.5587 full HR=0.2038 | test HR=0.6836 NDCG=0.4163
+ep 020 | loss=0.1949 main=0.1949 cl=0.0000 | 13s | val HR=0.8053 NDCG=0.5551 full HR=0.2025 | test HR=0.6863 NDCG=0.4160
+ep 021 | loss=0.1928 main=0.1928 cl=0.0000 | 13s | val HR=0.8045 NDCG=0.5527 full HR=0.2025 | test HR=0.6823 NDCG=0.4129
+ep 022 | loss=0.1910 main=0.1910 cl=0.0000 | 13s | val HR=0.7990 NDCG=0.5475 full HR=0.1929 | test HR=0.6772 NDCG=0.4127
+ep 023 | loss=0.1892 main=0.1892 cl=0.0000 | 13s | val HR=0.7978 NDCG=0.5491 full HR=0.1960 | test HR=0.6859 NDCG=0.4143
+ep 024 | loss=0.1874 main=0.1874 cl=0.0000 | 13s | val HR=0.7988 NDCG=0.5530 full HR=0.1997 | test HR=0.6732 NDCG=0.4107
+early stop: no validation gain for 10 evaluations
+<python-env>/lib/python3.10/site-packages/torch/cuda/__init__.py:716: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+FINAL [ml_neumf_wd1e-06_s3] best_ep=14 sampled HR@10=0.6922 NDCG@10=0.4164 | full-rank (ep 9) HR@10=0.0828 NDCG@10=0.0410 HR@20=0.1460 NDCG@20=0.0568 | 13.0s/epoch | status=completed stop=early_stop

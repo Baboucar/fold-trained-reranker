@@ -1,0 +1,59 @@
+graph product: sym; max |diff| vs COO kernel (value, gradient) = 1.3e-07
+[ml_simgcl_reg0.001-cl0.2_s1] model=simgcl users=6040 items=3706 train_rows=988129 params=0.624M seed=1 val=1 layers=3 cl=0.2 cl_sep=0 reg=0.001 wd=0.0 lr=0.001 batch=2048 code=c2ac76da5c75
+ep 001 | loss=1.9890 main=0.6931 cl=6.4740 | 19s
+ep 002 | loss=1.8722 main=0.6930 cl=5.8880 | 19s
+ep 003 | loss=1.8281 main=0.6929 cl=5.6648 | 19s
+ep 004 | loss=1.8017 main=0.6928 cl=5.5293 | 19s
+ep 005 | loss=1.7836 main=0.6927 cl=5.4356 | 19s | val HR=0.5089 NDCG=0.3275 full HR=0.0962 | test HR=0.4144 NDCG=0.2444  *best  *best-full
+ep 006 | loss=1.7703 main=0.6926 cl=5.3657 | 19s
+ep 007 | loss=1.7604 main=0.6925 cl=5.3124 | 18s
+ep 008 | loss=1.7529 main=0.6923 cl=5.2715 | 18s
+ep 009 | loss=1.7468 main=0.6922 cl=5.2376 | 18s
+ep 010 | loss=1.7421 main=0.6921 cl=5.2110 | 18s | val HR=0.4838 NDCG=0.3107 full HR=0.0911 | test HR=0.3939 NDCG=0.2327
+ep 011 | loss=1.7381 main=0.6920 cl=5.1879 | 18s
+ep 012 | loss=1.7352 main=0.6919 cl=5.1706 | 18s
+ep 013 | loss=1.7323 main=0.6918 cl=5.1538 | 18s
+ep 014 | loss=1.7303 main=0.6916 cl=5.1411 | 18s
+ep 015 | loss=1.7282 main=0.6915 cl=5.1287 | 18s | val HR=0.4816 NDCG=0.3037 full HR=0.0869 | test HR=0.3861 NDCG=0.2272
+ep 016 | loss=1.7269 main=0.6914 cl=5.1203 | 18s
+ep 017 | loss=1.7257 main=0.6913 cl=5.1122 | 18s
+ep 018 | loss=1.7243 main=0.6912 cl=5.1040 | 18s
+ep 019 | loss=1.7234 main=0.6911 cl=5.0979 | 18s
+ep 020 | loss=1.7224 main=0.6910 cl=5.0913 | 18s | val HR=0.4732 NDCG=0.2994 full HR=0.0834 | test HR=0.3748 NDCG=0.2210
+ep 021 | loss=1.7217 main=0.6909 cl=5.0870 | 18s
+ep 022 | loss=1.7214 main=0.6909 cl=5.0841 | 18s
+ep 023 | loss=1.7205 main=0.6908 cl=5.0788 | 18s
+ep 024 | loss=1.7198 main=0.6907 cl=5.0748 | 18s
+ep 025 | loss=1.7194 main=0.6906 cl=5.0716 | 19s | val HR=0.4672 NDCG=0.2951 full HR=0.0806 | test HR=0.3732 NDCG=0.2184
+ep 026 | loss=1.7190 main=0.6906 cl=5.0694 | 18s
+ep 027 | loss=1.7184 main=0.6905 cl=5.0656 | 18s
+ep 028 | loss=1.7182 main=0.6904 cl=5.0641 | 18s
+ep 029 | loss=1.7177 main=0.6904 cl=5.0610 | 18s
+ep 030 | loss=1.7176 main=0.6903 cl=5.0598 | 18s | val HR=0.4672 NDCG=0.2933 full HR=0.0798 | test HR=0.3728 NDCG=0.2180
+ep 031 | loss=1.7171 main=0.6902 cl=5.0572 | 18s
+ep 032 | loss=1.7171 main=0.6902 cl=5.0566 | 18s
+ep 033 | loss=1.7167 main=0.6901 cl=5.0546 | 19s
+ep 034 | loss=1.7163 main=0.6901 cl=5.0522 | 19s
+ep 035 | loss=1.7164 main=0.6900 cl=5.0522 | 19s | val HR=0.4656 NDCG=0.2912 full HR=0.0780 | test HR=0.3705 NDCG=0.2164
+ep 036 | loss=1.7160 main=0.6900 cl=5.0497 | 19s
+ep 037 | loss=1.7158 main=0.6899 cl=5.0488 | 19s
+ep 038 | loss=1.7155 main=0.6899 cl=5.0472 | 19s
+ep 039 | loss=1.7153 main=0.6898 cl=5.0456 | 19s
+ep 040 | loss=1.7154 main=0.6898 cl=5.0462 | 19s | val HR=0.4651 NDCG=0.2902 full HR=0.0767 | test HR=0.3697 NDCG=0.2164
+ep 041 | loss=1.7152 main=0.6897 cl=5.0447 | 19s
+ep 042 | loss=1.7152 main=0.6897 cl=5.0446 | 19s
+ep 043 | loss=1.7150 main=0.6897 cl=5.0433 | 19s
+ep 044 | loss=1.7148 main=0.6896 cl=5.0423 | 19s
+ep 045 | loss=1.7148 main=0.6896 cl=5.0422 | 18s | val HR=0.4639 NDCG=0.2896 full HR=0.0773 | test HR=0.3684 NDCG=0.2149
+ep 046 | loss=1.7143 main=0.6895 cl=5.0399 | 18s
+ep 047 | loss=1.7143 main=0.6895 cl=5.0398 | 18s
+ep 048 | loss=1.7143 main=0.6895 cl=5.0397 | 18s
+ep 049 | loss=1.7142 main=0.6894 cl=5.0387 | 18s
+ep 050 | loss=1.7140 main=0.6894 cl=5.0375 | 18s | val HR=0.4662 NDCG=0.2890 full HR=0.0743 | test HR=0.3719 NDCG=0.2155
+ep 051 | loss=1.7141 main=0.6894 cl=5.0381 | 18s
+ep 052 | loss=1.7136 main=0.6893 cl=5.0354 | 18s
+ep 053 | loss=1.7138 main=0.6893 cl=5.0365 | 18s
+ep 054 | loss=1.7138 main=0.6893 cl=5.0363 | 18s
+ep 055 | loss=1.7136 main=0.6892 cl=5.0354 | 18s | val HR=0.4657 NDCG=0.2884 full HR=0.0732 | test HR=0.3722 NDCG=0.2152
+early stop: no validation gain for 10 evaluations
+FINAL [ml_simgcl_reg0.001-cl0.2_s1] best_ep=5 sampled HR@10=0.4144 NDCG@10=0.2444 | full-rank (ep 5) HR@10=0.0536 NDCG@10=0.0262 HR@20=0.0877 NDCG@20=0.0347 | 18.5s/epoch | status=completed stop=early_stop

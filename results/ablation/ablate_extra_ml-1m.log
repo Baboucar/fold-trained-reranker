@@ -1,0 +1,16 @@
+ml-1m: 6040 users, 3706 items, 988129 training pairs; EASE lam 1000; validation only
+validation item inside the first-stage top K: K=10: 25.71%, K=20: 35.53%, K=50: 51.90%, K=100: 64.60%; 32s
+no-fold lists ready: 22896 lists, label at position 0 in 11.3%; 76s
+fold 0: 3831 lists at K=100, label at position 0 in 9.2%; 102s
+fold 1: 3840 lists at K=100, label at position 0 in 9.3%; 136s
+fold 2: 3865 lists at K=100, label at position 0 in 9.6%; 159s
+fold 3: 3745 lists at K=100, label at position 0 in 9.1%; 173s
+fold 4: 3847 lists at K=100, label at position 0 in 9.2%; 186s
+
+VALIDATION, full ranking
+  EASE                               HR@10  25.71 NDCG@10  15.00
+  frozen                             HR@10  26.13 NDCG@10  15.37 | minus EASE +0.41 (SE 0.26) | 15306 lists; 340s
+  score and popularity, linear       HR@10  25.89 NDCG@10  15.17 | minus EASE +0.18 (SE 0.23) | 15306 lists; 349s
+  score and popularity, network      HR@10  26.08 NDCG@10  15.27 | minus EASE +0.36 (SE 0.24) | 15306 lists; 479s
+  all features, linear, no folds     HR@10  23.68 NDCG@10  13.56 | minus EASE -2.04 (SE 0.39) | 18884 lists; 499s
+done 499s

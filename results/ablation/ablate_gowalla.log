@@ -1,0 +1,23 @@
+gowalla: 29858 users, 40981 items, 967654 training pairs; EASE lam 30; validation only
+validation item inside the first-stage top K: K=10: 18.47%, K=20: 25.49%, K=50: 36.33%, K=100: 45.18%; 211s
+no-fold lists ready: 149270 lists, label at position 0 in 71.8%; 321s
+fold 0: 13097 lists at K=100, label at position 0 in 9.9%; 524s
+fold 1: 13125 lists at K=100, label at position 0 in 10.0%; 728s
+fold 2: 12985 lists at K=100, label at position 0 in 9.7%; 935s
+fold 3: 13173 lists at K=100, label at position 0 in 10.1%; 1138s
+fold 4: 13035 lists at K=100, label at position 0 in 10.0%; 1344s
+
+VALIDATION, full ranking
+  EASE                               HR@10  18.47 NDCG@10  10.78
+  frozen                             HR@10  19.32 NDCG@10  11.39 | minus EASE +0.85 (SE 0.12) | 52251 lists; 1534s
+  no folds (in-sample labels)        HR@10  15.79 NDCG@10   8.72 | minus EASE -2.68 (SE 0.14) | 149225 lists; 2067s
+  linear head                        HR@10  19.05 NDCG@10  11.09 | minus EASE +0.58 (SE 0.10) | 52251 lists; 2081s
+  hidden 128                         HR@10  19.44 NDCG@10  11.44 | minus EASE +0.97 (SE 0.13) | 52251 lists; 2741s
+  without popularity                 HR@10  18.89 NDCG@10  11.06 | minus EASE +0.42 (SE 0.10) | 52251 lists; 2932s
+  without link features              HR@10  18.70 NDCG@10  10.99 | minus EASE +0.23 (SE 0.09) | 52251 lists; 3116s
+  score and position only            HR@10  18.48 NDCG@10  10.78 | minus EASE +0.01 (SE 0.01) | 52251 lists; 3307s
+  shortlist 20                       HR@10  19.16 NDCG@10  11.28 | minus EASE +0.69 (SE 0.11) | 35846 lists; 3362s
+  shortlist 100                      HR@10  19.38 NDCG@10  11.41 | minus EASE +0.91 (SE 0.12) | 65415 lists; 3836s
+  1 fold                             HR@10  19.18 NDCG@10  11.30 | minus EASE +0.71 (SE 0.12) | 10465 lists; 3874s
+  2 folds                            HR@10  19.27 NDCG@10  11.37 | minus EASE +0.80 (SE 0.12) | 20955 lists; 3950s
+done 3950s

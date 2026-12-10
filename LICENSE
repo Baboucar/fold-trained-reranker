@@ -24,6 +24,9 @@ SOFTWARE.
 Note on data: the MovieLens-1M dataset is provided by GroupLens Research
 (Harper & Konstan, 2015) and the Pinterest-20 dataset originates from Geng et
 al. (ICCV 2015), both distributed here in the processed leave-one-out format
-of He et al. (WWW 2017). The datasets remain subject to their original terms
-and are included for research reproducibility only; the MIT license above
-applies to the code in this repository.
+of He et al. (WWW 2017). The Gowalla dataset originates from Cho et al. (KDD
+2011); data/gowalla_raw holds the interaction lists released with LightGCN
+(He et al., SIGIR 2020), and the data/gowalla.* files are a leave-one-out
+split of these lists made by make_loo_split.py. The datasets remain subject to
+their original terms and are included for research reproducibility only; the
+MIT license above applies to the code in this repository.
