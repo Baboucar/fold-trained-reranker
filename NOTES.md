@@ -227,7 +227,7 @@ needs Linux (it uses `flock`) and a CUDA device. Without `flock` it stops with a
 | Training shortlists kept per fold | lines "fold ...: ... lists" of `results/final/final_ease_head_<name>.log` |
 | Share of users whose held-out item is inside the shortlist | test item: lines "target inside the test shortlist" of `tables/numbers.txt`; validation item: line 2 of `results/ablation/ablate_<name>.log` |
 | The three networks used one at a time (Gowalla validation data) | line "head, one seed each" of `results/selection/ease_head_val_gowalla.log` |
-| Baseline runs on MovieLens-1M that did not train (best epoch 5, stopped at epoch 55) | fields `best_ep`, `best_ep_full` and `epochs_run` of `exp/results/ml_simgcl_*_s1.json` and `ml_xsimgcl_*_s1.json` |
+| Baseline runs on MovieLens-1M in which the model did not learn (best epoch 5, stopped at epoch 55) | fields `best_ep`, `best_ep_full` and `epochs_run` of `exp/results/ml_simgcl_*_s1.json` and `ml_xsimgcl_*_s1.json` |
 | Epoch of the best full-ranking validation value of a baseline run | field `best_ep_full` of `exp/results/<tag>.json` |
 | Development phase: the earlier design on Gowalla (-0.8 and +0.2 points) | field `val_fullrank` of `gow_cgps_reg1e-05-cl0.05_s1.json` and `gow_cgp_reg1e-05-cl0.005_s1.json`, against `gow_lgn_reg1e-05_s1.json`, in `exp/results/` |
 | Development phase: re-ranker on the Gowalla validation data with EASE (19.33%) and with the filter (19.26%) | `results/selection/ease_head_val_gowalla.log`, `results/development/filter_head_gowalla.log` |
