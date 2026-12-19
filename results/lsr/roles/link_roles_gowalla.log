@@ -1,0 +1,14 @@
+gowalla: 29858 users, 40981 items, 967654 training pairs; EASE lam 30; folds random; seed 0
+eval: 29858 lists; more than 16 history items in 55.3% of them, where the cosine rule keeps 11.22 and the random rule 8.16 of the 16 links of the frozen rule; entries that differ from the cache: tokens 0, number of tokens 0, weights between candidates 0, user numbers 0; 310s
+test: 29858 lists; more than 16 history items in 55.3% of them, where the cosine rule keeps 11.22 and the random rule 8.16 of the 16 links of the frozen rule; entries that differ from the cache: tokens 0, number of tokens 0, weights between candidates 0, user numbers 0; 365s
+fold0: 10465 lists; more than 16 history items in 51.1% of them, where the cosine rule keeps 11.32 and the random rule 8.21 of the 16 links of the frozen rule; entries that differ from the cache: tokens 0, number of tokens 0, weights between candidates 0, user numbers 0; 608s
+fold 0: 10465 lists; fold EASE HR@10 of the removed item 17.19; 608s
+fold1: 10490 lists; more than 16 history items in 51.6% of them, where the cosine rule keeps 11.33 and the random rule 8.22 of the 16 links of the frozen rule; entries that differ from the cache: tokens 0, number of tokens 0, weights between candidates 0, user numbers 0; 790s
+fold 1: 10490 lists; fold EASE HR@10 of the removed item 17.31; 790s
+fold2: 10375 lists; more than 16 history items in 51.7% of them, where the cosine rule keeps 11.40 and the random rule 8.34 of the 16 links of the frozen rule; entries that differ from the cache: tokens 0, number of tokens 0, weights between candidates 0, user numbers 0; 971s
+fold 2: 10375 lists; fold EASE HR@10 of the removed item 17.00; 971s
+fold3: 10509 lists; more than 16 history items in 51.1% of them, where the cosine rule keeps 11.34 and the random rule 8.26 of the 16 links of the frozen rule; entries that differ from the cache: tokens 0, number of tokens 0, weights between candidates 0, user numbers 0; 1153s
+fold 3: 10509 lists; fold EASE HR@10 of the removed item 17.50; 1153s
+fold4: 10412 lists; more than 16 history items in 51.3% of them, where the cosine rule keeps 11.36 and the random rule 8.29 of the 16 links of the frozen rule; entries that differ from the cache: tokens 0, number of tokens 0, weights between candidates 0, user numbers 0; 1334s
+fold 4: 10412 lists; fold EASE HR@10 of the removed item 17.30; 1335s
+done 1335s
