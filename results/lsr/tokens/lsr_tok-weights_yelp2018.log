@@ -1,0 +1,25 @@
+token variant weights: kept ['fwd', 'rev', 'rel']; set to zero ['co', 'cos', 'popj']
+  mean size of each token number in the first lists: fwd 0.810 rev 0.788 co 0.000 cos 0.000 popj 0.000 rel 0.766
+yelp2018_lam300_random_s0: 30109 training lists (3006 held out to choose the epoch); variant full; d 32; layers 2; 8s
+  network seed 0: best epoch 13/15, held-out loss 3.7193; 129s
+  network seed 1: best epoch 13/15, held-out loss 3.7233; 155s
+  network seed 2: best epoch 14/15, held-out loss 3.7179; 181s
+  mean size of each token number in the first lists: fwd 0.827 rev 0.795 co 0.000 cos 0.000 popj 0.000 rel 0.743
+DEVELOPMENT target, full ranking (31668 users)
+  EASE                                     HR@10   6.90 NDCG@10   3.60 HR@20  10.84 NDCG@20   4.59
+  EASE + six-feature head (FTR)            HR@10   7.40 NDCG@10   3.84 HR@20  11.57 NDCG@20   4.88
+  EASE + LSR (full, mean of 3)             HR@10   7.52 NDCG@10   3.95 HR@20  11.79 NDCG@20   5.03
+  each network alone, HR@10: 7.51 7.48 7.56
+  FTR - EASE: HR@10 +0.50 (paired SE 0.09, z = +5.6)
+  LSR - EASE: HR@10 +0.63 (paired SE 0.10, z = +6.4)
+  LSR - FTR : HR@10 +0.13 (paired SE 0.08, z = +1.7)
+  mean size of each token number in the first lists: fwd 0.826 rev 0.794 co 0.000 cos 0.000 popj 0.000 rel 0.743
+TEST target, full ranking (31668 users)
+  EASE                                     HR@10   7.26 NDCG@10   3.80 HR@20  11.45 NDCG@20   4.85
+  EASE + six-feature head (FTR)            HR@10   7.70 NDCG@10   4.05 HR@20  12.02 NDCG@20   5.13
+  EASE + LSR (full, mean of 3)             HR@10   7.84 NDCG@10   4.12 HR@20  12.41 NDCG@20   5.27
+  each network alone, HR@10: 7.87 7.83 7.87
+  FTR - EASE: HR@10 +0.45 (paired SE 0.09, z = +4.8)
+  LSR - EASE: HR@10 +0.58 (paired SE 0.10, z = +5.8)
+  LSR - FTR : HR@10 +0.13 (paired SE 0.08, z = +1.8)
+done 198s
