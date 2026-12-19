@@ -1,0 +1,111 @@
+run_exp.py:216: UserWarning: Sparse CSR tensor support is in beta state. If you miss a functionality in the sparse tensor support, please submit a feature request to https://github.com/pytorch/pytorch/issues. (Triggered internally at /opt/conda/conda-bld/pytorch_1729647327489/work/aten/src/ATen/SparseCsrTensorImpl.cpp:53.)
+  csr = adj.to_sparse_csr()
+graph product: csr; max |diff| vs COO kernel (value, gradient) = 3.0e-07
+[bty_simgcl_reg0.001-cl0.5_s1] model=simgcl users=22363 items=12101 train_rows=153776 params=2.206M seed=1 val=1 layers=3 cl=0.5 cl_sep=0 reg=0.001 wd=0.0 lr=0.001 batch=2048 code=c2ac76da5c75
+ep 001 | loss=3.5866 main=0.6900 cl=5.7913 | 2s
+ep 002 | loss=3.5294 main=0.6872 cl=5.6820 | 1s
+ep 003 | loss=3.5003 main=0.6841 cl=5.6296 | 1s
+ep 004 | loss=3.4828 main=0.6807 cl=5.6013 | 1s
+ep 005 | loss=3.4697 main=0.6769 cl=5.5825 | 1s | val HR=0.2759 NDCG=0.1719 full HR=0.0364 | test HR=0.2370 NDCG=0.1436  *best  *best-full
+ep 006 | loss=3.4584 main=0.6726 cl=5.5681 | 1s
+ep 007 | loss=3.4474 main=0.6678 cl=5.5552 | 1s
+ep 008 | loss=3.4378 main=0.6624 cl=5.5465 | 1s
+ep 009 | loss=3.4274 main=0.6563 cl=5.5375 | 1s
+ep 010 | loss=3.4174 main=0.6492 cl=5.5313 | 1s | val HR=0.3155 NDCG=0.2035 full HR=0.0447 | test HR=0.2715 NDCG=0.1706  *best  *best-full
+ep 011 | loss=3.4075 main=0.6410 cl=5.5273 | 1s
+ep 012 | loss=3.3953 main=0.6316 cl=5.5214 | 1s
+ep 013 | loss=3.3839 main=0.6206 cl=5.5197 | 1s
+ep 014 | loss=3.3698 main=0.6079 cl=5.5162 | 1s
+ep 015 | loss=3.3547 main=0.5934 cl=5.5142 | 1s | val HR=0.3516 NDCG=0.2348 full HR=0.0596 | test HR=0.3032 NDCG=0.1971  *best  *best-full
+ep 016 | loss=3.3382 main=0.5769 cl=5.5133 | 1s
+ep 017 | loss=3.3197 main=0.5585 cl=5.5121 | 1s
+ep 018 | loss=3.3005 main=0.5386 cl=5.5122 | 1s
+ep 019 | loss=3.2805 main=0.5168 cl=5.5146 | 1s
+ep 020 | loss=3.2588 main=0.4945 cl=5.5142 | 1s | val HR=0.3770 NDCG=0.2602 full HR=0.0716 | test HR=0.3291 NDCG=0.2203  *best  *best-full
+ep 021 | loss=3.2365 main=0.4715 cl=5.5140 | 1s
+ep 022 | loss=3.2150 main=0.4485 cl=5.5153 | 1s
+ep 023 | loss=3.1918 main=0.4253 cl=5.5134 | 1s
+ep 024 | loss=3.1707 main=0.4027 cl=5.5145 | 1s
+ep 025 | loss=3.1521 main=0.3812 cl=5.5184 | 1s | val HR=0.3933 NDCG=0.2769 full HR=0.0824 | test HR=0.3453 NDCG=0.2360  *best  *best-full
+ep 026 | loss=3.1314 main=0.3604 cl=5.5166 | 1s
+ep 027 | loss=3.1126 main=0.3407 cl=5.5163 | 1s
+ep 028 | loss=3.0958 main=0.3226 cl=5.5168 | 1s
+ep 029 | loss=3.0804 main=0.3056 cl=5.5178 | 1s
+ep 030 | loss=3.0652 main=0.2900 cl=5.5165 | 1s | val HR=0.4074 NDCG=0.2869 full HR=0.0855 | test HR=0.3541 NDCG=0.2424  *best  *best-full
+ep 031 | loss=3.0512 main=0.2753 cl=5.5159 | 1s
+ep 032 | loss=3.0393 main=0.2624 cl=5.5158 | 1s
+ep 033 | loss=3.0272 main=0.2495 cl=5.5152 | 1s
+ep 034 | loss=3.0162 main=0.2379 cl=5.5145 | 1s
+ep 035 | loss=3.0052 main=0.2270 cl=5.5119 | 1s | val HR=0.4166 NDCG=0.2925 full HR=0.0878 | test HR=0.3589 NDCG=0.2448  *best  *best-full
+ep 036 | loss=2.9953 main=0.2160 cl=5.5122 | 1s
+ep 037 | loss=2.9865 main=0.2061 cl=5.5125 | 1s
+ep 038 | loss=2.9788 main=0.1971 cl=5.5130 | 1s
+ep 039 | loss=2.9711 main=0.1878 cl=5.5142 | 1s
+ep 040 | loss=2.9628 main=0.1793 cl=5.5126 | 1s | val HR=0.4244 NDCG=0.2981 full HR=0.0893 | test HR=0.3654 NDCG=0.2473  *best  *best-full
+ep 041 | loss=2.9547 main=0.1707 cl=5.5117 | 1s
+ep 042 | loss=2.9487 main=0.1631 cl=5.5129 | 1s
+ep 043 | loss=2.9424 main=0.1549 cl=5.5147 | 1s
+ep 044 | loss=2.9365 main=0.1474 cl=5.5162 | 1s
+ep 045 | loss=2.9292 main=0.1404 cl=5.5135 | 1s | val HR=0.4297 NDCG=0.3038 full HR=0.0925 | test HR=0.3708 NDCG=0.2496  *best  *best-full
+ep 046 | loss=2.9239 main=0.1335 cl=5.5151 | 1s
+ep 047 | loss=2.9182 main=0.1265 cl=5.5157 | 1s
+ep 048 | loss=2.9134 main=0.1202 cl=5.5171 | 1s
+ep 049 | loss=2.9089 main=0.1146 cl=5.5173 | 1s
+ep 050 | loss=2.9045 main=0.1090 cl=5.5182 | 1s | val HR=0.4312 NDCG=0.3063 full HR=0.0934 | test HR=0.3730 NDCG=0.2508  *best  *best-full
+ep 051 | loss=2.8999 main=0.1041 cl=5.5169 | 1s
+ep 052 | loss=2.8955 main=0.0992 cl=5.5163 | 1s
+ep 053 | loss=2.8907 main=0.0942 cl=5.5151 | 1s
+ep 054 | loss=2.8884 main=0.0902 cl=5.5168 | 1s
+ep 055 | loss=2.8848 main=0.0862 cl=5.5162 | 1s | val HR=0.4320 NDCG=0.3069 full HR=0.0926 | test HR=0.3737 NDCG=0.2509  *best
+ep 056 | loss=2.8809 main=0.0826 cl=5.5141 | 1s
+ep 057 | loss=2.8784 main=0.0789 cl=5.5150 | 1s
+ep 058 | loss=2.8757 main=0.0762 cl=5.5135 | 1s
+ep 059 | loss=2.8730 main=0.0731 cl=5.5130 | 1s
+ep 060 | loss=2.8702 main=0.0704 cl=5.5114 | 1s | val HR=0.4314 NDCG=0.3058 full HR=0.0918 | test HR=0.3728 NDCG=0.2495
+ep 061 | loss=2.8686 main=0.0675 cl=5.5127 | 1s
+ep 062 | loss=2.8659 main=0.0654 cl=5.5104 | 1s
+ep 063 | loss=2.8652 main=0.0630 cl=5.5126 | 1s
+ep 064 | loss=2.8627 main=0.0612 cl=5.5101 | 1s
+ep 065 | loss=2.8599 main=0.0593 cl=5.5071 | 1s | val HR=0.4283 NDCG=0.3035 full HR=0.0910 | test HR=0.3698 NDCG=0.2478
+ep 066 | loss=2.8587 main=0.0575 cl=5.5072 | 1s
+ep 067 | loss=2.8578 main=0.0555 cl=5.5083 | 1s
+ep 068 | loss=2.8563 main=0.0540 cl=5.5075 | 1s
+ep 069 | loss=2.8548 main=0.0525 cl=5.5065 | 1s
+ep 070 | loss=2.8536 main=0.0510 cl=5.5062 | 1s | val HR=0.4250 NDCG=0.3011 full HR=0.0899 | test HR=0.3679 NDCG=0.2461
+ep 071 | loss=2.8530 main=0.0499 cl=5.5063 | 1s
+ep 072 | loss=2.8517 main=0.0485 cl=5.5057 | 1s
+ep 073 | loss=2.8501 main=0.0472 cl=5.5041 | 1s
+ep 074 | loss=2.8500 main=0.0466 cl=5.5043 | 1s
+ep 075 | loss=2.8482 main=0.0451 cl=5.5030 | 1s | val HR=0.4221 NDCG=0.2988 full HR=0.0887 | test HR=0.3660 NDCG=0.2444
+ep 076 | loss=2.8467 main=0.0442 cl=5.5011 | 1s
+ep 077 | loss=2.8477 main=0.0429 cl=5.5050 | 1s
+ep 078 | loss=2.8464 main=0.0424 cl=5.5028 | 1s
+ep 079 | loss=2.8447 main=0.0413 cl=5.5012 | 1s
+ep 080 | loss=2.8442 main=0.0406 cl=5.5008 | 1s | val HR=0.4201 NDCG=0.2966 full HR=0.0876 | test HR=0.3652 NDCG=0.2432
+ep 081 | loss=2.8432 main=0.0396 cl=5.5004 | 1s
+ep 082 | loss=2.8419 main=0.0391 cl=5.4982 | 1s
+ep 083 | loss=2.8420 main=0.0386 cl=5.4989 | 1s
+ep 084 | loss=2.8416 main=0.0379 cl=5.4991 | 1s
+ep 085 | loss=2.8412 main=0.0373 cl=5.4990 | 1s | val HR=0.4172 NDCG=0.2944 full HR=0.0863 | test HR=0.3632 NDCG=0.2413
+ep 086 | loss=2.8405 main=0.0366 cl=5.4987 | 1s
+ep 087 | loss=2.8396 main=0.0363 cl=5.4971 | 1s
+ep 088 | loss=2.8392 main=0.0356 cl=5.4973 | 1s
+ep 089 | loss=2.8391 main=0.0350 cl=5.4979 | 1s
+ep 090 | loss=2.8381 main=0.0346 cl=5.4963 | 1s | val HR=0.4159 NDCG=0.2926 full HR=0.0848 | test HR=0.3617 NDCG=0.2398
+ep 091 | loss=2.8377 main=0.0344 cl=5.4958 | 1s
+ep 092 | loss=2.8363 main=0.0335 cl=5.4945 | 1s
+ep 093 | loss=2.8357 main=0.0334 cl=5.4929 | 1s
+ep 094 | loss=2.8372 main=0.0330 cl=5.4967 | 1s
+ep 095 | loss=2.8366 main=0.0323 cl=5.4966 | 1s | val HR=0.4144 NDCG=0.2910 full HR=0.0838 | test HR=0.3604 NDCG=0.2384
+ep 096 | loss=2.8356 main=0.0321 cl=5.4948 | 1s
+ep 097 | loss=2.8350 main=0.0315 cl=5.4946 | 1s
+ep 098 | loss=2.8352 main=0.0315 cl=5.4948 | 1s
+ep 099 | loss=2.8343 main=0.0311 cl=5.4935 | 1s
+ep 100 | loss=2.8335 main=0.0310 cl=5.4922 | 1s | val HR=0.4126 NDCG=0.2890 full HR=0.0833 | test HR=0.3581 NDCG=0.2368
+ep 101 | loss=2.8338 main=0.0303 cl=5.4940 | 1s
+ep 102 | loss=2.8339 main=0.0305 cl=5.4938 | 1s
+ep 103 | loss=2.8337 main=0.0301 cl=5.4941 | 1s
+ep 104 | loss=2.8322 main=0.0298 cl=5.4914 | 1s
+ep 105 | loss=2.8318 main=0.0294 cl=5.4913 | 1s | val HR=0.4115 NDCG=0.2876 full HR=0.0825 | test HR=0.3563 NDCG=0.2358
+early stop: no validation gain for 10 evaluations
+FINAL [bty_simgcl_reg0.001-cl0.5_s1] best_ep=55 sampled HR@10=0.3737 NDCG@10=0.2509 | full-rank (ep 50) HR@10=0.0655 NDCG@10=0.0366 HR@20=0.0885 NDCG@20=0.0424 | 1.5s/epoch | status=completed stop=early_stop

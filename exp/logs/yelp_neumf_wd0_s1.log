@@ -1,0 +1,18 @@
+[yelp_neumf_wd0_s1] model=neumf users=31668 items=38048 train_rows=1498070 params=8.951M seed=1 val=1 layers=3 cl=0.0 cl_sep=0 reg=0.0 wd=0.0 lr=0.001 batch=256 code=c2ac76da5c75
+ep 001 | loss=0.3131 main=0.3131 cl=0.0000 | 33s | val HR=0.8310 NDCG=0.5429 full HR=0.0294 | test HR=0.8282 NDCG=0.5417  *best  *best-full
+ep 002 | loss=0.1863 main=0.1863 cl=0.0000 | 33s | val HR=0.8733 NDCG=0.5904 full HR=0.0329 | test HR=0.8764 NDCG=0.5898  *best  *best-full
+ep 003 | loss=0.1496 main=0.1496 cl=0.0000 | 34s | val HR=0.8811 NDCG=0.6013 full HR=0.0326 | test HR=0.8830 NDCG=0.6034  *best
+ep 004 | loss=0.1249 main=0.1249 cl=0.0000 | 28s | val HR=0.8798 NDCG=0.6013 full HR=0.0331 | test HR=0.8833 NDCG=0.6050  *best-full
+ep 005 | loss=0.1069 main=0.1069 cl=0.0000 | 33s | val HR=0.8762 NDCG=0.6021 full HR=0.0350 | test HR=0.8815 NDCG=0.6050  *best-full
+ep 006 | loss=0.0938 main=0.0938 cl=0.0000 | 33s | val HR=0.8748 NDCG=0.6000 full HR=0.0325 | test HR=0.8776 NDCG=0.6037
+ep 007 | loss=0.0843 main=0.0843 cl=0.0000 | 33s | val HR=0.8720 NDCG=0.5975 full HR=0.0315 | test HR=0.8728 NDCG=0.5998
+ep 008 | loss=0.0770 main=0.0770 cl=0.0000 | 33s | val HR=0.8689 NDCG=0.5970 full HR=0.0331 | test HR=0.8712 NDCG=0.5990
+ep 009 | loss=0.0715 main=0.0715 cl=0.0000 | 32s | val HR=0.8692 NDCG=0.6004 full HR=0.0345 | test HR=0.8739 NDCG=0.6017
+ep 010 | loss=0.0668 main=0.0668 cl=0.0000 | 32s | val HR=0.8685 NDCG=0.5992 full HR=0.0334 | test HR=0.8714 NDCG=0.6002
+ep 011 | loss=0.0634 main=0.0634 cl=0.0000 | 32s | val HR=0.8686 NDCG=0.5992 full HR=0.0329 | test HR=0.8715 NDCG=0.6009
+ep 012 | loss=0.0601 main=0.0601 cl=0.0000 | 34s | val HR=0.8678 NDCG=0.5973 full HR=0.0337 | test HR=0.8716 NDCG=0.6004
+ep 013 | loss=0.0570 main=0.0570 cl=0.0000 | 32s | val HR=0.8700 NDCG=0.5986 full HR=0.0339 | test HR=0.8719 NDCG=0.6005
+ep 014 | loss=0.0551 main=0.0551 cl=0.0000 | 32s | val HR=0.8700 NDCG=0.5985 full HR=0.0325 | test HR=0.8721 NDCG=0.6002
+ep 015 | loss=0.0530 main=0.0530 cl=0.0000 | 32s | val HR=0.8716 NDCG=0.5994 full HR=0.0335 | test HR=0.8719 NDCG=0.6008
+early stop: no validation gain for 10 evaluations
+FINAL [yelp_neumf_wd0_s1] best_ep=3 sampled HR@10=0.8830 NDCG@10=0.6034 | full-rank (ep 5) HR@10=0.0363 NDCG@10=0.0180 HR@20=0.0611 NDCG@20=0.0242 | 32.4s/epoch | status=completed stop=early_stop
