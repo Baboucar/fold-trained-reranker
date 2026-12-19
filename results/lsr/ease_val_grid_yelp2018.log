@@ -1,0 +1,9 @@
+low-memory path: one float32 38048 x 38048 matrix (5.4 GB), inverted in place
+EASE on yelp2018: 31668 users, 38048 items, 1498070 training pairs
+lam 10     validation  full ranking HR@10 5.44 NDCG@10 2.89 | sampled HR@10 63.76 NDCG@10 46.29 | 173s
+lam 30     validation  full ranking HR@10 6.21 NDCG@10 3.28 | sampled HR@10 68.77 NDCG@10 50.82 | 341s
+lam 100    validation  full ranking HR@10 6.81 NDCG@10 3.55 | sampled HR@10 75.09 NDCG@10 56.28 | 507s
+lam 300    validation  full ranking HR@10 6.90 NDCG@10 3.60 | sampled HR@10 80.96 NDCG@10 60.82 | 672s
+lam 1000   validation  full ranking HR@10 6.51 NDCG@10 3.39 | sampled HR@10 86.37 NDCG@10 63.99 | 838s
+lam 3000   validation  full ranking HR@10 5.77 NDCG@10 3.02 | sampled HR@10 88.60 NDCG@10 64.03 | 1003s
+selected lam 300: validation full-ranking HR@10 6.90

@@ -1,0 +1,8 @@
+data/amazon-beauty: 22363 users, 12101 items, training sequence length median 5, max 203; device mps
+  dropout 0.1 seed 1: validation HR@10 10.32 (epoch 10 of 20); 156s
+  dropout 0.3 seed 1: validation HR@10 11.03 (epoch 27 of 37); 252s
+  dropout 0.5 seed 1: validation HR@10 11.00 (epoch 23 of 33); 192s
+  dropout 0.3 seed 2: validation HR@10 11.02 (epoch 25 of 35); 206s
+  dropout 0.3 seed 3: validation HR@10 11.14 (epoch 28 of 38); 320s
+VAL (dropout 0.3, 3 seeds): hr10 11.06 (sd 0.06)  ndcg10 6.65 (sd 0.06)  hr20 14.81 (sd 0.12)  ndcg20 7.59 (sd 0.06)
+TEST (dropout 0.3, 3 seeds): hr10 8.02 (sd 0.08)  ndcg10 4.52 (sd 0.03)  hr20 11.33 (sd 0.07)  ndcg20 5.35 (sd 0.03)

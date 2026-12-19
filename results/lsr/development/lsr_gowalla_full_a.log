@@ -1,0 +1,14 @@
+gowalla_lam30_random_s0: 52251 training lists (5212 held out to choose the epoch); variant full; d 32; layers 2; 9s
+~/miniconda3/envs/torch_env/lib/python3.10/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 803: system has unsupported display driver / cuda driver combination (Triggered internally at /opt/conda/conda-bld/pytorch_1729647327489/work/c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+  network seed 0: best epoch 13/15, held-out loss 3.4126; alone: HR@10 20.44; 544s
+  network seed 1: best epoch 15/15, held-out loss 3.4201; alone: HR@10 20.50; 919s
+  network seed 2: best epoch 14/15, held-out loss 3.4108; alone: HR@10 20.50; 1295s
+DEVELOPMENT target, full ranking (29858 users)
+  EASE                                     HR@10  18.47 NDCG@10  10.78 HR@20  25.49 NDCG@20  12.55
+  EASE + six-feature head (FTR)            HR@10  19.32 NDCG@10  11.38 HR@20  26.42 NDCG@20  13.17
+  EASE + LSR (full, mean of 3)             HR@10  20.53 NDCG@10  12.28 HR@20  27.62 NDCG@20  14.07
+  FTR - EASE: HR@10 +0.86 (paired SE 0.12, z = +7.0)
+  LSR - EASE: HR@10 +2.07 (paired SE 0.15, z = +14.2)
+  LSR - FTR : HR@10 +1.21 (paired SE 0.13, z = +9.7)
+done 1295s

@@ -1,0 +1,4 @@
+11:23:34 amazon-beauty: 51 settings from the first search; DEQL selected there {"p": 0.5, "lam": 100.0, "b": 0.25, "zd": true} (validation HR@10 11.36)
+11:23:36 round 1: selection {"p": 0.5, "lam": 100.0, "b": 0.25, "zd": true} (unchanged, stop)
+11:23:36 amazon-beauty: selection unchanged; test ranks copied from the first search
+11:23:36 wrote results/lsr/recent/deql_cont_amazon-beauty.json and .npz (0 settings added)

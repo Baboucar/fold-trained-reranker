@@ -1,0 +1,30 @@
+ml-1m: test item, full ranking, 6040 users; LST (fold seed 0) HR@10 12.50 NDCG@10 6.61; LST mean over 5 fold seeds HR@10 12.36
+  EASE      HR@10  10.73 NDCG@10   5.36 | LST minus it: HR@10 +1.77 (SE 0.33, +5.4 SE, win), NDCG@10 +1.24 (SE 0.19, win) | per fold seed HR@10 +1.77 +1.54 +1.62 +1.62 +1.59, mean +1.63
+  EDLAE     HR@10  10.78 NDCG@10   5.38 | LST minus it: HR@10 +1.72 (SE 0.33, +5.2 SE, win), NDCG@10 +1.23 (SE 0.19, win) | per fold seed HR@10 +1.72 +1.49 +1.57 +1.57 +1.54, mean +1.58
+  DEQL      HR@10  10.79 NDCG@10   5.40 | LST minus it: HR@10 +1.71 (SE 0.33, +5.2 SE, win), NDCG@10 +1.21 (SE 0.19, win) | per fold seed HR@10 +1.71 +1.47 +1.56 +1.56 +1.52, mean +1.56
+  Turbo-CF  HR@10   8.31 NDCG@10   4.29 | LST minus it: HR@10 +4.19 (SE 0.39, +10.8 SE, win), NDCG@10 +2.32 (SE 0.23, win) | per fold seed HR@10 +4.19 +3.96 +4.04 +4.04 +4.01, mean +4.05
+
+amazon-beauty: test item, full ranking, 22363 users; LST (fold seed 0) HR@10 8.45 NDCG@10 4.97; LST mean over 5 fold seeds HR@10 8.46
+  EASE      HR@10   7.85 NDCG@10   4.55 | LST minus it: HR@10 +0.60 (SE 0.09, +6.9 SE, win), NDCG@10 +0.42 (SE 0.05, win) | per fold seed HR@10 +0.60 +0.65 +0.61 +0.65 +0.53, mean +0.61
+  EDLAE     HR@10   7.93 NDCG@10   4.58 | LST minus it: HR@10 +0.52 (SE 0.09, +6.0 SE, win), NDCG@10 +0.39 (SE 0.05, win) | per fold seed HR@10 +0.52 +0.56 +0.53 +0.57 +0.45, mean +0.52
+  DEQL      HR@10   7.93 NDCG@10   4.58 | LST minus it: HR@10 +0.52 (SE 0.09, +6.0 SE, win), NDCG@10 +0.39 (SE 0.05, win) | per fold seed HR@10 +0.52 +0.56 +0.53 +0.57 +0.45, mean +0.52
+  Turbo-CF  HR@10   6.83 NDCG@10   3.86 | LST minus it: HR@10 +1.62 (SE 0.13, +12.1 SE, win), NDCG@10 +1.11 (SE 0.08, win) | per fold seed HR@10 +1.62 +1.67 +1.63 +1.67 +1.55, mean +1.63
+
+pinterest-20: test item, full ranking, 55187 users; LST (fold seed 0) HR@10 8.09 NDCG@10 4.10; LST mean over 5 fold seeds HR@10 8.09
+  EASE      HR@10   7.80 NDCG@10   3.97 | LST minus it: HR@10 +0.29 (SE 0.07, +4.3 SE, win), NDCG@10 +0.14 (SE 0.03, win) | per fold seed HR@10 +0.29 +0.30 +0.28 +0.30 +0.32, mean +0.30
+  EDLAE     HR@10   7.80 NDCG@10   3.96 | LST minus it: HR@10 +0.29 (SE 0.07, +4.3 SE, win), NDCG@10 +0.14 (SE 0.03, win) | per fold seed HR@10 +0.29 +0.30 +0.27 +0.29 +0.31, mean +0.29
+  DEQL      HR@10   7.81 NDCG@10   3.97 | LST minus it: HR@10 +0.28 (SE 0.07, +4.2 SE, win), NDCG@10 +0.13 (SE 0.03, win) | per fold seed HR@10 +0.28 +0.28 +0.26 +0.28 +0.30, mean +0.28
+  Turbo-CF  HR@10   7.50 NDCG@10   3.82 | LST minus it: HR@10 +0.59 (SE 0.08, +7.5 SE, win), NDCG@10 +0.29 (SE 0.04, win) | per fold seed HR@10 +0.59 +0.59 +0.57 +0.59 +0.61, mean +0.59
+
+gowalla: test item, full ranking, 29858 users; LST (fold seed 0) HR@10 20.57 NDCG@10 12.44; LST mean over 5 fold seeds HR@10 20.66
+  EASE      HR@10  18.37 NDCG@10  10.92 | LST minus it: HR@10 +2.20 (SE 0.14, +15.4 SE, win), NDCG@10 +1.52 (SE 0.08, win) | per fold seed HR@10 +2.20 +2.22 +2.32 +2.35 +2.38, mean +2.29
+  EDLAE     HR@10  18.74 NDCG@10  11.11 | LST minus it: HR@10 +1.83 (SE 0.14, +12.8 SE, win), NDCG@10 +1.33 (SE 0.08, win) | per fold seed HR@10 +1.83 +1.85 +1.95 +1.98 +2.01, mean +1.92
+  DEQL      HR@10  18.91 NDCG@10  11.23 | LST minus it: HR@10 +1.66 (SE 0.14, +11.8 SE, win), NDCG@10 +1.21 (SE 0.08, win) | per fold seed HR@10 +1.66 +1.67 +1.78 +1.81 +1.84, mean +1.75
+  Turbo-CF  HR@10  16.70 NDCG@10   9.79 | LST minus it: HR@10 +3.87 (SE 0.18, +21.1 SE, win), NDCG@10 +2.65 (SE 0.11, win) | per fold seed HR@10 +3.87 +3.89 +3.99 +4.02 +4.05, mean +3.96
+
+yelp2018: test item, full ranking, 31668 users; LST (fold seed 0) HR@10 7.98 NDCG@10 4.20; LST mean over 5 fold seeds HR@10 7.99
+  EASE      HR@10   7.26 NDCG@10   3.80 | LST minus it: HR@10 +0.72 (SE 0.10, +7.0 SE, win), NDCG@10 +0.40 (SE 0.05, win) | per fold seed HR@10 +0.72 +0.72 +0.72 +0.72 +0.75, mean +0.73
+  EDLAE     HR@10   7.31 NDCG@10   3.83 | LST minus it: HR@10 +0.67 (SE 0.10, +6.8 SE, win), NDCG@10 +0.37 (SE 0.05, win) | per fold seed HR@10 +0.67 +0.67 +0.67 +0.67 +0.70, mean +0.68
+  DEQL      HR@10   7.65 NDCG@10   4.02 | LST minus it: HR@10 +0.33 (SE 0.09, +3.7 SE, win), NDCG@10 +0.18 (SE 0.04, win) | per fold seed HR@10 +0.33 +0.33 +0.33 +0.33 +0.36, mean +0.33
+  Turbo-CF  HR@10   7.26 NDCG@10   3.80 | LST minus it: HR@10 +0.72 (SE 0.12, +6.1 SE, win), NDCG@10 +0.40 (SE 0.06, win) | per fold seed HR@10 +0.72 +0.72 +0.72 +0.72 +0.75, mean +0.73
+

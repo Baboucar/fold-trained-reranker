@@ -1,0 +1,4 @@
+20:41:10 start gowalla deql
+23:59:42 end gowalla deql (exit 0)
+23:59:42 start yelp2018 deql
+02:47:12 end yelp2018 deql (exit 0)

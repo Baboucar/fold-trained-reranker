@@ -1,0 +1,4 @@
+02:48:06 start gowalla turbocf
+05:32:11 end gowalla turbocf (exit 0)
+05:32:11 start yelp2018 turbocf
+08:04:01 end yelp2018 turbocf (exit 0)

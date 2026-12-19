@@ -1,0 +1,12 @@
+ml-1m_lam1000_recent_s0_devlatest: 11251 training lists (1138 held out); models ['smooth']; device mps; 30s
+  smooth: alpha -0.20 chosen on the fold lists (fold items in the top 10 of their lists: 35.26%)
+  smooth alone per seed, HR@10: 10.02
+DEVELOPMENT target (6040 users), full ranking
+  EASE   HR@10   9.98 NDCG@10   4.81 HR@20  16.95 NDCG@20   6.56
+  FTR    HR@10  10.63 NDCG@10   5.39 HR@20  18.03 NDCG@20   7.25
+  LSR    HR@10  11.64 NDCG@10   5.62 HR@20  18.92 NDCG@20   7.46
+  smooth HR@10  10.02 NDCG@10   4.82 HR@20  17.12 NDCG@20   6.60
+  FTR    HR@10 minus EASE +0.65 (SE 0.32); minus LSR -1.01 (SE 0.28)
+  LSR    HR@10 minus EASE +1.66 (SE 0.34); minus FTR +1.01 (SE 0.28)
+  smooth HR@10 minus EASE +0.03 (SE 0.16); minus FTR -0.61 (SE 0.32); minus LSR -1.62 (SE 0.33)
+done 233s

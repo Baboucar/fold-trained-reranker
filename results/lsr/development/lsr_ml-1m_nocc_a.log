@@ -1,0 +1,12 @@
+ml-1m_lam1000_recent_s0_devlatest: 11251 training lists (1138 held out to choose the epoch); variant nocc; d 32; layers 2; 2s
+  network seed 0: best epoch 12/15, held-out loss 3.7082; alone: HR@10 10.89; 109s
+  network seed 1: best epoch 15/15, held-out loss 3.7053; alone: HR@10 10.98; 183s
+  network seed 2: best epoch 10/15, held-out loss 3.7137; alone: HR@10 11.01; 257s
+DEVELOPMENT target, full ranking (6040 users)
+  EASE                                     HR@10   9.98 NDCG@10   4.81 HR@20  16.95 NDCG@20   6.56
+  EASE + six-feature head (FTR)            HR@10  10.63 NDCG@10   5.39 HR@20  18.03 NDCG@20   7.25
+  EASE + LSR (nocc, mean of 3)             HR@10  11.16 NDCG@10   5.51 HR@20  18.64 NDCG@20   7.39
+  FTR - EASE: HR@10 +0.65 (paired SE 0.32, z = +2.0)
+  LSR - EASE: HR@10 +1.18 (paired SE 0.32, z = +3.7)
+  LSR - FTR : HR@10 +0.53 (paired SE 0.26, z = +2.0)
+done 257s

@@ -1,0 +1,32 @@
+ml-1m_lam1000_recent_s0_devlatest: 11251 training lists (1138 held out); models ['agg', 'prm', 'din', 'mir']; device mps; 15s
+  agg seed 0: best epoch 14/15, held-out loss 3.7080; 124s
+  agg seed 1: best epoch 15/15, held-out loss 3.7154; 166s
+  agg seed 2: best epoch 15/15, held-out loss 3.7158; 193s
+  prm seed 0: best epoch 7/15, held-out loss 3.7512; 266s
+  prm seed 1: best epoch 7/15, held-out loss 3.7473; 315s
+  prm seed 2: best epoch 11/15, held-out loss 3.7553; 381s
+  din seed 0: best epoch 2/15, held-out loss 3.7641; 630s
+  din seed 1: best epoch 3/15, held-out loss 3.7414; 857s
+  din seed 2: best epoch 3/15, held-out loss 3.7672; 1066s
+  mir seed 0: best epoch 2/15, held-out loss 3.7171; 1300s
+  mir seed 1: best epoch 2/15, held-out loss 3.7279; 1504s
+  mir seed 2: best epoch 3/15, held-out loss 3.7210; 1710s
+  agg alone per seed, HR@10: 10.66 10.79 10.68
+  prm alone per seed, HR@10: 10.38 10.07 10.58
+  din alone per seed, HR@10: 11.89 12.10 12.19
+  mir alone per seed, HR@10: 11.64 11.75 12.22
+DEVELOPMENT target (6040 users), full ranking
+  EASE   HR@10   9.98 NDCG@10   4.81 HR@20  16.95 NDCG@20   6.56
+  FTR    HR@10  10.63 NDCG@10   5.39 HR@20  18.03 NDCG@20   7.25
+  LSR    HR@10  11.64 NDCG@10   5.62 HR@20  18.92 NDCG@20   7.46
+  agg    HR@10  10.68 NDCG@10   5.34 HR@20  18.34 NDCG@20   7.27
+  prm    HR@10  10.15 NDCG@10   5.07 HR@20  17.72 NDCG@20   6.97
+  din    HR@10  11.90 NDCG@10   6.28 HR@20  19.17 NDCG@20   8.12
+  mir    HR@10  11.97 NDCG@10   6.24 HR@20  19.47 NDCG@20   8.12
+  FTR    HR@10 minus EASE +0.65 (SE 0.32); minus LSR -1.01 (SE 0.28)
+  LSR    HR@10 minus EASE +1.66 (SE 0.34); minus FTR +1.01 (SE 0.28)
+  agg    HR@10 minus EASE +0.70 (SE 0.32); minus FTR +0.05 (SE 0.24); minus LSR -0.96 (SE 0.24)
+  prm    HR@10 minus EASE +0.17 (SE 0.32); minus FTR -0.48 (SE 0.24); minus LSR -1.49 (SE 0.29)
+  din    HR@10 minus EASE +1.92 (SE 0.34); minus FTR +1.27 (SE 0.32); minus LSR +0.26 (SE 0.33)
+  mir    HR@10 minus EASE +1.99 (SE 0.34); minus FTR +1.34 (SE 0.30); minus LSR +0.33 (SE 0.32)
+done 1728s

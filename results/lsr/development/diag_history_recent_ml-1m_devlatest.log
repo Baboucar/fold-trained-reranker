@@ -1,0 +1,20 @@
+ml-1m_lam1000_recent_s0_devlatest: 11251 training lists (1138 held out); models ['din', 'mir']; device cpu; 10s
+  din seed 0: best epoch 2/15, held-out loss 3.7723; 216s
+  din seed 1: best epoch 3/15, held-out loss 3.7350; 355s
+  din seed 2: best epoch 2/15, held-out loss 3.7701; 498s
+  mir seed 0: best epoch 3/15, held-out loss 3.7124; 715s
+  mir seed 1: best epoch 2/15, held-out loss 3.7262; 937s
+  mir seed 2: best epoch 3/15, held-out loss 3.6991; 1301s
+  din alone per seed, HR@10: 11.90 12.15 11.57
+  mir alone per seed, HR@10: 12.35 11.82 12.42
+DEVELOPMENT target (6040 users), full ranking
+  EASE   HR@10   9.98 NDCG@10   4.81 HR@20  16.95 NDCG@20   6.56
+  FTR    HR@10  10.63 NDCG@10   5.39 HR@20  18.03 NDCG@20   7.25
+  LSR    HR@10  11.64 NDCG@10   5.62 HR@20  18.92 NDCG@20   7.46
+  din    HR@10  11.79 NDCG@10   6.19 HR@20  19.12 NDCG@20   8.05
+  mir    HR@10  12.52 NDCG@10   6.52 HR@20  19.70 NDCG@20   8.32
+  FTR    HR@10 minus EASE +0.65 (SE 0.32); minus LSR -1.01 (SE 0.28)
+  LSR    HR@10 minus EASE +1.66 (SE 0.34); minus FTR +1.01 (SE 0.28)
+  din    HR@10 minus EASE +1.80 (SE 0.33); minus FTR +1.16 (SE 0.32); minus LSR +0.15 (SE 0.33)
+  mir    HR@10 minus EASE +2.53 (SE 0.36); minus FTR +1.89 (SE 0.32); minus LSR +0.88 (SE 0.33)
+done 1327s

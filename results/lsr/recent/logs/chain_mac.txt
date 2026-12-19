@@ -1,0 +1,12 @@
+20:40:30 start ml-1m deql
+20:44:02 end ml-1m deql (exit 0)
+20:44:02 start ml-1m turbocf
+20:44:57 end ml-1m turbocf (exit 0)
+20:44:57 start pinterest-20 deql
+21:16:02 end pinterest-20 deql (exit 0)
+21:16:02 start pinterest-20 turbocf
+21:29:49 end pinterest-20 turbocf (exit 0)
+21:29:49 start amazon-beauty deql
+22:01:39 end amazon-beauty deql (exit 0)
+22:01:39 start amazon-beauty turbocf
+22:11:32 end amazon-beauty turbocf (exit 0)

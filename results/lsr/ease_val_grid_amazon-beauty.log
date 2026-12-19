@@ -1,0 +1,8 @@
+EASE on amazon-beauty: 22363 users, 12101 items, 153776 training pairs
+lam 10     validation  full ranking HR@10 10.18 NDCG@10 6.36 | sampled HR@10 40.34 NDCG@10 29.50 | 68s
+lam 30     validation  full ranking HR@10 11.22 NDCG@10 6.84 | sampled HR@10 41.70 NDCG@10 30.85 | 133s
+lam 100    validation  full ranking HR@10 11.26 NDCG@10 6.77 | sampled HR@10 43.33 NDCG@10 32.43 | 198s
+lam 300    validation  full ranking HR@10 11.04 NDCG@10 6.56 | sampled HR@10 44.63 NDCG@10 33.33 | 264s
+lam 1000   validation  full ranking HR@10 10.60 NDCG@10 6.27 | sampled HR@10 45.62 NDCG@10 33.80 | 331s
+lam 3000   validation  full ranking HR@10 10.27 NDCG@10 6.06 | sampled HR@10 45.94 NDCG@10 33.73 | 396s
+selected lam 100: validation full-ranking HR@10 11.26

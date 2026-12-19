@@ -1,0 +1,4 @@
+11:14:28 gowalla: 50 settings from the first search; DEQL selected there {"p": 0.5, "lam": 30.0, "b": 0.75, "zd": false} (validation HR@10 18.82)
+11:14:31 round 1: selection {"p": 0.5, "lam": 30.0, "b": 0.75, "zd": false} (unchanged, stop)
+11:14:31 gowalla: selection unchanged; test ranks copied from the first search
+11:14:31 wrote results/lsr/recent/deql_cont_gowalla.json and .npz (0 settings added)

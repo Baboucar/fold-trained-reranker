@@ -1,0 +1,8 @@
+ml-1m: 6040 users, 3706 items, 988129 training pairs; EASE lam 1000; folds recent; seed 0; dev target: latest
+evaluation world ready: target in the shortlist of 50: 31.8%; EASE HR@10 9.98; 56s
+fold 0: 2004 lists; fold EASE HR@10 of the removed item 10.45; 71s
+fold 1: 2102 lists; fold EASE HR@10 of the removed item 11.32; 87s
+fold 2: 2280 lists; fold EASE HR@10 of the removed item 12.65; 103s
+fold 3: 2377 lists; fold EASE HR@10 of the removed item 14.52; 121s
+fold 4: 2488 lists; fold EASE HR@10 of the removed item 15.86; 141s
+done 141s
