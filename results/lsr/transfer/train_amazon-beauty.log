@@ -1,0 +1,6 @@
+source amazon-beauty_lam100_recent_s0: 7133 of 7133 fold lists; 1s
+7133 training lists from 1 source(s), 620 held out to choose the epoch; device cuda
+  network seed 0: best epoch 13/15, held-out loss 3.3277; 43s
+  network seed 1: best epoch 14/15, held-out loss 3.3585; 57s
+  network seed 2: best epoch 11/15, held-out loss 3.3367; 72s
+saved results/lsr/transfer/models_amazon-beauty.pt; 72s

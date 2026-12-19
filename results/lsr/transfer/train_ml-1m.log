@@ -1,0 +1,6 @@
+source ml-1m_lam1000_recent_s0: 11023 of 11023 fold lists; 2s
+11023 training lists from 1 source(s), 1079 held out to choose the epoch; device cuda
+  network seed 0: best epoch 13/15, held-out loss 3.6959; 64s
+  network seed 1: best epoch 13/15, held-out loss 3.6927; 87s
+  network seed 2: best epoch 13/15, held-out loss 3.7046; 108s
+saved results/lsr/transfer/models_ml-1m.pt; 108s

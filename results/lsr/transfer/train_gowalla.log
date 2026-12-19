@@ -1,0 +1,6 @@
+source gowalla_lam30_random_s0: 40000 of 52251 fold lists; 10s
+40000 training lists from 1 source(s), 4044 held out to choose the epoch; device cuda
+  network seed 0: best epoch 12/15, held-out loss 3.4139; 232s
+  network seed 1: best epoch 14/15, held-out loss 3.4212; 311s
+  network seed 2: best epoch 14/15, held-out loss 3.4103; 393s
+saved results/lsr/transfer/models_gowalla.pt; 393s

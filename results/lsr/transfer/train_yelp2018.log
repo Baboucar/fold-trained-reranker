@@ -1,0 +1,6 @@
+source yelp2018_lam300_random_s0: 30109 of 30109 fold lists; 6s
+30109 training lists from 1 source(s), 3006 held out to choose the epoch; device cuda
+  network seed 0: best epoch 13/15, held-out loss 3.7114; 172s
+  network seed 1: best epoch 11/15, held-out loss 3.7127; 233s
+  network seed 2: best epoch 10/15, held-out loss 3.7080; 295s
+saved results/lsr/transfer/models_yelp2018.pt; 295s

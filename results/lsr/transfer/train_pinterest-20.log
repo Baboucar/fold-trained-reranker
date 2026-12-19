@@ -1,0 +1,6 @@
+source pinterest-20_lam300_random_s0: 40000 of 82017 fold lists; 13s
+40000 training lists from 1 source(s), 4113 held out to choose the epoch; device cuda
+  network seed 0: best epoch 14/15, held-out loss 3.7200; 231s
+  network seed 1: best epoch 11/15, held-out loss 3.7228; 310s
+  network seed 2: best epoch 14/15, held-out loss 3.7202; 391s
+saved results/lsr/transfer/models_pinterest-20.pt; 391s

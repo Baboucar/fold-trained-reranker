@@ -1,0 +1,9 @@
+source amazon-beauty_lam100_recent_s0: 7133 of 7133 fold lists; 1s
+source pinterest-20_lam300_random_s0: 40000 of 82017 fold lists; 13s
+source gowalla_lam30_random_s0: 40000 of 52251 fold lists; 23s
+source yelp2018_lam300_random_s0: 30109 of 30109 fold lists; 30s
+117242 training lists from 4 source(s), 11783 held out to choose the epoch; device cuda
+  network seed 0: best epoch 14/15, held-out loss 3.5942; 669s
+  network seed 1: best epoch 15/15, held-out loss 3.6024; 907s
+  network seed 2: best epoch 15/15, held-out loss 3.5932; 1142s
+saved results/lsr/transfer/models_not_ml-1m.pt; 1142s
