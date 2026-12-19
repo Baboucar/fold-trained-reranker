@@ -1123,3 +1123,255 @@ made every decision of the rule by itself from the validation results; no value 
    EASE in section K) and the rest was added: the line "selection on the grid alone" under SGL on Pinterest-20,
    the counts with the selections of the grids alone, and section O. Every other line is identical. Section N
    still marks the selection on the grid.
+
+**Token channels: the plan, written before any run (19 December 2026, 14:48 GMT).** A reader of the draft pointed
+out that the variant "without link tokens" removes six numbers per token at once: three that hold an EASE weight
+(the forward weight, the reverse weight and the relative size of the forward weight) and three that are ordinary
+statistics of the interaction matrix (co-occurrence, cosine and the popularity of the history item). The runs so
+far therefore do not say whether the gain of the tokens needs the EASE weights in them. The analysis below is made
+after all test results of LST were known. LST is not changed by it.
+
+1. What is run. `exp/lsr_tokens.py` trains the frozen network with the code of `exp/lsr.py`, unchanged, on the
+   cached lists of fold seed 0 (the lists of the comparison runs). It only sets the numbers of a token that a
+   variant leaves out to zero after standardization, which is their mean over the training tokens, in the training
+   lists and in the scored lists. Four variants: `full` (all six numbers; the frozen model, trained again on the
+   same machine as the reference of this analysis), `weights` (forward weight, reverse weight, relative size),
+   `terms` (forward weight and relative size, the terms of the EASE sum alone) and `stats` (co-occurrence, cosine,
+   popularity). Everything else is equal in the four: the shortlists, the tokens that are kept for a candidate
+   (the 12 largest and the 4 smallest forward weights), the list features, the user numbers, the weights between
+   the candidates, the size of the network, the loss, the recipe and the three network seeds. All five datasets,
+   on the Dell (CUDA), validation item and test item: `bash exp/lsr_tokens.sh data/<name> <lambda> <cache dir>
+   [--recent]`, results in `results/lsr/tokens/`.
+2. What the variants do not separate. The variant `stats` still depends on EASE in four ways: the shortlist, the
+   list features (the score, the position and three statistics of the links), the choice of the tokens that are
+   kept, and the attention bias. The analysis is about the numbers inside the tokens only.
+3. How the result will be read (fixed now). Differences are paired over the test users, in HR@10 and NDCG@10,
+   with standard errors as in the paper. The main comparison is `full` minus `stats`.
+   - "The EASE weights in the tokens add to the statistics" is claimed only if `stats` is below `full` in HR@10
+     on at least four of the five datasets and the difference is at least two standard errors in at least five
+     of the ten cases (five datasets, two metrics).
+   - "The gain of the tokens does not need the EASE weights in them" is stated if `stats` is within two standard
+     errors of `full` in at least eight of the ten cases and below `full` in HR@10 on fewer than four datasets.
+     The paper then describes the tokens as statistics of the links and no longer says that the gain comes from
+     reading the weights.
+   - Any other outcome is reported as undecided, and the paper claims only that the tokens as a whole help.
+   For the main comparison in HR@10, a paired randomization test (100,000 sign changes) with the Holm adjustment
+   over the five datasets is given as well. `full` minus `weights`, `full` minus `terms`, `weights` minus `stats`
+   and each variant minus the variant without link tokens of 17 December (same machine) are described with the
+   same rule of two standard errors. The difference between `full` of this analysis and the final run of fold
+   seed 0 is reported too: it is the effect of a second training, on another device for four of the datasets.
+   All results are reported, whichever way they go.
+4. Expected run time: about 35 minutes per variant for the five datasets together.
+5. Times. This entry was saved at 14:48 GMT. Before the runs, each of the variants `stats` and `terms` was tried
+   once on Amazon Beauty with one network, one epoch and the validation item only, to see that the numbers left
+   out are zero in the training lists and in the scored lists; no accuracy was printed or read. The runs started
+   on the Dell at 14:50 GMT (`exp/lsr_tokens.py` with SHA-256 `37e39b59`, `exp/lsr.py` with `1e2d392e`).
+
+**Additions to the tables program after a reader's review of the draft (19 December 2026, 16:00 GMT).** `lst_tables.py`
+gained three blocks that train nothing and read only files that were already there. Block P reads the line "each
+network alone" of the 25 final-run logs: one network of LST alone is on average 0.03 to 0.09 points of HR@10 below
+the average of three networks, and each of the 75 single networks is above the five-seed mean of Feature-MLP of its
+dataset (the logs print two decimals, and the ranks of the single networks were not saved, so there is no standard
+error). Block Q counts, in the files of the sampled protocol, the users whose test item is also among its own 99
+sampled items: 156 on MovieLens-1M and 559 on Pinterest-20 (the released files), none on the other three; the
+evaluation does not count this copy (`exp/fold_head.py`, `evaluate`, `drop_dup`). Block R forms, from the saved ranks
+of the ablation variants, the gain from each of the two new inputs alone and together: added alone to the plain list
+transformer, the link tokens raise HR@10 by at least two standard errors on three datasets and the attention bias on
+two; the two together do on all five; no interaction is larger than twice its standard error. The rows of the main
+table now carry a mark for "fold seed 0" or "mean over five fold seeds". All of this was computed after the test
+runs. No earlier line of `tables/lst/numbers.txt` changed.
+
+**Token channels: the result (19 December 2026, 16:40 GMT).** The runs ended at 16:11 GMT, every dataset with exit
+code 0. The 20 result files and their logs were copied to `results/lsr/tokens/`; the SHA-256 sums of the 20 files
+are equal on both machines. The numbers are block S of `tables/lst/numbers.txt`, and `lst_tables.py` applies the
+rule of the plan above and prints its outcome.
+
+Main comparison, `full` minus `stats`, on MovieLens-1M, Amazon Beauty, Pinterest-20, Gowalla and Yelp2018: HR@10
++0.03 (SE 0.18), +0.03 (0.05), -0.03 (0.04), +0.07 (0.08), +0.02 (0.06); NDCG@10 +0.08 (0.09), +0.00 (0.02), +0.00
+(0.01), +0.03 (0.04), +0.01 (0.02). None of the ten differences reaches one standard error (the largest is 0.96 of
+its standard error). Randomization test in HR@10: p 0.93, 0.57, 0.52, 0.42 and 0.74, each 1 after the Holm
+adjustment.
+
+Outcome by the rule: the third one, undecided. The first statement needs five cases of at least two standard errors,
+and there is none. The second statement needs `stats` below `full` in HR@10 on fewer than four datasets; it is below
+on four, each time by less than its standard error (0.02 to 0.07 points). The paper therefore claims only that the
+tokens as a whole help.
+
+Descriptions. `full` minus `weights` is positive on all five datasets in HR@10 (+0.05 to +0.49; at least two
+standard errors in six of the ten cases). `weights` minus `stats` is negative on all five (-0.04 to -0.43; four of
+the ten cases). Against the variant without link tokens of 17 December: `terms` -0.01 to +0.13 (no case of two
+standard errors in either metric), `weights` +0.07 to +0.28 (four cases), `stats` +0.12 to +0.71 (eight cases),
+`full` +0.15 to +0.78 (ten cases). `full` minus the final run of fold seed 0: -0.20, +0.03, -0.02, +0.09 and, on
+Yelp2018, the same rank of the test item for every user.
+
+What follows for the text. The idea from which the design started, that the network gains by reading the single
+weights that the EASE sum adds up, is not supported: tokens with the weights alone are below tokens with the
+statistics alone on every dataset, and tokens with the terms alone do not differ from no tokens. The opposite
+statement, that the weights are not needed, is not made either, because the rule does not allow it. Every sentence
+of the paper and of the README that said or implied that the gain comes from reading the weights was reworded on
+the same day. LST itself was not changed. The analysis does not separate the other roles of EASE: the shortlist,
+the list features, the choice of the links that become tokens and the attention bias.
+
+A note on the record: the plan above was saved in the working copy at 14:48 GMT, before the runs, but it was not
+committed then. Plan and result enter the repository together, in a commit made after the runs, so the history of
+the repository does not show their order.
+
+**Roles of the EASE weights: the plan, written before any run (19 December 2026, 17:33 GMT).** The token analysis
+above left three places in which LST still uses single EASE weights or their sums: the choice of the links that
+become tokens (for a candidate, the history items with the 12 largest and the 4 smallest forward weights), the
+attention bias (the EASE weights between two candidates), and the list features. The analysis below asks whether
+the first two need the EASE weights. It is made after all test results of LST were known. LST is not changed by it.
+
+1. What is run. Two new programs, and no change in any earlier file.
+   - `exp/link_roles.py` forms every world of fold seed 0 again (validation item, test item, five folds) with the
+     functions of `exp/link_lists.py` and `exp/ease_head.py`: same pairs, same EASE fit, and the shortlists of the
+     cache. For these shortlists it writes what other rules would give: `Tcos`, the tokens of the 16 history items
+     with the largest cosine to the candidate (ties in the order of the history); `Trand`, the tokens of 16 history
+     items drawn at random, separately for every candidate; and `CCcos`, the cosine between two candidates, zero on
+     the diagonal, in place of their EASE weights. A token holds the same numbers as before; only the choice of the
+     history items differs. A history of at most 16 items gives the same links under every rule.
+   - `exp/lsr_roles.py` trains the frozen network with the code of `exp/lsr.py`, unchanged, and only exchanges
+     these arrays when a world is loaded. Four variants:
+     `sel-cos` (links chosen by cosine, all six numbers in a token, EASE bias),
+     `sel-rand` (links chosen at random, all six numbers, EASE bias),
+     `bias-cos` (links chosen by the EASE weights as in LST, bias from the cosine, in both of its two channels),
+     `noweights` (tokens with the three statistics only, as in `stats` of the token analysis, links chosen by
+     cosine, bias from the cosine: no single EASE weight is left in the tokens, in the choice of the links or in
+     the bias).
+     Everything else is equal: the shortlists, the list features, the user numbers, the size of the network, the
+     loss, the recipe and the three network seeds. All five datasets, on the Dell (CUDA), validation item and test
+     item: `bash exp/lsr_roles.sh data/<name> <lambda> <cache dir> <dir for the new arrays> [--recent]`, results in
+     `results/lsr/roles/`.
+   - The reference is `full` of the token analysis (`results/lsr/tokens/lsr_tok-full_<name>.npz`): the frozen
+     model trained on the same lists, by the same code, on the same machine. It is not trained again.
+2. What the variants do not separate. In every variant EASE still forms the shortlist and gives the list features
+   (its score, the position, the popularity and three summaries of the weights of the links). Only one other
+   similarity, the cosine, and one other choice by a similarity are tried. One fold seed, one training per variant.
+3. How the result will be read (fixed now). Differences are paired over the test users, in HR@10 and NDCG@10, with
+   standard errors as in the paper. For each of the four variants V the comparison is `full` minus V, and the rule
+   of the token analysis is applied to it without change:
+   - "The EASE weights add in this role" is claimed only if V is below `full` in HR@10 on at least four of the five
+     datasets and the difference is at least two standard errors in at least five of the ten cases (five datasets,
+     two metrics).
+   - "This role does not need the EASE weights" is stated if V is within two standard errors of `full` in at least
+     eight of the ten cases and below `full` in HR@10 on fewer than four datasets.
+   - Any other outcome is reported as undecided for that role, and the paper makes no claim for it either way.
+   What each statement means: for `bias-cos`, that the EASE weights between the candidates add to their cosine as
+   attention bias, or that the bias does not need them; for `sel-cos`, that the choice of the links by the EASE
+   weights adds to a choice by cosine, or that it does not need them; for `sel-rand`, that it matters which links
+   are read, or that links drawn at random do as well; for `noweights`, that LST needs single EASE weights in at
+   least one of the three places, or that it needs them in none. If the second statement holds for `noweights`,
+   the paper describes LST as a re-ranker of the shortlist of EASE that reads co-occurrence links, and neither the
+   title nor the text may say that it re-ranks from the weights.
+   For each of the four comparisons in HR@10, a paired randomization test (100,000 sign changes) with the Holm
+   adjustment over the five datasets is given as well. Described with the same rule of two standard errors, without
+   a statement attached: `bias-cos` minus the variant without the bias of 17 December; `sel-cos` and `sel-rand`
+   minus the variant without link tokens; `noweights` minus `stats` of the token analysis, minus the plain list
+   transformer, minus Feature-MLP and minus EASE; and the comparisons of `sel-cos` and `sel-rand` among the test
+   users with more than 16 training items, the only users for whom a choice is made. Also given: the share of
+   these users, and how many of the 16 links of the frozen rule each other rule keeps on average.
+   All results are reported, whichever way they go.
+4. Checks that read no accuracy. `exp/link_roles.py` computes the tokens of the frozen rule and the weights between
+   the candidates again in the same loop and compares them with the cache, and it compares the removed fold items
+   with the cached ones; a difference stops the program. A variant `same` of `exp/lsr_roles.py`, which exchanges
+   nothing, is run on MovieLens-1M and must give the ranks of `full` of the token analysis for every user.
+5. Expected run time on the Dell: about one hour for the arrays and about 20 minutes per variant, three hours in
+   all.
+6. Times. Points 1 to 5 were saved at 17:33 GMT. Before the runs, three trials that read no accuracy:
+   `link_roles.build` was run on a small made-up world and compared with a slow second computation (every token is
+   a link of the history, no history item twice, the 16 largest cosines, the cosine between the candidates, and for
+   lists with at most 16 history items the input of the frozen model is the same under the three rules);
+   `exp/link_roles.py` was run on the Mac on lists of MovieLens-1M built there with `exp/link_lists.py`, and all
+   seven worlds gave zero entries that differ from these lists; each variant was tried once on them with one
+   network and one epoch on the validation item only (the lines with HR and NDCG were filtered out and not read; the
+   line with the held-out loss of that one epoch was visible, and nothing was decided from it), and the variant
+   `same` gave the ranks of `exp/lsr_tokens.py --tokens full` for every user. The runs started on the Dell at 17:53
+   GMT in two parts, the arrays and, as the arrays of a dataset are complete, its trainings (`exp/link_roles.py`
+   with SHA-256 `cf86eb58`, `exp/lsr_roles.py` `aa02936e`, `exp/lsr_roles.sh` `6e2536fa`, `exp/lsr.py` `1e2d392e`,
+   `exp/link_lists.py` `7ba77997`).
+
+**Roles of the EASE weights: the result (19 December 2026, 20:50 GMT).** The arrays were built from 17:52:57 to
+18:51:05 GMT and the trainings ran from 17:52:58 to 19:50:43 GMT, every dataset of both parts with exit code 0. The
+21 result files (four variants on five datasets, and `same` on MovieLens-1M), their logs, the five logs of
+`exp/link_roles.py` and the five files with the length of each test user's history were copied to
+`results/lsr/roles/` at 20:33 GMT; the SHA-256 sums of all 52 files are equal on both machines. No program and no
+line of the plan was changed after the start of the runs. The numbers are block T of `tables/lst/numbers.txt`
+(100 new lines; the 618 earlier lines are unchanged), and `lst_tables.py` applies the rule of the plan and prints
+its outcome. A second small program, written apart from `lst_tables.py`, gave the same levels, differences,
+standard errors, counts and outcomes.
+
+Checks that read no accuracy. All 35 worlds (seven per dataset) were formed again with zero entries that differ
+from the cached lists in the tokens, the numbers of tokens, the weights between the candidates and the user
+numbers. The variant `same`, which exchanges nothing, gave the rank of `full` of the token analysis for every one
+of the 6,040 users of MovieLens-1M, on the validation item and on the test item. The logs of the trainings show
+for every variant the arrays that it was meant to read: in `noweights` the three numbers with a weight have mean
+size 0.000, and the bias from the cosine is symmetric. The cosine of two candidates without a common user is zero;
+in the first training lists this holds for 2.0% of the pairs on MovieLens-1M (the diagonal alone), 44.2% on Amazon
+Beauty, 4.7% on Pinterest-20, 23.1% on Gowalla and 3.7% on Yelp2018.
+
+How many users have a choice. A choice of links is made only for a user with more than 16 training items: 100.0%
+of the test users on MovieLens-1M, 6.1% on Amazon Beauty, 98.3% on Pinterest-20, 55.3% on Gowalla and 100.0% on
+Yelp2018 (all but two users). For these users the cosine rule keeps 9.42, 12.30, 12.68, 11.22 and 11.75 of the 16
+links of the frozen rule on average, and the random rule 4.12, 10.16, 11.08, 8.16 and 8.28.
+
+Outcomes by the rule, on `full` minus the variant, datasets in the order MovieLens-1M, Amazon Beauty, Pinterest-20,
+Gowalla, Yelp2018, with the standard error in brackets.
+- `sel-cos`, links chosen by cosine: HR@10 -0.25 (0.21), +0.01 (0.03), +0.00 (0.04), +0.08 (0.07), -0.01 (0.05);
+  NDCG@10 -0.20 (0.10), -0.01 (0.01), +0.02 (0.01), +0.03 (0.03), +0.00 (0.02). The variant is below `full` in
+  HR@10 on two datasets (on Pinterest-20 the two have the same number of hits). Nine of the ten differences are
+  within two standard errors, and the tenth, NDCG@10 on MovieLens-1M, is in favor of the variant (2.04 standard
+  errors). Randomization test in HR@10: p 0.27, 0.87, 1, 0.26 and 0.90, each 1 after the Holm adjustment.
+  Outcome: the second statement, the choice of the links does not need the EASE weights.
+- `sel-rand`, links drawn at random: HR@10 +0.22 (0.22), +0.04 (0.03), +0.07 (0.04), +0.18 (0.08), -0.00 (0.07);
+  NDCG@10 +0.26 (0.11), +0.03 (0.02), +0.02 (0.02), +0.12 (0.04), +0.04 (0.03). The variant is below `full` in
+  HR@10 on four datasets, and four of the ten differences are at least two standard errors (both metrics on
+  Gowalla, NDCG@10 on MovieLens-1M and on Amazon Beauty); six are within two. Randomization test in HR@10: p 0.36,
+  0.21, 0.12, 0.021 and 1; after the Holm adjustment 0.72, 0.64, 0.48, 0.11 and 1. The first statement needs five
+  cases of at least two standard errors and there are four; the second needs eight cases within two standard
+  errors and there are six. Outcome: undecided.
+- `bias-cos`, bias from the cosine: HR@10 +0.07 (0.21), +0.03 (0.05), -0.02 (0.04), -0.01 (0.08), -0.06 (0.05);
+  NDCG@10 -0.00 (0.10), +0.02 (0.02), +0.00 (0.02), -0.02 (0.04), -0.01 (0.02). The variant is below `full` in
+  HR@10 on two datasets, and all ten differences are within two standard errors (the largest is 1.12 of its
+  standard error). Randomization test in HR@10: p 0.81, 0.63, 0.64, 0.94 and 0.30, each 1 after the Holm
+  adjustment. Outcome: the second statement, the attention bias does not need the EASE weights.
+- `noweights`, statistics-only tokens, links chosen by cosine, bias from the cosine: HR@10 +0.30 (0.24), +0.06
+  (0.05), +0.02 (0.05), +0.04 (0.09), -0.03 (0.07); NDCG@10 +0.09 (0.12), +0.02 (0.02), +0.02 (0.02), +0.03 (0.04),
+  -0.00 (0.03). All ten differences are within two standard errors (the largest is 1.34 of its standard error), but
+  the variant is below `full` in HR@10 on four datasets, and the second statement needs fewer than four.
+  Randomization test in HR@10: p 0.25, 0.27, 0.72, 0.69 and 0.67, each 1 after the Holm adjustment. Outcome:
+  undecided, the same pattern as `stats` of the token analysis.
+
+Descriptions, without a statement attached (cases of at least two standard errors among the ten). `bias-cos` minus
+the variant without the bias of 17 December: HR@10 +0.04 to +0.23, NDCG@10 +0.04 to +0.30, eight cases. `sel-cos`
+minus the variant without link tokens: HR@10 +0.14 to +0.73, ten cases. `sel-rand` minus the variant without link
+tokens: HR@10 +0.09 to +0.59, five cases. `noweights` minus `stats`: HR@10 -0.26 to +0.05, no case. `noweights`
+minus the plain list transformer: HR@10 +0.14 to +1.06, nine cases (the exception is NDCG@10 on Pinterest-20).
+`noweights` minus Feature-MLP of fold seed 0: HR@10 +0.15 to +1.14, nine cases (the exception is HR@10 on
+MovieLens-1M). `noweights` minus EASE: HR@10 +0.25 to +2.25, ten cases. Among the test users with more than 16
+training items, `full` minus `sel-rand` is +0.42 (0.12) in HR@10 and +0.25 (0.06) in NDCG@10 on Gowalla and +0.26
+(0.11) in NDCG@10 on MovieLens-1M, and the other seven cases are ties; `full` minus `sel-cos` has no case of two
+standard errors in favor of `full` and one in favor of the variant (NDCG@10 on MovieLens-1M).
+
+What follows for the text.
+- Two statements are made, each in the sense of the rule and with its limits (one other similarity, one fold seed,
+  one training per variant): the choice of the links does not need the EASE weights, and the attention bias does
+  not need the EASE weights. In both roles the cosine did as well. That an attention bias helps is unchanged: the
+  bias from the cosine is above the variant without a bias in eight of the ten cases.
+- No statement is made on whether it matters which links are read (`sel-rand`), and none on whether LST needs
+  single EASE weights in at least one of the three places (`noweights`). The condition of point 3 of the plan for
+  a new description of LST is therefore not met by the rule. The earlier limit stays in force all the same: no
+  sentence may say that the gain comes from reading the EASE weights, because no analysis has shown a gain from a
+  single EASE weight in any of the three places.
+- What can be said of the variant without a single EASE weight: it differs from LST by less than 1.4 standard
+  errors in every case, and it is above EASE, the plain list transformer and Feature-MLP as stated above.
+- The roles of EASE that these analyses leave are the shortlist and the list features, which hold the EASE score
+  and three summaries of the weights of the links.
+- LST itself was not changed, and every accuracy number of the paper outside this analysis is unchanged.
+
+After the outcome had been read, the tables program was touched in the part that writes the three new tables of the
+supplement, and nowhere else: three row labels were reworded, and the row of `noweights` minus EASE, which block T
+already held, was added to the table of differences. `tables/lst/numbers.txt` did not change by a character.
+
+A note on the record: the plan above was saved in the working copy at 17:33 GMT, before the runs, but it was not
+committed then. Plan and result enter the repository together, in a commit made after the runs, so the history of
+the repository does not show their order.

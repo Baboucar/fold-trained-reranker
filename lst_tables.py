@@ -354,7 +354,8 @@ def bold_best(vals, fmt=f2):
 
 MAIN = ([("mf", "MF"), ("neumf", "NeuMF"), ("lgn", "LightGCN"), ("sgl", "SGL"), ("simgcl", "SimGCL"), ("xsimgcl", "XSimGCL")],
         [("turbocf", "Turbo-CF"), ("edlae", "EDLAE"), ("deql", "DEQL"), ("ease", "EASE")],
-        [("lgbm", "LambdaMART"), ("prm", "PRM-style"), ("din", "DIN-style"), ("mir", "MIR-style"), ("ftr5", "Feature-MLP"), ("lst5", "LST (ours)")])
+        [("lgbm", "LambdaMART$^{a}$"), ("prm", "PRM-style$^{a}$"), ("din", "DIN-style$^{a}$"), ("mir", "MIR-style$^{a}$"),
+         ("ftr5", "Feature-MLP$^{b}$"), ("lst5", "LST (ours)$^{b}$")])    # a: fold seed 0; b: mean over five fold seeds (notes under the table)
 for name, _, _ in DATA:
     LEV[(name, "ftr5")] = tuple(GAIN[(name, nm, k)]["ftr"] for k in (10, 20) for nm in ("HR", "NDCG"))
     LEV[(name, "lst5")] = tuple(GAIN[(name, nm, k)]["lst"] for k in (10, 20) for nm in ("HR", "NDCG"))
@@ -736,6 +737,244 @@ if trained_runs.extension_present():
     write("tab_ext_test", rows)
     flips = [(MLAB[w["m"]], BYKEY[w["ds"]][1], k, verdict(*CMP[(BYKEY[w["ds"]][0], w["m"] + "_grid")][k]), verdict(*CMP[(BYKEY[w["ds"]][0], w["m"])][k])) for w in ch for k in ("HR_s0", "NDCG_s0", "HR_avg")]
     say("  verdicts of LST against a recommender that the extension changed: " + ("; ".join(f"{a} on {b}, {k}: {x} to {y}" for a, b, k, x, y in flips if x != y) or "none"))
+
+# ------------------------------------------------------------------ P. one network of LST against the average of three
+say("\nP. ONE NETWORK OF LST AGAINST THE AVERAGE OF THREE, test item, HR@10 (line 'each network alone' of results/lsr/final/lsr_final_<name>_s<seed>.log, "
+    "which prints two decimals; five fold seeds and three network seeds, so 15 networks per dataset; the ranks of the single networks were not saved)")
+rows, gaps = [], []
+for name, key, label in DATA:
+    one = []
+    for s_ in range(5):
+        t = open(os.path.join(RES, "final", f"lsr_final_{name}_s{s_}.log")).read().split("TEST target")[1]
+        v = [float(x) for x in re.search(r"each network alone, HR@10:([ \d.]+)", t).group(1).split()]; assert len(v) == 3, (name, s_); one += v
+    g = GAIN[(name, "HR", 10)]; m1 = float(np.mean(one)); gaps.append(g["lst"] - m1)
+    say(f"  {label}: EASE {g['ease']:.2f}; Feature-MLP {g['ftr']:.2f}; one network: mean {m1:.2f}, lowest {min(one):.2f}, highest {max(one):.2f}; "
+        f"average of three networks (mean over the fold seeds) {g['lst']:.2f}; average of three minus one network {g['lst'] - m1:+.2f}; "
+        f"one network minus EASE {m1 - g['ease']:+.2f}; one network minus Feature-MLP {m1 - g['ftr']:+.2f}; "
+        f"networks above the mean of Feature-MLP: {sum(o > g['ftr'] for o in one)} of {len(one)}; networks above EASE: {sum(o > g['ease'] for o in one)} of {len(one)}")
+    rows.append(f"{label} & {g['ease']:.2f} & {g['ftr']:.2f} & {m1:.2f} & {min(one):.2f}--{max(one):.2f} & {g['lst']:.2f} & {sg(g['lst'] - m1)}\\\\")
+say(f"  average of three minus one network, range over the datasets: {min(gaps):+.2f} to {max(gaps):+.2f}; networks per dataset: 15; networks in all: {15 * len(DATA)}")
+write("tab_single", rows)
+
+# ------------------------------------------------------------------ Q. sampled protocol: a test item among its own sampled items
+say("\nQ. SAMPLED PROTOCOL: users whose test item is also among its own 99 sampled items (data/<name>.test.negative); this copy is not counted "
+    "when the item is ranked (exp/fold_head.py, evaluate, drop_dup)")
+for name, key, label in DATA:
+    n_ = dup = 0
+    for line in open(os.path.join(REPO, "data", f"{name}.test.negative")):
+        a = line.rstrip("\n").split("\t"); assert len(a) == 100, name; n_ += 1; dup += a[0].strip("()").split(",")[1] in a[1:]
+    say(f"  {label}: {dup} of {n_} users")
+
+# ------------------------------------------------------------------ R. the two new inputs alone and together (computed after the test runs)
+say("\nR. THE TWO NEW INPUTS ALONE AND TOGETHER, fold seed 0, test item, from the saved ranks of the ablation variants (results/lsr/compare) and of LST "
+    "(results/lsr/final, fold seed 0). Plain: the list transformer without link tokens and without the bias. Computed after the test runs.")
+TWO = [("nocc", "plain", "Link tokens added to the plain list transformer"), ("nolinks", "plain", "Attention bias added to the plain list transformer"),
+       ("lst0", "nolinks", "Link tokens added to the transformer with the bias"), ("lst0", "nocc", "Attention bias added to the transformer with link tokens"),
+       ("lst0", "plain", "Both added (LST minus the plain list transformer)")]
+TW = {}
+for name, key, label in DATA:
+    R = dict(V[name]); R["lst0"] = F[name]["lst"][0]; say(f"  {label}")
+    for a_, b_, lab in TWO:
+        dh = mse(hit(R[a_]) - hit(R[b_])); dn = mse(gain(R[a_]) - gain(R[b_])); TW[(name, a_, b_)] = (dh, dn)
+        say(f"    {lab}: HR@10 {dh[0]:+.2f} (SE {dh[1]:.2f}, {verdict(*dh)}), NDCG@10 {dn[0]:+.2f} (SE {dn[1]:.2f}, {verdict(*dn)})")
+    ih = mse((hit(R["lst0"]) - hit(R["nolinks"])) - (hit(R["nocc"]) - hit(R["plain"]))); in_ = mse((gain(R["lst0"]) - gain(R["nolinks"])) - (gain(R["nocc"]) - gain(R["plain"])))
+    TW[(name, "inter")] = (ih, in_)
+    say(f"    interaction (gain from both minus the sum of the two single gains): HR@10 {ih[0]:+.2f} (SE {ih[1]:.2f}, {verdict(*ih)}), NDCG@10 {in_[0]:+.2f} (SE {in_[1]:.2f}, {verdict(*in_)})")
+for a_, b_, lab in TWO:
+    dd = [TW[(n, a_, b_)] for n, _, _ in DATA]; wins = [l for (n, _, l), d in zip(DATA, dd) if verdict(*d[0]) == "win"]
+    say(f"  {lab}: HR@10 wins on {len(wins)} of 5 datasets ({', '.join(wins) or 'none'}), verdicts {[verdict(*d[0]) for d in dd]}, range {min(d[0][0] for d in dd):+.2f} to {max(d[0][0] for d in dd):+.2f}"
+        + (f", range of the wins {min(d[0][0] for d in dd if verdict(*d[0]) == 'win'):+.2f} to {max(d[0][0] for d in dd if verdict(*d[0]) == 'win'):+.2f}" if wins else "")
+        + f"; NDCG@10 wins on {sum(verdict(*d[1]) == 'win' for d in dd)} of 5, verdicts {[verdict(*d[1]) for d in dd]}")
+dd = [TW[(n, "inter")] for n, _, _ in DATA]
+say(f"  interaction: HR@10 verdicts {[verdict(*d[0]) for d in dd]}, range {min(d[0][0] for d in dd):+.2f} to {max(d[0][0] for d in dd):+.2f}; NDCG@10 verdicts {[verdict(*d[1]) for d in dd]}")
+rows = []
+for k, nm in ((0, "HR@10"), (1, "NDCG@10")):
+    rows.append(f"\\multicolumn{{6}}{{@{{}}l}}{{\\emph{{{nm}}}}}\\\\")
+    for (a_, b_, lab), short in zip(TWO, ("Tokens, without the bias", "Bias, without the tokens", "Tokens, with the bias", "Bias, with the tokens", "Both")):
+        rows.append(short + " & " + " & ".join(cell(TW[(n, a_, b_)][k]) for n, _, _ in DATA) + "\\\\")
+    rows.append("Interaction & " + " & ".join(cell(TW[(n, "inter")][k]) for n, _, _ in DATA) + "\\\\")
+    if k == 0: rows.append("\\addlinespace")
+write("tab_two_inputs", rows)
+
+# ------------------------------------------------------------------ S. token channels (analysis made after the test runs)
+# The plan and the rule for reading the result were written into NOTES.md (Part 3, "Token channels") before the runs.
+TOK = [("full", "all six numbers (trained again)"), ("weights", "weights only (forward, reverse, relative size)"),
+       ("terms", "terms only (forward weight, relative size)"), ("stats", "statistics only (co-occurrence, cosine, popularity)")]
+TOKLAB = {"full": "All six numbers", "weights": "Weights only", "terms": "Terms only", "stats": "Statistics only"}
+tokdir = os.path.join(RES, "tokens")
+if all(os.path.exists(os.path.join(tokdir, f"lsr_tok-{t}_{name}.npz")) for t, _ in TOK for name, _, _ in DATA):
+    say("\nS. TOKEN CHANNELS, fold seed 0, test item (results/lsr/tokens/lsr_tok-<variant>_<name>.npz; exp/lsr_tokens.py). The numbers of a token that a variant "
+        "leaves out are set to zero after standardization, in training and in scoring; everything else is the frozen LST. Analysis made after the test runs.")
+    TK, TD = {}, {}
+    for name, key, label in DATA:
+        f = F[name]; say(f"  {label}")
+        for t, _ in TOK:
+            z = np.load(os.path.join(tokdir, f"lsr_tok-{t}_{name}.npz"))
+            assert np.array_equal(z["test_users"], f["users"]) and np.array_equal(z["test_ease"], f["ease"]), (name, t)
+            TK[(name, t)] = z["test_lsr"]
+        ref = dict(final=f["lst"][0], nolinks=V[name]["nolinks"], ease=f["ease"], ftr=f["ftr"][0])
+        for t, lab in TOK:
+            r = TK[(name, t)]; L = [lev(fn(r, 10)) for fn in (hit, gain)]; TD[(name, t, "lev")] = L
+            for o in ("nolinks", "ease", "ftr"):
+                TD[(name, t, o)] = (mse(hit(r) - hit(ref[o])), mse(gain(r) - gain(ref[o])))
+            a, b, c = TD[(name, t, "nolinks")], TD[(name, t, "ease")], TD[(name, t, "ftr")]
+            say(f"    {lab:52s} HR@10 {L[0]:.2f} NDCG@10 {L[1]:.2f}; minus the variant without link tokens: HR@10 {a[0][0]:+.2f} (SE {a[0][1]:.2f}, {verdict(*a[0])}), "
+                f"NDCG@10 {a[1][0]:+.2f} (SE {a[1][1]:.2f}, {verdict(*a[1])}); minus EASE: HR@10 {b[0][0]:+.2f} (SE {b[0][1]:.2f}, {verdict(*b[0])}); "
+                f"minus Feature-MLP (fold seed 0): HR@10 {c[0][0]:+.2f} (SE {c[0][1]:.2f}, {verdict(*c[0])}), NDCG@10 {c[1][0]:+.2f} (SE {c[1][1]:.2f}, {verdict(*c[1])})")
+        for x, y in (("full", "stats"), ("full", "weights"), ("full", "terms"), ("weights", "stats"), ("weights", "terms")):
+            dh = mse(hit(TK[(name, x)]) - hit(TK[(name, y)])); dn = mse(gain(TK[(name, x)]) - gain(TK[(name, y)])); TD[(name, x, y)] = (dh, dn)
+            say(f"    {x} minus {y}: HR@10 {dh[0]:+.2f} (SE {dh[1]:.2f}, {dh[0] / dh[1]:+.1f} SE, {verdict(*dh)}), NDCG@10 {dn[0]:+.2f} (SE {dn[1]:.2f}, {dn[0] / dn[1]:+.1f} SE, {verdict(*dn)})")
+        dh = mse(hit(TK[(name, "full")]) - hit(ref["final"])); dn = mse(gain(TK[(name, "full")]) - gain(ref["final"])); TD[(name, "full", "final")] = (dh, dn)
+        same = bool(np.array_equal(TK[(name, "full")], ref["final"])); TD[(name, "same")] = same
+        nd = int((np.asarray(TK[(name, "full")]) != np.asarray(ref["final"])).sum())
+        say(f"    full (trained again for this analysis) minus LST of the final run, fold seed 0: " + ("the rank of the test item is the same for every user" if same else
+            f"HR@10 {dh[0]:+.2f} (SE {dh[1]:.2f}, {verdict(*dh)}), NDCG@10 {dn[0]:+.2f} (SE {dn[1]:.2f}, {verdict(*dn)}); the rank differs for {nd} of {len(ref['final'])} users"))
+    # the rule written down before the runs, applied to full minus stats
+    main = [TD[(n, "full", "stats")] for n, _, _ in DATA]
+    below_hr = sum(d[0][0] > 0 for d in main); two_se = sum(d[k][0] >= 2 * d[k][1] for d in main for k in (0, 1)); within = sum(abs(d[k][0]) < 2 * d[k][1] for d in main for k in (0, 1))
+    outcome = ("(a) the EASE weights in the tokens add to the statistics" if below_hr >= 4 and two_se >= 5 else
+               "(b) the gain of the tokens does not need the EASE weights in them" if within >= 8 and below_hr < 4 else "(c) undecided")
+    say(f"  rule fixed before the runs, on full minus stats: statistics only is below the full network in HR@10 on {below_hr} of 5 datasets; the difference is at least "
+        f"2 SE in favor of the full network in {two_se} of the 10 cases (five datasets, two metrics); within 2 SE in {within} of 10. Outcome: {outcome}")
+    ps = [randomization_p(hit(TK[(n, "full")]) - hit(TK[(n, "stats")])) for n, _, _ in DATA]; adj = holm(ps)
+    say("  full minus stats, HR@10, randomization test: " + "; ".join(f"{lab} p {p_:.2g} (Holm {a_:.2g})" for (_, _, lab), p_, a_ in zip(DATA, ps, adj)))
+    for x, y in (("full", "weights"), ("full", "terms"), ("weights", "stats"), ("weights", "terms")):
+        dd = [TD[(n, x, y)] for n, _, _ in DATA]
+        say(f"  {x} minus {y}: HR@10 positive on {sum(d[0][0] > 0 for d in dd)} of 5 datasets, verdicts {[verdict(*d[0]) for d in dd]}; NDCG@10 verdicts {[verdict(*d[1]) for d in dd]}; "
+            f"HR@10 range {min(d[0][0] for d in dd):+.2f} to {max(d[0][0] for d in dd):+.2f}")
+    dd = [TD[(n, "full", "stats")] for n, _, _ in DATA]
+    say(f"  full minus stats: HR@10 verdicts {[verdict(*d[0]) for d in dd]}; NDCG@10 verdicts {[verdict(*d[1]) for d in dd]}; HR@10 range {min(d[0][0] for d in dd):+.2f} to {max(d[0][0] for d in dd):+.2f}; "
+        f"NDCG@10 range {min(d[1][0] for d in dd):+.2f} to {max(d[1][0] for d in dd):+.2f}")
+    say(f"  full minus stats, size in units of its standard error: HR@10 {', '.join(f'{d[0][0] / d[0][1]:+.2f}' for d in dd)}; NDCG@10 {', '.join(f'{d[1][0] / d[1][1]:+.2f}' for d in dd)}; "
+        f"largest absolute value {max(abs(d[k][0] / d[k][1]) for d in dd for k in (0, 1)):.2f}")
+    def ncase(pairs): return sum(abs(d[k][0]) >= 2 * d[k][1] for d in pairs for k in (0, 1))
+    say("  cases of the ten (five datasets, two metrics) with a difference of at least two standard errors: " + "; ".join(
+        f"{x} minus {y} {ncase([TD[(n, x, y)] for n, _, _ in DATA])}" for x, y in (("full", "stats"), ("full", "weights"), ("full", "terms"), ("weights", "stats"), ("weights", "terms"))) + "; " + "; ".join(
+        f"{t} minus the variant without link tokens {ncase([TD[(n, t, 'nolinks')] for n, _, _ in DATA])}" for t, _ in TOK))
+    for t, lab in TOK:
+        dd = [TD[(n, t, "nolinks")] for n, _, _ in DATA]
+        say(f"  {t} minus the variant without link tokens: HR@10 verdicts {[verdict(*d[0]) for d in dd]}, range {min(d[0][0] for d in dd):+.2f} to {max(d[0][0] for d in dd):+.2f}; "
+            f"NDCG@10 verdicts {[verdict(*d[1]) for d in dd]}, range {min(d[1][0] for d in dd):+.2f} to {max(d[1][0] for d in dd):+.2f}")
+        dd = [TD[(n, t, "ftr")] for n, _, _ in DATA]
+        say(f"  {t} minus Feature-MLP (fold seed 0): HR@10 verdicts {[verdict(*d[0]) for d in dd]}, range {min(d[0][0] for d in dd):+.2f} to {max(d[0][0] for d in dd):+.2f}")
+    dd = [TD[(n, "full", "final")] for n, _, _ in DATA]
+    vv = ["equal ranks" if TD[(n, "same")] else verdict(*d[0]) for (n, _, _), d in zip(DATA, dd)]
+    say(f"  full (trained again) minus LST of the final run: HR@10 {', '.join(f'{d[0][0]:+.2f}' for d in dd)}; largest absolute value {max(abs(d[0][0]) for d in dd):.2f}; verdicts {vv}; "
+        f"NDCG@10 {', '.join(f'{d[1][0]:+.2f}' for d in dd)}; largest absolute value {max(abs(d[1][0]) for d in dd):.2f}")
+    # rows for the supplement: levels, then the paired differences
+    write("tab_tokens", [TOKLAB[t] + " & " + " & ".join(f"{TD[(n, t, 'lev')][0]:.2f} & {TD[(n, t, 'lev')][1]:.2f}" for n, _, _ in DATA) + "\\\\" for t, _ in TOK]
+          + ["\\addlinespace"] + [lab + " & " + " & ".join(f"{LEV[(n, m)][0]:.2f} & {LEV[(n, m)][1]:.2f}" for n, _, _ in DATA) + "\\\\"
+                                    for m, lab in (("nolinks", "No link tokens (run of the ablation)"), ("lst0", "LST (final run)"))])
+    rows = []
+    for k, nm in ((0, "HR@10"), (1, "NDCG@10")):
+        rows.append(f"\\multicolumn{{6}}{{@{{}}l}}{{\\emph{{{nm}}}}}\\\\")
+        for x, y, lab in (("full", "stats", "All six numbers minus statistics only"), ("full", "weights", "All six numbers minus weights only"),
+                          ("full", "terms", "All six numbers minus terms only"), ("weights", "stats", "Weights only minus statistics only")):
+            rows.append(lab + " & " + " & ".join(cell(TD[(n, x, y)][k]) for n, _, _ in DATA) + "\\\\")
+        for t in ("stats", "weights", "terms", "full"):
+            rows.append(TOKLAB[t] + " minus no link tokens & " + " & ".join(cell(TD[(n, t, "nolinks")][k]) for n, _, _ in DATA) + "\\\\")
+        if k == 0: rows.append("\\addlinespace")
+    write("tab_d_tokens", rows)
+
+# ------------------------------------------------------------------ T. roles of the EASE weights (analysis made after the test runs)
+# The plan and the rule for reading the result were written into NOTES.md (Part 3, "Roles of the EASE weights") before the runs.
+ROL = [("sel-cos", "links chosen by cosine (the 16 largest), all six numbers, EASE bias"), ("sel-rand", "links chosen at random, all six numbers, EASE bias"),
+       ("bias-cos", "links chosen by the EASE weights, all six numbers, bias from the cosine"),
+       ("noweights", "statistics-only tokens, links chosen by cosine, bias from the cosine")]
+ROLLAB = {"sel-cos": "Links chosen by cosine", "sel-rand": "Links chosen at random", "bias-cos": "Bias from the cosine", "noweights": "No single EASE weight"}
+ROLSAY = {"sel-cos": ("the choice of the links by the EASE weights adds to a choice by cosine", "the choice of the links does not need the EASE weights"),
+          "sel-rand": ("it matters which links are read", "links drawn at random do as well"),
+          "bias-cos": ("the EASE weights between the candidates add to their cosine as attention bias", "the attention bias does not need the EASE weights"),
+          "noweights": ("LST needs single EASE weights in at least one of the three places", "LST needs single EASE weights in none of the three places")}
+ROLDESC = [("bias-cos", "nocc", "the variant without the attention bias"), ("sel-cos", "nolinks", "the variant without link tokens"), ("sel-rand", "nolinks", "the variant without link tokens"),
+           ("noweights", "stats", "statistics only of the token analysis"), ("noweights", "plain", "the plain list transformer"), ("noweights", "ftr", "Feature-MLP (fold seed 0)"),
+           ("noweights", "ease", "EASE")]
+roldir = os.path.join(RES, "roles")
+if "TK" in globals() and all(os.path.exists(os.path.join(roldir, f"lsr_role-{t}_{name}.npz")) for t, _ in ROL for name, _, _ in DATA):
+    say("\nT. ROLES OF THE EASE WEIGHTS, fold seed 0, test item (results/lsr/roles/lsr_role-<variant>_<name>.npz; exp/link_roles.py and exp/lsr_roles.py). For the same shortlists, "
+        "the links of a candidate are chosen by another rule or the attention bias comes from the cosine between the candidates; everything else is the frozen LST. "
+        "The reference is 'full' of block S (the frozen LST trained again on the same lists). Analysis made after the test runs.")
+    def units(d): return d[0] / d[1] if d[1] > 0 else 0.0
+    def pair(a, b, sel=None):
+        x, y = hit(a) - hit(b), gain(a) - gain(b)
+        return (mse(x), mse(y)) if sel is None else (mse(x[sel]), mse(y[sel]))
+    def vd(d): return "equal ranks" if d[0] == 0 and d[1] == 0 else verdict(*d)
+    def both(d): return f"HR@10 {d[0][0]:+.2f} (SE {d[0][1]:.2f}, {units(d[0]):+.1f} SE, {vd(d[0])}), NDCG@10 {d[1][0]:+.2f} (SE {d[1][1]:.2f}, {units(d[1]):+.1f} SE, {vd(d[1])})"
+    RK, RD = {}, {}
+    for name, key, label in DATA:
+        f = F[name]; say(f"  {label}"); full = TK[(name, "full")]
+        H = np.load(os.path.join(roldir, f"hist_{name}.npz")); assert np.array_equal(H["users"], f["users"]), name
+        long = H["m"] > 16; RD[(name, "long")] = long
+        lg = open(os.path.join(roldir, f"link_roles_{name}.log")).read()
+        g = re.search(r"^test: (\d+) lists; more than 16 history items in ([\d.]+)% of them, where the cosine rule keeps ([\d.]+) and the random rule ([\d.]+) of the 16 links", lg, re.M)
+        assert int(g.group(1)) == len(long) and abs(float(g.group(2)) - 100 * long.mean()) < 0.06, name
+        RD[(name, "kept")] = (float(g.group(3)), float(g.group(4)))
+        bad = re.findall(r"entries that differ from the cache: tokens (\d+), number of tokens (\d+), weights between candidates (\d+), user numbers (\d+)", lg)
+        assert len(bad) == 7 and all(int(v) == 0 for row in bad for v in row), name
+        say(f"    test users with more than 16 training items, the only ones for whom links are chosen: {int(long.sum())} of {len(long)} ({100 * long.mean():.1f}%); for them the cosine rule "
+            f"keeps {g.group(3)} and the random rule {g.group(4)} of the 16 links of the frozen rule on average; the seven worlds were formed again with 0 entries that differ from the cached lists")
+        for t, lab in ROL:
+            z = np.load(os.path.join(roldir, f"lsr_role-{t}_{name}.npz"))
+            assert np.array_equal(z["test_users"], f["users"]) and np.array_equal(z["test_ease"], f["ease"]), (name, t)
+            r = z["test_lsr"]; RK[(name, t)] = r; L = [lev(fn(r, 10)) for fn in (hit, gain)]; RD[(name, t, "lev")] = L; RD[(name, t)] = pair(full, r)
+            say(f"    {lab:72s} HR@10 {L[0]:.2f} NDCG@10 {L[1]:.2f}; full minus this variant: {both(RD[(name, t)])}")
+        ref = dict(nocc=V[name]["nocc"], nolinks=V[name]["nolinks"], plain=V[name]["plain"], ease=f["ease"], ftr=f["ftr"][0], stats=TK[(name, "stats")])
+        for t, o, what in ROLDESC:
+            RD[(name, t, o)] = pair(RK[(name, t)], ref[o]); say(f"    {t} minus {what}: {both(RD[(name, t, o)])}")
+        for t in ("sel-cos", "sel-rand"):
+            if long.sum() > 1:
+                RD[(name, t, "long")] = pair(full, RK[(name, t)], long); say(f"    among the {int(long.sum())} test users with more than 16 training items, full minus {t}: {both(RD[(name, t, 'long')])}")
+    # the rule written down before the runs (the rule of block S), applied to full minus each variant
+    ROUT = {}
+    for t, lab in ROL:
+        dd = [RD[(n, t)] for n, _, _ in DATA]
+        below_hr = sum(d[0][0] > 0 for d in dd); two_se = sum(d[k][1] > 0 and d[k][0] >= 2 * d[k][1] for d in dd for k in (0, 1))
+        within = sum(abs(d[k][0]) < 2 * d[k][1] or (d[k][0] == 0 and d[k][1] == 0) for d in dd for k in (0, 1)); other = sum(d[k][1] > 0 and d[k][0] <= -2 * d[k][1] for d in dd for k in (0, 1))
+        ROUT[t] = "a" if below_hr >= 4 and two_se >= 5 else "b" if within >= 8 and below_hr < 4 else "c"
+        outcome = {"a": "(a) " + ROLSAY[t][0], "b": "(b) " + ROLSAY[t][1], "c": "(c) undecided"}[ROUT[t]]
+        say(f"  rule fixed before the runs, on full minus {t}: the variant is below the full network in HR@10 on {below_hr} of 5 datasets; the difference is at least 2 SE in favor of the "
+            f"full network in {two_se} of the 10 cases (five datasets, two metrics), at least 2 SE in favor of the variant in {other}, within 2 SE in {within} of 10. Outcome: {outcome}")
+        ps = [randomization_p(hit(TK[(n, "full")]) - hit(RK[(n, t)])) for n, _, _ in DATA]; adj = holm(ps)
+        say(f"  full minus {t}, HR@10, randomization test: " + "; ".join(f"{lab_} p {p_:.2g} (Holm {a_:.2g})" for (_, _, lab_), p_, a_ in zip(DATA, ps, adj)))
+        say(f"  full minus {t}: HR@10 verdicts {[vd(d[0]) for d in dd]}, range {min(d[0][0] for d in dd):+.2f} to {max(d[0][0] for d in dd):+.2f}; NDCG@10 verdicts {[vd(d[1]) for d in dd]}, "
+            f"range {min(d[1][0] for d in dd):+.2f} to {max(d[1][0] for d in dd):+.2f}; size in units of its standard error: HR@10 {', '.join(f'{units(d[0]):+.2f}' for d in dd)}; "
+            f"NDCG@10 {', '.join(f'{units(d[1]):+.2f}' for d in dd)}; largest absolute value {max(abs(units(d[k])) for d in dd for k in (0, 1)):.2f}")
+    for t, o, what in ROLDESC:
+        dd = [RD[(n, t, o)] for n, _, _ in DATA]
+        say(f"  {t} minus {what}: HR@10 verdicts {[vd(d[0]) for d in dd]}, range {min(d[0][0] for d in dd):+.2f} to {max(d[0][0] for d in dd):+.2f}; NDCG@10 verdicts {[vd(d[1]) for d in dd]}, "
+            f"range {min(d[1][0] for d in dd):+.2f} to {max(d[1][0] for d in dd):+.2f}; cases of the ten with at least two standard errors: {sum(abs(d[k][0]) >= 2 * d[k][1] and d[k][1] > 0 for d in dd for k in (0, 1))}")
+    for t in ("sel-cos", "sel-rand"):
+        dd = [(lab_, RD[(n, t, "long")]) for n, _, lab_ in DATA if (n, t, "long") in RD]
+        say(f"  among the test users with more than 16 training items, full minus {t}: " + "; ".join(f"{lab_} HR@10 {d[0][0]:+.2f} (SE {d[0][1]:.2f}, {verdict(*d[0])}), NDCG@10 {d[1][0]:+.2f} (SE {d[1][1]:.2f}, {verdict(*d[1])})" for lab_, d in dd))
+    say("  share of the test users with more than 16 training items: " + "; ".join(f"{lab_} {100 * RD[(n, 'long')].mean():.1f}%" for n, _, lab_ in DATA)
+        + "; links of the frozen rule kept by the cosine rule: " + ", ".join(f"{RD[(n, 'kept')][0]:.2f}" for n, _, _ in DATA) + "; by the random rule: " + ", ".join(f"{RD[(n, 'kept')][1]:.2f}" for n, _, _ in DATA))
+    say("  outcomes by the rule: " + "; ".join(f"{t} ({ROUT[t]})" for t, _ in ROL))
+    # rows for the supplement: levels, then the paired differences
+    write("tab_roles", [ROLLAB[t] + " & " + " & ".join(f"{RD[(n, t, 'lev')][0]:.2f} & {RD[(n, t, 'lev')][1]:.2f}" for n, _, _ in DATA) + "\\\\" for t, _ in ROL]
+          + ["\\addlinespace", "LST, trained again (reference) & " + " & ".join(f"{TD[(n, 'full', 'lev')][0]:.2f} & {TD[(n, 'full', 'lev')][1]:.2f}" for n, _, _ in DATA) + "\\\\",
+             "Statistics only (token variant) & " + " & ".join(f"{TD[(n, 'stats', 'lev')][0]:.2f} & {TD[(n, 'stats', 'lev')][1]:.2f}" for n, _, _ in DATA) + "\\\\"]
+          + [lab + " & " + " & ".join(f"{LEV[(n, m)][0]:.2f} & {LEV[(n, m)][1]:.2f}" for n, _, _ in DATA) + "\\\\"
+             for m, lab in (("nocc", "No attention bias (run of the ablation)"), ("nolinks", "No link tokens (run of the ablation)"), ("plain", "Plain list transformer (run of the ablation)"))])
+    rows = []
+    for k, nm in ((0, "HR@10"), (1, "NDCG@10")):
+        rows.append(f"\\multicolumn{{6}}{{@{{}}l}}{{\\emph{{{nm}}}}}\\\\")
+        for t, _ in ROL:
+            rows.append("Reference minus " + ROLLAB[t][0].lower() + ROLLAB[t][1:] + " & " + " & ".join(cell(RD[(n, t)][k]) for n, _, _ in DATA) + "\\\\")
+        for t, o, lab in (("bias-cos", "nocc", "Bias from the cosine minus no attention bias"), ("sel-cos", "nolinks", "Links chosen by cosine minus no link tokens"),
+                          ("sel-rand", "nolinks", "Links chosen at random minus no link tokens"), ("noweights", "stats", "No single EASE weight minus statistics only"),
+                          ("noweights", "plain", "No single EASE weight minus plain list transformer"), ("noweights", "ftr", "No single EASE weight minus Feature-MLP"),
+                          ("noweights", "ease", "No single EASE weight minus EASE")):
+            rows.append(lab + " & " + " & ".join(cell(RD[(n, t, o)][k]) for n, _, _ in DATA) + "\\\\")
+        if k == 0: rows.append("\\addlinespace")
+    write("tab_d_roles", rows)
+    rows = []
+    for t in ("sel-cos", "sel-rand"):
+        for k, nm in ((0, "HR@10"), (1, "NDCG@10")):
+            rows.append("Reference minus " + ROLLAB[t][0].lower() + ROLLAB[t][1:] + ", " + nm + " & " + " & ".join(cell(RD[(n, t, "long")][k]) if (n, t, "long") in RD else "--" for n, _, _ in DATA) + "\\\\")
+    rows = ["Users with more than 16 training items (\\%) & " + " & ".join(f"{100 * RD[(n, 'long')].mean():.1f}" for n, _, _ in DATA) + "\\\\",
+            "Links of LST that the choice by cosine keeps (of 16) & " + " & ".join(f"{RD[(n, 'kept')][0]:.2f}" for n, _, _ in DATA) + "\\\\",
+            "Links of LST that the random choice keeps (of 16) & " + " & ".join(f"{RD[(n, 'kept')][1]:.2f}" for n, _, _ in DATA) + "\\\\", "\\addlinespace"] + rows
+    write("tab_roles_long", rows)
 
 open(os.path.join(OUT, "numbers.txt"), "w").write("\n".join(LINES) + "\n")
 print("\nwrote", OUT)

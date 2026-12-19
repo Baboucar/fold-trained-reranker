@@ -483,3 +483,236 @@ O. EXTENSION OF THE GRIDS AT THEIR EDGES (exp_ext/results/<tag>.json; rule of 18
   added runs that ended at a limit or gave no result: none
   SGL on Pinterest-20, test item: on the grid (contrastive weight 0.005) HR@10 7.14 NDCG@10 3.58, after the extension (0.002) HR@10 7.23 NDCG@10 3.64, change +0.09 and +0.05; LST s0 minus it, HR@10: +0.95 (SE 0.11, win) before, +0.86 (SE 0.11, win) after; NDCG@10: +0.52 (SE 0.06, win) before, +0.47 (SE 0.06, win) after; it minus EASE, HR@10: -0.66 (loss) before, -0.57 (loss) after
   verdicts of LST against a recommender that the extension changed: none
+
+P. ONE NETWORK OF LST AGAINST THE AVERAGE OF THREE, test item, HR@10 (line 'each network alone' of results/lsr/final/lsr_final_<name>_s<seed>.log, which prints two decimals; five fold seeds and three network seeds, so 15 networks per dataset; the ranks of the single networks were not saved)
+  MovieLens-1M: EASE 10.73; Feature-MLP 11.49; one network: mean 12.29, lowest 12.10, highest 12.47; average of three networks (mean over the fold seeds) 12.36; average of three minus one network +0.07; one network minus EASE +1.56; one network minus Feature-MLP +0.79; networks above the mean of Feature-MLP: 15 of 15; networks above EASE: 15 of 15
+  Amazon Beauty: EASE 7.85; Feature-MLP 8.25; one network: mean 8.43, lowest 8.35, highest 8.56; average of three networks (mean over the fold seeds) 8.46; average of three minus one network +0.03; one network minus EASE +0.58; one network minus Feature-MLP +0.18; networks above the mean of Feature-MLP: 15 of 15; networks above EASE: 15 of 15
+  Pinterest-20: EASE 7.80; Feature-MLP 7.88; one network: mean 8.06, lowest 8.00, highest 8.11; average of three networks (mean over the fold seeds) 8.09; average of three minus one network +0.04; one network minus EASE +0.26; one network minus Feature-MLP +0.18; networks above the mean of Feature-MLP: 15 of 15; networks above EASE: 15 of 15
+  Gowalla: EASE 18.37; Feature-MLP 19.47; one network: mean 20.58, lowest 20.44, highest 20.68; average of three networks (mean over the fold seeds) 20.66; average of three minus one network +0.09; one network minus EASE +2.21; one network minus Feature-MLP +1.10; networks above the mean of Feature-MLP: 15 of 15; networks above EASE: 15 of 15
+  Yelp2018: EASE 7.26; Feature-MLP 7.70; one network: mean 7.94, lowest 7.89, highest 8.00; average of three networks (mean over the fold seeds) 7.99; average of three minus one network +0.04; one network minus EASE +0.68; one network minus Feature-MLP +0.24; networks above the mean of Feature-MLP: 15 of 15; networks above EASE: 15 of 15
+  average of three minus one network, range over the datasets: +0.03 to +0.09; networks per dataset: 15; networks in all: 75
+
+Q. SAMPLED PROTOCOL: users whose test item is also among its own 99 sampled items (data/<name>.test.negative); this copy is not counted when the item is ranked (exp/fold_head.py, evaluate, drop_dup)
+  MovieLens-1M: 156 of 6040 users
+  Amazon Beauty: 0 of 22363 users
+  Pinterest-20: 559 of 55187 users
+  Gowalla: 0 of 29858 users
+  Yelp2018: 0 of 31668 users
+
+R. THE TWO NEW INPUTS ALONE AND TOGETHER, fold seed 0, test item, from the saved ranks of the ablation variants (results/lsr/compare) and of LST (results/lsr/final, fold seed 0). Plain: the list transformer without link tokens and without the bias. Computed after the test runs.
+  MovieLens-1M
+    Link tokens added to the plain list transformer: HR@10 +0.58 (SE 0.24, win), NDCG@10 +0.39 (SE 0.12, win)
+    Attention bias added to the plain list transformer: HR@10 +0.40 (SE 0.19, win), NDCG@10 +0.32 (SE 0.10, win)
+    Link tokens added to the transformer with the bias: HR@10 +0.68 (SE 0.24, win), NDCG@10 +0.46 (SE 0.12, win)
+    Attention bias added to the transformer with link tokens: HR@10 +0.50 (SE 0.19, win), NDCG@10 +0.39 (SE 0.10, win)
+    Both added (LST minus the plain list transformer): HR@10 +1.08 (SE 0.26, win), NDCG@10 +0.78 (SE 0.14, win)
+    interaction (gain from both minus the sum of the two single gains): HR@10 +0.10 (SE 0.23, tie), NDCG@10 +0.07 (SE 0.11, tie)
+  Amazon Beauty
+    Link tokens added to the plain list transformer: HR@10 +0.15 (SE 0.07, win), NDCG@10 +0.14 (SE 0.03, win)
+    Attention bias added to the plain list transformer: HR@10 +0.07 (SE 0.05, tie), NDCG@10 +0.09 (SE 0.02, win)
+    Link tokens added to the transformer with the bias: HR@10 +0.13 (SE 0.07, tie), NDCG@10 +0.10 (SE 0.03, win)
+    Attention bias added to the transformer with link tokens: HR@10 +0.04 (SE 0.05, tie), NDCG@10 +0.04 (SE 0.02, win)
+    Both added (LST minus the plain list transformer): HR@10 +0.19 (SE 0.07, win), NDCG@10 +0.19 (SE 0.03, win)
+    interaction (gain from both minus the sum of the two single gains): HR@10 -0.03 (SE 0.06, tie), NDCG@10 -0.04 (SE 0.03, tie)
+  Pinterest-20
+    Link tokens added to the plain list transformer: HR@10 +0.07 (SE 0.05, tie), NDCG@10 +0.02 (SE 0.02, tie)
+    Attention bias added to the plain list transformer: HR@10 +0.00 (SE 0.05, tie), NDCG@10 +0.00 (SE 0.02, tie)
+    Link tokens added to the transformer with the bias: HR@10 +0.18 (SE 0.05, win), NDCG@10 +0.06 (SE 0.02, win)
+    Attention bias added to the transformer with link tokens: HR@10 +0.10 (SE 0.05, win), NDCG@10 +0.05 (SE 0.02, win)
+    Both added (LST minus the plain list transformer): HR@10 +0.18 (SE 0.06, win), NDCG@10 +0.07 (SE 0.02, win)
+    interaction (gain from both minus the sum of the two single gains): HR@10 +0.10 (SE 0.06, tie), NDCG@10 +0.04 (SE 0.02, tie)
+  Gowalla
+    Link tokens added to the plain list transformer: HR@10 +0.89 (SE 0.12, win), NDCG@10 +0.72 (SE 0.06, win)
+    Attention bias added to the plain list transformer: HR@10 +0.32 (SE 0.10, win), NDCG@10 +0.23 (SE 0.04, win)
+    Link tokens added to the transformer with the bias: HR@10 +0.69 (SE 0.11, win), NDCG@10 +0.64 (SE 0.06, win)
+    Attention bias added to the transformer with link tokens: HR@10 +0.12 (SE 0.09, tie), NDCG@10 +0.14 (SE 0.04, win)
+    Both added (LST minus the plain list transformer): HR@10 +1.01 (SE 0.12, win), NDCG@10 +0.86 (SE 0.06, win)
+    interaction (gain from both minus the sum of the two single gains): HR@10 -0.20 (SE 0.12, tie), NDCG@10 -0.08 (SE 0.05, tie)
+  Yelp2018
+    Link tokens added to the plain list transformer: HR@10 +0.12 (SE 0.08, tie), NDCG@10 +0.07 (SE 0.04, tie)
+    Attention bias added to the plain list transformer: HR@10 +0.05 (SE 0.06, tie), NDCG@10 +0.05 (SE 0.02, tie)
+    Link tokens added to the transformer with the bias: HR@10 +0.21 (SE 0.08, win), NDCG@10 +0.10 (SE 0.04, win)
+    Attention bias added to the transformer with link tokens: HR@10 +0.14 (SE 0.06, win), NDCG@10 +0.08 (SE 0.02, win)
+    Both added (LST minus the plain list transformer): HR@10 +0.26 (SE 0.08, win), NDCG@10 +0.15 (SE 0.04, win)
+    interaction (gain from both minus the sum of the two single gains): HR@10 +0.09 (SE 0.08, tie), NDCG@10 +0.03 (SE 0.03, tie)
+  Link tokens added to the plain list transformer: HR@10 wins on 3 of 5 datasets (MovieLens-1M, Amazon Beauty, Gowalla), verdicts ['win', 'win', 'tie', 'win', 'tie'], range +0.07 to +0.89, range of the wins +0.15 to +0.89; NDCG@10 wins on 3 of 5, verdicts ['win', 'win', 'tie', 'win', 'tie']
+  Attention bias added to the plain list transformer: HR@10 wins on 2 of 5 datasets (MovieLens-1M, Gowalla), verdicts ['win', 'tie', 'tie', 'win', 'tie'], range +0.00 to +0.40, range of the wins +0.32 to +0.40; NDCG@10 wins on 3 of 5, verdicts ['win', 'win', 'tie', 'win', 'tie']
+  Link tokens added to the transformer with the bias: HR@10 wins on 4 of 5 datasets (MovieLens-1M, Pinterest-20, Gowalla, Yelp2018), verdicts ['win', 'tie', 'win', 'win', 'win'], range +0.13 to +0.69, range of the wins +0.18 to +0.69; NDCG@10 wins on 5 of 5, verdicts ['win', 'win', 'win', 'win', 'win']
+  Attention bias added to the transformer with link tokens: HR@10 wins on 3 of 5 datasets (MovieLens-1M, Pinterest-20, Yelp2018), verdicts ['win', 'tie', 'win', 'tie', 'win'], range +0.04 to +0.50, range of the wins +0.10 to +0.50; NDCG@10 wins on 5 of 5, verdicts ['win', 'win', 'win', 'win', 'win']
+  Both added (LST minus the plain list transformer): HR@10 wins on 5 of 5 datasets (MovieLens-1M, Amazon Beauty, Pinterest-20, Gowalla, Yelp2018), verdicts ['win', 'win', 'win', 'win', 'win'], range +0.18 to +1.08, range of the wins +0.18 to +1.08; NDCG@10 wins on 5 of 5, verdicts ['win', 'win', 'win', 'win', 'win']
+  interaction: HR@10 verdicts ['tie', 'tie', 'tie', 'tie', 'tie'], range -0.20 to +0.10; NDCG@10 verdicts ['tie', 'tie', 'tie', 'tie', 'tie']
+
+S. TOKEN CHANNELS, fold seed 0, test item (results/lsr/tokens/lsr_tok-<variant>_<name>.npz; exp/lsr_tokens.py). The numbers of a token that a variant leaves out are set to zero after standardization, in training and in scoring; everything else is the frozen LST. Analysis made after the test runs.
+  MovieLens-1M
+    all six numbers (trained again)                      HR@10 12.30 NDCG@10 6.52; minus the variant without link tokens: HR@10 +0.48 (SE 0.24, win), NDCG@10 +0.37 (SE 0.11, win); minus EASE: HR@10 +1.57 (SE 0.33, win); minus Feature-MLP (fold seed 0): HR@10 +0.56 (SE 0.28, win), NDCG@10 +0.52 (SE 0.15, win)
+    weights only (forward, reverse, relative size)       HR@10 12.00 NDCG@10 6.24; minus the variant without link tokens: HR@10 +0.18 (SE 0.15, tie), NDCG@10 +0.09 (SE 0.06, tie); minus EASE: HR@10 +1.27 (SE 0.30, win); minus Feature-MLP (fold seed 0): HR@10 +0.26 (SE 0.24, tie), NDCG@10 +0.25 (SE 0.12, win)
+    terms only (forward weight, relative size)           HR@10 11.95 NDCG@10 6.25; minus the variant without link tokens: HR@10 +0.13 (SE 0.13, tie), NDCG@10 +0.10 (SE 0.05, tie); minus EASE: HR@10 +1.23 (SE 0.30, win); minus Feature-MLP (fold seed 0): HR@10 +0.22 (SE 0.23, tie), NDCG@10 +0.26 (SE 0.12, win)
+    statistics only (co-occurrence, cosine, popularity)  HR@10 12.27 NDCG@10 6.43; minus the variant without link tokens: HR@10 +0.45 (SE 0.23, tie), NDCG@10 +0.28 (SE 0.11, win); minus EASE: HR@10 +1.54 (SE 0.33, win); minus Feature-MLP (fold seed 0): HR@10 +0.53 (SE 0.26, win), NDCG@10 +0.44 (SE 0.14, win)
+    full minus stats: HR@10 +0.03 (SE 0.18, +0.2 SE, tie), NDCG@10 +0.08 (SE 0.09, +1.0 SE, tie)
+    full minus weights: HR@10 +0.30 (SE 0.24, +1.2 SE, tie), NDCG@10 +0.28 (SE 0.11, +2.5 SE, win)
+    full minus terms: HR@10 +0.35 (SE 0.24, +1.4 SE, tie), NDCG@10 +0.27 (SE 0.11, +2.4 SE, win)
+    weights minus stats: HR@10 -0.26 (SE 0.24, -1.1 SE, tie), NDCG@10 -0.19 (SE 0.11, -1.7 SE, tie)
+    weights minus terms: HR@10 +0.05 (SE 0.11, +0.5 SE, tie), NDCG@10 -0.01 (SE 0.04, -0.2 SE, tie)
+    full (trained again for this analysis) minus LST of the final run, fold seed 0: HR@10 -0.20 (SE 0.11, tie), NDCG@10 -0.09 (SE 0.05, tie); the rank differs for 1010 of 6040 users
+  Amazon Beauty
+    all six numbers (trained again)                      HR@10 8.48 NDCG@10 4.99; minus the variant without link tokens: HR@10 +0.15 (SE 0.07, win), NDCG@10 +0.12 (SE 0.03, win); minus EASE: HR@10 +0.63 (SE 0.09, win); minus Feature-MLP (fold seed 0): HR@10 +0.26 (SE 0.08, win), NDCG@10 +0.24 (SE 0.04, win)
+    weights only (forward, reverse, relative size)       HR@10 8.41 NDCG@10 4.95; minus the variant without link tokens: HR@10 +0.08 (SE 0.06, tie), NDCG@10 +0.08 (SE 0.03, win); minus EASE: HR@10 +0.56 (SE 0.09, win); minus Feature-MLP (fold seed 0): HR@10 +0.20 (SE 0.08, win), NDCG@10 +0.20 (SE 0.04, win)
+    terms only (forward weight, relative size)           HR@10 8.31 NDCG@10 4.87; minus the variant without link tokens: HR@10 -0.01 (SE 0.04, tie), NDCG@10 -0.00 (SE 0.02, tie); minus EASE: HR@10 +0.47 (SE 0.08, win); minus Feature-MLP (fold seed 0): HR@10 +0.10 (SE 0.07, tie), NDCG@10 +0.11 (SE 0.03, win)
+    statistics only (co-occurrence, cosine, popularity)  HR@10 8.45 NDCG@10 4.99; minus the variant without link tokens: HR@10 +0.12 (SE 0.06, tie), NDCG@10 +0.12 (SE 0.03, win); minus EASE: HR@10 +0.60 (SE 0.09, win); minus Feature-MLP (fold seed 0): HR@10 +0.23 (SE 0.08, win), NDCG@10 +0.23 (SE 0.04, win)
+    full minus stats: HR@10 +0.03 (SE 0.05, +0.7 SE, tie), NDCG@10 +0.00 (SE 0.02, +0.1 SE, tie)
+    full minus weights: HR@10 +0.07 (SE 0.05, +1.3 SE, tie), NDCG@10 +0.04 (SE 0.02, +1.6 SE, tie)
+    full minus terms: HR@10 +0.17 (SE 0.06, +2.6 SE, win), NDCG@10 +0.12 (SE 0.03, +4.2 SE, win)
+    weights minus stats: HR@10 -0.04 (SE 0.06, -0.6 SE, tie), NDCG@10 -0.04 (SE 0.03, -1.4 SE, tie)
+    weights minus terms: HR@10 +0.10 (SE 0.05, +1.9 SE, tie), NDCG@10 +0.08 (SE 0.02, +3.8 SE, win)
+    full (trained again for this analysis) minus LST of the final run, fold seed 0: HR@10 +0.03 (SE 0.03, tie), NDCG@10 +0.02 (SE 0.01, tie); the rank differs for 1066 of 22363 users
+  Pinterest-20
+    all six numbers (trained again)                      HR@10 8.07 NDCG@10 4.10; minus the variant without link tokens: HR@10 +0.15 (SE 0.05, win), NDCG@10 +0.06 (SE 0.02, win); minus EASE: HR@10 +0.27 (SE 0.07, win); minus Feature-MLP (fold seed 0): HR@10 +0.17 (SE 0.06, win), NDCG@10 +0.10 (SE 0.03, win)
+    weights only (forward, reverse, relative size)       HR@10 8.02 NDCG@10 4.06; minus the variant without link tokens: HR@10 +0.11 (SE 0.04, win), NDCG@10 +0.02 (SE 0.01, tie); minus EASE: HR@10 +0.22 (SE 0.06, win); minus Feature-MLP (fold seed 0): HR@10 +0.12 (SE 0.06, win), NDCG@10 +0.06 (SE 0.02, win)
+    terms only (forward weight, relative size)           HR@10 7.97 NDCG@10 4.05; minus the variant without link tokens: HR@10 +0.05 (SE 0.03, tie), NDCG@10 +0.01 (SE 0.01, tie); minus EASE: HR@10 +0.17 (SE 0.06, win); minus Feature-MLP (fold seed 0): HR@10 +0.07 (SE 0.06, tie), NDCG@10 +0.04 (SE 0.02, tie)
+    statistics only (co-occurrence, cosine, popularity)  HR@10 8.09 NDCG@10 4.10; minus the variant without link tokens: HR@10 +0.18 (SE 0.05, win), NDCG@10 +0.06 (SE 0.02, win); minus EASE: HR@10 +0.29 (SE 0.07, win); minus Feature-MLP (fold seed 0): HR@10 +0.20 (SE 0.06, win), NDCG@10 +0.10 (SE 0.03, win)
+    full minus stats: HR@10 -0.03 (SE 0.04, -0.7 SE, tie), NDCG@10 +0.00 (SE 0.01, +0.0 SE, tie)
+    full minus weights: HR@10 +0.05 (SE 0.05, +1.0 SE, tie), NDCG@10 +0.04 (SE 0.02, +2.1 SE, win)
+    full minus terms: HR@10 +0.10 (SE 0.05, +1.9 SE, tie), NDCG@10 +0.06 (SE 0.02, +2.7 SE, win)
+    weights minus stats: HR@10 -0.07 (SE 0.05, -1.5 SE, tie), NDCG@10 -0.04 (SE 0.02, -2.1 SE, loss)
+    weights minus terms: HR@10 +0.05 (SE 0.03, +1.6 SE, tie), NDCG@10 +0.02 (SE 0.01, +1.3 SE, tie)
+    full (trained again for this analysis) minus LST of the final run, fold seed 0: HR@10 -0.02 (SE 0.02, tie), NDCG@10 +0.00 (SE 0.01, tie); the rank differs for 5748 of 55187 users
+  Gowalla
+    all six numbers (trained again)                      HR@10 20.66 NDCG@10 12.46; minus the variant without link tokens: HR@10 +0.78 (SE 0.11, win), NDCG@10 +0.66 (SE 0.06, win); minus EASE: HR@10 +2.29 (SE 0.14, win); minus Feature-MLP (fold seed 0): HR@10 +1.18 (SE 0.13, win), NDCG@10 +0.96 (SE 0.07, win)
+    weights only (forward, reverse, relative size)       HR@10 20.17 NDCG@10 12.02; minus the variant without link tokens: HR@10 +0.28 (SE 0.09, win), NDCG@10 +0.22 (SE 0.04, win); minus EASE: HR@10 +1.80 (SE 0.14, win); minus Feature-MLP (fold seed 0): HR@10 +0.68 (SE 0.11, win), NDCG@10 +0.52 (SE 0.05, win)
+    terms only (forward weight, relative size)           HR@10 19.91 NDCG@10 11.85; minus the variant without link tokens: HR@10 +0.03 (SE 0.07, tie), NDCG@10 +0.05 (SE 0.03, tie); minus EASE: HR@10 +1.55 (SE 0.13, win); minus Feature-MLP (fold seed 0): HR@10 +0.43 (SE 0.10, win), NDCG@10 +0.35 (SE 0.05, win)
+    statistics only (co-occurrence, cosine, popularity)  HR@10 20.59 NDCG@10 12.43; minus the variant without link tokens: HR@10 +0.71 (SE 0.11, win), NDCG@10 +0.63 (SE 0.06, win); minus EASE: HR@10 +2.22 (SE 0.14, win); minus Feature-MLP (fold seed 0): HR@10 +1.11 (SE 0.12, win), NDCG@10 +0.93 (SE 0.07, win)
+    full minus stats: HR@10 +0.07 (SE 0.08, +0.9 SE, tie), NDCG@10 +0.03 (SE 0.04, +0.9 SE, tie)
+    full minus weights: HR@10 +0.49 (SE 0.10, +4.8 SE, win), NDCG@10 +0.44 (SE 0.05, +8.4 SE, win)
+    full minus terms: HR@10 +0.74 (SE 0.11, +6.8 SE, win), NDCG@10 +0.61 (SE 0.06, +10.5 SE, win)
+    weights minus stats: HR@10 -0.43 (SE 0.10, -4.2 SE, loss), NDCG@10 -0.41 (SE 0.05, -7.8 SE, loss)
+    weights minus terms: HR@10 +0.25 (SE 0.08, +3.0 SE, win), NDCG@10 +0.17 (SE 0.04, +4.3 SE, win)
+    full (trained again for this analysis) minus LST of the final run, fold seed 0: HR@10 +0.09 (SE 0.05, tie), NDCG@10 +0.02 (SE 0.02, tie); the rank differs for 4470 of 29858 users
+  Yelp2018
+    all six numbers (trained again)                      HR@10 7.98 NDCG@10 4.20; minus the variant without link tokens: HR@10 +0.21 (SE 0.08, win), NDCG@10 +0.10 (SE 0.04, win); minus EASE: HR@10 +0.72 (SE 0.10, win); minus Feature-MLP (fold seed 0): HR@10 +0.27 (SE 0.08, win), NDCG@10 +0.15 (SE 0.04, win)
+    weights only (forward, reverse, relative size)       HR@10 7.84 NDCG@10 4.12; minus the variant without link tokens: HR@10 +0.07 (SE 0.06, tie), NDCG@10 +0.02 (SE 0.03, tie); minus EASE: HR@10 +0.58 (SE 0.10, win); minus Feature-MLP (fold seed 0): HR@10 +0.13 (SE 0.08, tie), NDCG@10 +0.07 (SE 0.03, win)
+    terms only (forward weight, relative size)           HR@10 7.76 NDCG@10 4.09; minus the variant without link tokens: HR@10 -0.01 (SE 0.04, tie), NDCG@10 -0.01 (SE 0.02, tie); minus EASE: HR@10 +0.50 (SE 0.09, win); minus Feature-MLP (fold seed 0): HR@10 +0.05 (SE 0.07, tie), NDCG@10 +0.04 (SE 0.03, tie)
+    statistics only (co-occurrence, cosine, popularity)  HR@10 7.96 NDCG@10 4.19; minus the variant without link tokens: HR@10 +0.19 (SE 0.07, win), NDCG@10 +0.09 (SE 0.03, win); minus EASE: HR@10 +0.70 (SE 0.10, win); minus Feature-MLP (fold seed 0): HR@10 +0.25 (SE 0.08, win), NDCG@10 +0.14 (SE 0.04, win)
+    full minus stats: HR@10 +0.02 (SE 0.06, +0.4 SE, tie), NDCG@10 +0.01 (SE 0.02, +0.5 SE, tie)
+    full minus weights: HR@10 +0.14 (SE 0.07, +2.2 SE, win), NDCG@10 +0.08 (SE 0.03, +2.8 SE, win)
+    full minus terms: HR@10 +0.22 (SE 0.08, +2.9 SE, win), NDCG@10 +0.11 (SE 0.03, +3.2 SE, win)
+    weights minus stats: HR@10 -0.12 (SE 0.07, -1.7 SE, tie), NDCG@10 -0.07 (SE 0.03, -2.3 SE, loss)
+    weights minus terms: HR@10 +0.08 (SE 0.06, +1.3 SE, tie), NDCG@10 +0.03 (SE 0.03, +1.2 SE, tie)
+    full (trained again for this analysis) minus LST of the final run, fold seed 0: the rank of the test item is the same for every user
+  rule fixed before the runs, on full minus stats: statistics only is below the full network in HR@10 on 4 of 5 datasets; the difference is at least 2 SE in favor of the full network in 0 of the 10 cases (five datasets, two metrics); within 2 SE in 10 of 10. Outcome: (c) undecided
+  full minus stats, HR@10, randomization test: MovieLens-1M p 0.93 (Holm 1); Amazon Beauty p 0.57 (Holm 1); Pinterest-20 p 0.52 (Holm 1); Gowalla p 0.42 (Holm 1); Yelp2018 p 0.74 (Holm 1)
+  full minus weights: HR@10 positive on 5 of 5 datasets, verdicts ['tie', 'tie', 'tie', 'win', 'win']; NDCG@10 verdicts ['win', 'tie', 'win', 'win', 'win']; HR@10 range +0.05 to +0.49
+  full minus terms: HR@10 positive on 5 of 5 datasets, verdicts ['tie', 'win', 'tie', 'win', 'win']; NDCG@10 verdicts ['win', 'win', 'win', 'win', 'win']; HR@10 range +0.10 to +0.74
+  weights minus stats: HR@10 positive on 0 of 5 datasets, verdicts ['tie', 'tie', 'tie', 'loss', 'tie']; NDCG@10 verdicts ['tie', 'tie', 'loss', 'loss', 'loss']; HR@10 range -0.43 to -0.04
+  weights minus terms: HR@10 positive on 5 of 5 datasets, verdicts ['tie', 'tie', 'tie', 'win', 'tie']; NDCG@10 verdicts ['tie', 'win', 'tie', 'win', 'tie']; HR@10 range +0.05 to +0.25
+  full minus stats: HR@10 verdicts ['tie', 'tie', 'tie', 'tie', 'tie']; NDCG@10 verdicts ['tie', 'tie', 'tie', 'tie', 'tie']; HR@10 range -0.03 to +0.07; NDCG@10 range +0.00 to +0.08
+  full minus stats, size in units of its standard error: HR@10 +0.18, +0.67, -0.69, +0.85, +0.38; NDCG@10 +0.96, +0.14, +0.03, +0.90, +0.50; largest absolute value 0.96
+  cases of the ten (five datasets, two metrics) with a difference of at least two standard errors: full minus stats 0; full minus weights 6; full minus terms 8; weights minus stats 4; weights minus terms 3; full minus the variant without link tokens 10; weights minus the variant without link tokens 4; terms minus the variant without link tokens 0; stats minus the variant without link tokens 8
+  full minus the variant without link tokens: HR@10 verdicts ['win', 'win', 'win', 'win', 'win'], range +0.15 to +0.78; NDCG@10 verdicts ['win', 'win', 'win', 'win', 'win'], range +0.06 to +0.66
+  full minus Feature-MLP (fold seed 0): HR@10 verdicts ['win', 'win', 'win', 'win', 'win'], range +0.17 to +1.18
+  weights minus the variant without link tokens: HR@10 verdicts ['tie', 'tie', 'win', 'win', 'tie'], range +0.07 to +0.28; NDCG@10 verdicts ['tie', 'win', 'tie', 'win', 'tie'], range +0.02 to +0.22
+  weights minus Feature-MLP (fold seed 0): HR@10 verdicts ['tie', 'win', 'win', 'win', 'tie'], range +0.12 to +0.68
+  terms minus the variant without link tokens: HR@10 verdicts ['tie', 'tie', 'tie', 'tie', 'tie'], range -0.01 to +0.13; NDCG@10 verdicts ['tie', 'tie', 'tie', 'tie', 'tie'], range -0.01 to +0.10
+  terms minus Feature-MLP (fold seed 0): HR@10 verdicts ['tie', 'tie', 'tie', 'win', 'tie'], range +0.05 to +0.43
+  stats minus the variant without link tokens: HR@10 verdicts ['tie', 'tie', 'win', 'win', 'win'], range +0.12 to +0.71; NDCG@10 verdicts ['win', 'win', 'win', 'win', 'win'], range +0.06 to +0.63
+  stats minus Feature-MLP (fold seed 0): HR@10 verdicts ['win', 'win', 'win', 'win', 'win'], range +0.20 to +1.11
+  full (trained again) minus LST of the final run: HR@10 -0.20, +0.03, -0.02, +0.09, +0.00; largest absolute value 0.20; verdicts ['tie', 'tie', 'tie', 'tie', 'equal ranks']; NDCG@10 -0.09, +0.02, +0.00, +0.02, +0.00; largest absolute value 0.09
+
+T. ROLES OF THE EASE WEIGHTS, fold seed 0, test item (results/lsr/roles/lsr_role-<variant>_<name>.npz; exp/link_roles.py and exp/lsr_roles.py). For the same shortlists, the links of a candidate are chosen by another rule or the attention bias comes from the cosine between the candidates; everything else is the frozen LST. The reference is 'full' of block S (the frozen LST trained again on the same lists). Analysis made after the test runs.
+  MovieLens-1M
+    test users with more than 16 training items, the only ones for whom links are chosen: 6040 of 6040 (100.0%); for them the cosine rule keeps 9.42 and the random rule 4.12 of the 16 links of the frozen rule on average; the seven worlds were formed again with 0 entries that differ from the cached lists
+    links chosen by cosine (the 16 largest), all six numbers, EASE bias      HR@10 12.55 NDCG@10 6.72; full minus this variant: HR@10 -0.25 (SE 0.21, -1.2 SE, tie), NDCG@10 -0.20 (SE 0.10, -2.0 SE, loss)
+    links chosen at random, all six numbers, EASE bias                       HR@10 12.09 NDCG@10 6.25; full minus this variant: HR@10 +0.22 (SE 0.22, +1.0 SE, tie), NDCG@10 +0.26 (SE 0.11, +2.4 SE, win)
+    links chosen by the EASE weights, all six numbers, bias from the cosine  HR@10 12.24 NDCG@10 6.52; full minus this variant: HR@10 +0.07 (SE 0.21, +0.3 SE, tie), NDCG@10 -0.00 (SE 0.10, -0.0 SE, tie)
+    statistics-only tokens, links chosen by cosine, bias from the cosine     HR@10 12.00 NDCG@10 6.43; full minus this variant: HR@10 +0.30 (SE 0.24, +1.2 SE, tie), NDCG@10 +0.09 (SE 0.12, +0.7 SE, tie)
+    bias-cos minus the variant without the attention bias: HR@10 +0.23 (SE 0.22, +1.0 SE, tie), NDCG@10 +0.30 (SE 0.11, +2.8 SE, win)
+    sel-cos minus the variant without link tokens: HR@10 +0.73 (SE 0.23, +3.2 SE, win), NDCG@10 +0.57 (SE 0.11, +5.1 SE, win)
+    sel-rand minus the variant without link tokens: HR@10 +0.26 (SE 0.19, +1.4 SE, tie), NDCG@10 +0.11 (SE 0.09, +1.2 SE, tie)
+    noweights minus statistics only of the token analysis: HR@10 -0.26 (SE 0.24, -1.1 SE, tie), NDCG@10 -0.00 (SE 0.12, -0.0 SE, tie)
+    noweights minus the plain list transformer: HR@10 +0.58 (SE 0.26, +2.3 SE, win), NDCG@10 +0.60 (SE 0.14, +4.4 SE, win)
+    noweights minus Feature-MLP (fold seed 0): HR@10 +0.26 (SE 0.27, +1.0 SE, tie), NDCG@10 +0.44 (SE 0.15, +3.0 SE, win)
+    noweights minus EASE: HR@10 +1.27 (SE 0.33, +3.8 SE, win), NDCG@10 +1.07 (SE 0.19, +5.6 SE, win)
+    among the 6040 test users with more than 16 training items, full minus sel-cos: HR@10 -0.25 (SE 0.21, -1.2 SE, tie), NDCG@10 -0.20 (SE 0.10, -2.0 SE, loss)
+    among the 6040 test users with more than 16 training items, full minus sel-rand: HR@10 +0.22 (SE 0.22, +1.0 SE, tie), NDCG@10 +0.26 (SE 0.11, +2.4 SE, win)
+  Amazon Beauty
+    test users with more than 16 training items, the only ones for whom links are chosen: 1366 of 22363 (6.1%); for them the cosine rule keeps 12.30 and the random rule 10.16 of the 16 links of the frozen rule on average; the seven worlds were formed again with 0 entries that differ from the cached lists
+    links chosen by cosine (the 16 largest), all six numbers, EASE bias      HR@10 8.47 NDCG@10 5.00; full minus this variant: HR@10 +0.01 (SE 0.03, +0.3 SE, tie), NDCG@10 -0.01 (SE 0.01, -0.7 SE, tie)
+    links chosen at random, all six numbers, EASE bias                       HR@10 8.43 NDCG@10 4.96; full minus this variant: HR@10 +0.04 (SE 0.03, +1.4 SE, tie), NDCG@10 +0.03 (SE 0.02, +2.1 SE, win)
+    links chosen by the EASE weights, all six numbers, bias from the cosine  HR@10 8.45 NDCG@10 4.97; full minus this variant: HR@10 +0.03 (SE 0.05, +0.6 SE, tie), NDCG@10 +0.02 (SE 0.02, +1.1 SE, tie)
+    statistics-only tokens, links chosen by cosine, bias from the cosine     HR@10 8.42 NDCG@10 4.97; full minus this variant: HR@10 +0.06 (SE 0.05, +1.2 SE, tie), NDCG@10 +0.02 (SE 0.02, +0.8 SE, tie)
+    bias-cos minus the variant without the attention bias: HR@10 +0.04 (SE 0.04, +1.0 SE, tie), NDCG@10 +0.04 (SE 0.02, +2.6 SE, win)
+    sel-cos minus the variant without link tokens: HR@10 +0.14 (SE 0.07, +2.2 SE, win), NDCG@10 +0.13 (SE 0.03, +4.2 SE, win)
+    sel-rand minus the variant without link tokens: HR@10 +0.11 (SE 0.06, +1.7 SE, tie), NDCG@10 +0.09 (SE 0.03, +3.2 SE, win)
+    noweights minus statistics only of the token analysis: HR@10 -0.03 (SE 0.04, -0.7 SE, tie), NDCG@10 -0.02 (SE 0.02, -0.8 SE, tie)
+    noweights minus the plain list transformer: HR@10 +0.16 (SE 0.07, +2.3 SE, win), NDCG@10 +0.19 (SE 0.03, +6.2 SE, win)
+    noweights minus Feature-MLP (fold seed 0): HR@10 +0.20 (SE 0.08, +2.7 SE, win), NDCG@10 +0.22 (SE 0.04, +5.9 SE, win)
+    noweights minus EASE: HR@10 +0.57 (SE 0.08, +6.7 SE, win), NDCG@10 +0.43 (SE 0.05, +9.4 SE, win)
+    among the 1366 test users with more than 16 training items, full minus sel-cos: HR@10 -0.15 (SE 0.15, -1.0 SE, tie), NDCG@10 -0.11 (SE 0.08, -1.3 SE, tie)
+    among the 1366 test users with more than 16 training items, full minus sel-rand: HR@10 -0.29 (SE 0.25, -1.2 SE, tie), NDCG@10 -0.02 (SE 0.14, -0.1 SE, tie)
+  Pinterest-20
+    test users with more than 16 training items, the only ones for whom links are chosen: 54237 of 55187 (98.3%); for them the cosine rule keeps 12.68 and the random rule 11.08 of the 16 links of the frozen rule on average; the seven worlds were formed again with 0 entries that differ from the cached lists
+    links chosen by cosine (the 16 largest), all six numbers, EASE bias      HR@10 8.07 NDCG@10 4.09; full minus this variant: HR@10 +0.00 (SE 0.04, +0.0 SE, tie), NDCG@10 +0.02 (SE 0.01, +1.2 SE, tie)
+    links chosen at random, all six numbers, EASE bias                       HR@10 8.00 NDCG@10 4.08; full minus this variant: HR@10 +0.07 (SE 0.04, +1.6 SE, tie), NDCG@10 +0.02 (SE 0.02, +1.4 SE, tie)
+    links chosen by the EASE weights, all six numbers, bias from the cosine  HR@10 8.09 NDCG@10 4.10; full minus this variant: HR@10 -0.02 (SE 0.04, -0.5 SE, tie), NDCG@10 +0.00 (SE 0.02, +0.3 SE, tie)
+    statistics-only tokens, links chosen by cosine, bias from the cosine     HR@10 8.05 NDCG@10 4.08; full minus this variant: HR@10 +0.02 (SE 0.05, +0.4 SE, tie), NDCG@10 +0.02 (SE 0.02, +1.3 SE, tie)
+    bias-cos minus the variant without the attention bias: HR@10 +0.10 (SE 0.05, +2.0 SE, win), NDCG@10 +0.04 (SE 0.02, +2.1 SE, win)
+    sel-cos minus the variant without link tokens: HR@10 +0.15 (SE 0.05, +3.0 SE, win), NDCG@10 +0.05 (SE 0.02, +2.3 SE, win)
+    sel-rand minus the variant without link tokens: HR@10 +0.09 (SE 0.05, +1.7 SE, tie), NDCG@10 +0.04 (SE 0.02, +2.1 SE, win)
+    noweights minus statistics only of the token analysis: HR@10 -0.04 (SE 0.04, -1.0 SE, tie), NDCG@10 -0.02 (SE 0.02, -1.4 SE, tie)
+    noweights minus the plain list transformer: HR@10 +0.14 (SE 0.06, +2.4 SE, win), NDCG@10 +0.04 (SE 0.02, +1.8 SE, tie)
+    noweights minus Feature-MLP (fold seed 0): HR@10 +0.15 (SE 0.06, +2.6 SE, win), NDCG@10 +0.08 (SE 0.02, +3.0 SE, win)
+    noweights minus EASE: HR@10 +0.25 (SE 0.07, +3.8 SE, win), NDCG@10 +0.11 (SE 0.03, +3.9 SE, win)
+    among the 54237 test users with more than 16 training items, full minus sel-cos: HR@10 +0.01 (SE 0.04, +0.3 SE, tie), NDCG@10 +0.02 (SE 0.01, +1.4 SE, tie)
+    among the 54237 test users with more than 16 training items, full minus sel-rand: HR@10 +0.07 (SE 0.04, +1.7 SE, tie), NDCG@10 +0.02 (SE 0.02, +1.4 SE, tie)
+  Gowalla
+    test users with more than 16 training items, the only ones for whom links are chosen: 16499 of 29858 (55.3%); for them the cosine rule keeps 11.22 and the random rule 8.16 of the 16 links of the frozen rule on average; the seven worlds were formed again with 0 entries that differ from the cached lists
+    links chosen by cosine (the 16 largest), all six numbers, EASE bias      HR@10 20.58 NDCG@10 12.44; full minus this variant: HR@10 +0.08 (SE 0.07, +1.2 SE, tie), NDCG@10 +0.03 (SE 0.03, +0.9 SE, tie)
+    links chosen at random, all six numbers, EASE bias                       HR@10 20.47 NDCG@10 12.35; full minus this variant: HR@10 +0.18 (SE 0.08, +2.3 SE, win), NDCG@10 +0.12 (SE 0.04, +3.1 SE, win)
+    links chosen by the EASE weights, all six numbers, bias from the cosine  HR@10 20.67 NDCG@10 12.49; full minus this variant: HR@10 -0.01 (SE 0.08, -0.1 SE, tie), NDCG@10 -0.02 (SE 0.04, -0.6 SE, tie)
+    statistics-only tokens, links chosen by cosine, bias from the cosine     HR@10 20.62 NDCG@10 12.44; full minus this variant: HR@10 +0.04 (SE 0.09, +0.4 SE, tie), NDCG@10 +0.03 (SE 0.04, +0.7 SE, tie)
+    bias-cos minus the variant without the attention bias: HR@10 +0.22 (SE 0.09, +2.5 SE, win), NDCG@10 +0.19 (SE 0.04, +4.7 SE, win)
+    sel-cos minus the variant without link tokens: HR@10 +0.70 (SE 0.11, +6.2 SE, win), NDCG@10 +0.64 (SE 0.06, +10.6 SE, win)
+    sel-rand minus the variant without link tokens: HR@10 +0.59 (SE 0.11, +5.5 SE, win), NDCG@10 +0.55 (SE 0.06, +9.8 SE, win)
+    noweights minus statistics only of the token analysis: HR@10 +0.03 (SE 0.09, +0.3 SE, tie), NDCG@10 +0.00 (SE 0.04, +0.1 SE, tie)
+    noweights minus the plain list transformer: HR@10 +1.06 (SE 0.12, +8.7 SE, win), NDCG@10 +0.86 (SE 0.07, +13.2 SE, win)
+    noweights minus Feature-MLP (fold seed 0): HR@10 +1.14 (SE 0.13, +9.0 SE, win), NDCG@10 +0.93 (SE 0.07, +13.8 SE, win)
+    noweights minus EASE: HR@10 +2.25 (SE 0.14, +15.7 SE, win), NDCG@10 +1.52 (SE 0.08, +19.3 SE, win)
+    among the 16499 test users with more than 16 training items, full minus sel-cos: HR@10 +0.15 (SE 0.10, +1.5 SE, tie), NDCG@10 +0.06 (SE 0.04, +1.4 SE, tie)
+    among the 16499 test users with more than 16 training items, full minus sel-rand: HR@10 +0.42 (SE 0.12, +3.4 SE, win), NDCG@10 +0.25 (SE 0.06, +4.2 SE, win)
+  Yelp2018
+    test users with more than 16 training items, the only ones for whom links are chosen: 31666 of 31668 (100.0%); for them the cosine rule keeps 11.75 and the random rule 8.28 of the 16 links of the frozen rule on average; the seven worlds were formed again with 0 entries that differ from the cached lists
+    links chosen by cosine (the 16 largest), all six numbers, EASE bias      HR@10 7.99 NDCG@10 4.20; full minus this variant: HR@10 -0.01 (SE 0.05, -0.2 SE, tie), NDCG@10 +0.00 (SE 0.02, +0.2 SE, tie)
+    links chosen at random, all six numbers, EASE bias                       HR@10 7.98 NDCG@10 4.16; full minus this variant: HR@10 -0.00 (SE 0.07, -0.0 SE, tie), NDCG@10 +0.04 (SE 0.03, +1.4 SE, tie)
+    links chosen by the EASE weights, all six numbers, bias from the cosine  HR@10 8.04 NDCG@10 4.21; full minus this variant: HR@10 -0.06 (SE 0.05, -1.1 SE, tie), NDCG@10 -0.01 (SE 0.02, -0.3 SE, tie)
+    statistics-only tokens, links chosen by cosine, bias from the cosine     HR@10 8.01 NDCG@10 4.21; full minus this variant: HR@10 -0.03 (SE 0.07, -0.5 SE, tie), NDCG@10 -0.00 (SE 0.03, -0.1 SE, tie)
+    bias-cos minus the variant without the attention bias: HR@10 +0.20 (SE 0.06, +3.4 SE, win), NDCG@10 +0.09 (SE 0.02, +3.8 SE, win)
+    sel-cos minus the variant without link tokens: HR@10 +0.22 (SE 0.08, +2.8 SE, win), NDCG@10 +0.10 (SE 0.03, +2.8 SE, win)
+    sel-rand minus the variant without link tokens: HR@10 +0.21 (SE 0.07, +2.9 SE, win), NDCG@10 +0.06 (SE 0.03, +2.0 SE, tie)
+    noweights minus statistics only of the token analysis: HR@10 +0.05 (SE 0.06, +0.9 SE, tie), NDCG@10 +0.02 (SE 0.02, +0.7 SE, tie)
+    noweights minus the plain list transformer: HR@10 +0.29 (SE 0.08, +3.5 SE, win), NDCG@10 +0.15 (SE 0.04, +4.1 SE, win)
+    noweights minus Feature-MLP (fold seed 0): HR@10 +0.31 (SE 0.08, +3.6 SE, win), NDCG@10 +0.16 (SE 0.04, +4.1 SE, win)
+    noweights minus EASE: HR@10 +0.75 (SE 0.10, +7.4 SE, win), NDCG@10 +0.40 (SE 0.05, +8.1 SE, win)
+    among the 31666 test users with more than 16 training items, full minus sel-cos: HR@10 -0.01 (SE 0.05, -0.2 SE, tie), NDCG@10 +0.00 (SE 0.02, +0.2 SE, tie)
+    among the 31666 test users with more than 16 training items, full minus sel-rand: HR@10 -0.00 (SE 0.07, -0.0 SE, tie), NDCG@10 +0.04 (SE 0.03, +1.4 SE, tie)
+  rule fixed before the runs, on full minus sel-cos: the variant is below the full network in HR@10 on 2 of 5 datasets; the difference is at least 2 SE in favor of the full network in 0 of the 10 cases (five datasets, two metrics), at least 2 SE in favor of the variant in 1, within 2 SE in 9 of 10. Outcome: (b) the choice of the links does not need the EASE weights
+  full minus sel-cos, HR@10, randomization test: MovieLens-1M p 0.27 (Holm 1); Amazon Beauty p 0.87 (Holm 1); Pinterest-20 p 1 (Holm 1); Gowalla p 0.26 (Holm 1); Yelp2018 p 0.9 (Holm 1)
+  full minus sel-cos: HR@10 verdicts ['tie', 'tie', 'tie', 'tie', 'tie'], range -0.25 to +0.08; NDCG@10 verdicts ['loss', 'tie', 'tie', 'tie', 'tie'], range -0.20 to +0.03; size in units of its standard error: HR@10 -1.19, +0.32, +0.00, +1.17, -0.20; NDCG@10 -2.04, -0.67, +1.23, +0.93, +0.19; largest absolute value 2.04
+  rule fixed before the runs, on full minus sel-rand: the variant is below the full network in HR@10 on 4 of 5 datasets; the difference is at least 2 SE in favor of the full network in 4 of the 10 cases (five datasets, two metrics), at least 2 SE in favor of the variant in 0, within 2 SE in 6 of 10. Outcome: (c) undecided
+  full minus sel-rand, HR@10, randomization test: MovieLens-1M p 0.36 (Holm 0.72); Amazon Beauty p 0.21 (Holm 0.64); Pinterest-20 p 0.12 (Holm 0.48); Gowalla p 0.021 (Holm 0.11); Yelp2018 p 1 (Holm 1)
+  full minus sel-rand: HR@10 verdicts ['tie', 'tie', 'tie', 'win', 'tie'], range -0.00 to +0.22; NDCG@10 verdicts ['win', 'win', 'tie', 'win', 'tie'], range +0.02 to +0.26; size in units of its standard error: HR@10 +0.99, +1.39, +1.60, +2.34, -0.04; NDCG@10 +2.42, +2.10, +1.38, +3.08, +1.40; largest absolute value 3.08
+  rule fixed before the runs, on full minus bias-cos: the variant is below the full network in HR@10 on 2 of 5 datasets; the difference is at least 2 SE in favor of the full network in 0 of the 10 cases (five datasets, two metrics), at least 2 SE in favor of the variant in 0, within 2 SE in 10 of 10. Outcome: (b) the attention bias does not need the EASE weights
+  full minus bias-cos, HR@10, randomization test: MovieLens-1M p 0.81 (Holm 1); Amazon Beauty p 0.63 (Holm 1); Pinterest-20 p 0.64 (Holm 1); Gowalla p 0.94 (Holm 1); Yelp2018 p 0.3 (Holm 1)
+  full minus bias-cos: HR@10 verdicts ['tie', 'tie', 'tie', 'tie', 'tie'], range -0.06 to +0.07; NDCG@10 verdicts ['tie', 'tie', 'tie', 'tie', 'tie'], range -0.02 to +0.02; size in units of its standard error: HR@10 +0.32, +0.58, -0.51, -0.12, -1.10; NDCG@10 -0.05, +1.12, +0.28, -0.64, -0.32; largest absolute value 1.12
+  rule fixed before the runs, on full minus noweights: the variant is below the full network in HR@10 on 4 of 5 datasets; the difference is at least 2 SE in favor of the full network in 0 of the 10 cases (five datasets, two metrics), at least 2 SE in favor of the variant in 0, within 2 SE in 10 of 10. Outcome: (c) undecided
+  full minus noweights, HR@10, randomization test: MovieLens-1M p 0.25 (Holm 1); Amazon Beauty p 0.27 (Holm 1); Pinterest-20 p 0.72 (Holm 1); Gowalla p 0.69 (Holm 1); Yelp2018 p 0.67 (Holm 1)
+  full minus noweights: HR@10 verdicts ['tie', 'tie', 'tie', 'tie', 'tie'], range -0.03 to +0.30; NDCG@10 verdicts ['tie', 'tie', 'tie', 'tie', 'tie'], range -0.00 to +0.09; size in units of its standard error: HR@10 +1.22, +1.19, +0.39, +0.43, -0.48; NDCG@10 +0.70, +0.83, +1.34, +0.65, -0.14; largest absolute value 1.34
+  bias-cos minus the variant without the attention bias: HR@10 verdicts ['tie', 'tie', 'win', 'win', 'win'], range +0.04 to +0.23; NDCG@10 verdicts ['win', 'win', 'win', 'win', 'win'], range +0.04 to +0.30; cases of the ten with at least two standard errors: 8
+  sel-cos minus the variant without link tokens: HR@10 verdicts ['win', 'win', 'win', 'win', 'win'], range +0.14 to +0.73; NDCG@10 verdicts ['win', 'win', 'win', 'win', 'win'], range +0.05 to +0.64; cases of the ten with at least two standard errors: 10
+  sel-rand minus the variant without link tokens: HR@10 verdicts ['tie', 'tie', 'tie', 'win', 'win'], range +0.09 to +0.59; NDCG@10 verdicts ['tie', 'win', 'win', 'win', 'tie'], range +0.04 to +0.55; cases of the ten with at least two standard errors: 5
+  noweights minus statistics only of the token analysis: HR@10 verdicts ['tie', 'tie', 'tie', 'tie', 'tie'], range -0.26 to +0.05; NDCG@10 verdicts ['tie', 'tie', 'tie', 'tie', 'tie'], range -0.02 to +0.02; cases of the ten with at least two standard errors: 0
+  noweights minus the plain list transformer: HR@10 verdicts ['win', 'win', 'win', 'win', 'win'], range +0.14 to +1.06; NDCG@10 verdicts ['win', 'win', 'tie', 'win', 'win'], range +0.04 to +0.86; cases of the ten with at least two standard errors: 9
+  noweights minus Feature-MLP (fold seed 0): HR@10 verdicts ['tie', 'win', 'win', 'win', 'win'], range +0.15 to +1.14; NDCG@10 verdicts ['win', 'win', 'win', 'win', 'win'], range +0.08 to +0.93; cases of the ten with at least two standard errors: 9
+  noweights minus EASE: HR@10 verdicts ['win', 'win', 'win', 'win', 'win'], range +0.25 to +2.25; NDCG@10 verdicts ['win', 'win', 'win', 'win', 'win'], range +0.11 to +1.52; cases of the ten with at least two standard errors: 10
+  among the test users with more than 16 training items, full minus sel-cos: MovieLens-1M HR@10 -0.25 (SE 0.21, tie), NDCG@10 -0.20 (SE 0.10, loss); Amazon Beauty HR@10 -0.15 (SE 0.15, tie), NDCG@10 -0.11 (SE 0.08, tie); Pinterest-20 HR@10 +0.01 (SE 0.04, tie), NDCG@10 +0.02 (SE 0.01, tie); Gowalla HR@10 +0.15 (SE 0.10, tie), NDCG@10 +0.06 (SE 0.04, tie); Yelp2018 HR@10 -0.01 (SE 0.05, tie), NDCG@10 +0.00 (SE 0.02, tie)
+  among the test users with more than 16 training items, full minus sel-rand: MovieLens-1M HR@10 +0.22 (SE 0.22, tie), NDCG@10 +0.26 (SE 0.11, win); Amazon Beauty HR@10 -0.29 (SE 0.25, tie), NDCG@10 -0.02 (SE 0.14, tie); Pinterest-20 HR@10 +0.07 (SE 0.04, tie), NDCG@10 +0.02 (SE 0.02, tie); Gowalla HR@10 +0.42 (SE 0.12, win), NDCG@10 +0.25 (SE 0.06, win); Yelp2018 HR@10 -0.00 (SE 0.07, tie), NDCG@10 +0.04 (SE 0.03, tie)
+  share of the test users with more than 16 training items: MovieLens-1M 100.0%; Amazon Beauty 6.1%; Pinterest-20 98.3%; Gowalla 55.3%; Yelp2018 100.0%; links of the frozen rule kept by the cosine rule: 9.42, 12.30, 12.68, 11.22, 11.75; by the random rule: 4.12, 10.16, 11.08, 8.16, 8.28
+  outcomes by the rule: sel-cos (b); sel-rand (c); bias-cos (b); noweights (c)

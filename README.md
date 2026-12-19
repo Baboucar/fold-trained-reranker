@@ -1,7 +1,7 @@
 # Link-Set Transformer
 
 Code, data splits and result files of the Link-Set Transformer (LST), a small network that re-ranks the shortlist
-of a linear recommender from the recommender's own item-to-item weights.
+of a linear recommender from the links between its candidates and the user's history.
 
 The repository keeps its first name, `fold-trained-reranker`: every re-ranker in it is trained on folds of the
 training data.
@@ -10,12 +10,14 @@ training data.
 
 1. **First stage.** The linear recommender EASE (Steck, 2019) is fitted on the training interactions and gives
    every user a shortlist of its 50 best items. The EASE score of an item is a sum of item-to-item weights, one
-   from each item of the user's history to the candidate. We call such a weight a link.
-2. **Link tokens.** EASE adds the links of a candidate and keeps only their sum. LST keeps the links. Each
-   candidate is described by a set of tokens, one per history item (at most 16 are kept). A token holds the EASE
-   weight in both directions, the co-occurrence count and the cosine similarity of the two items, the popularity
-   of the history item and the relative size of the link. A shared encoder and a pooling step turn the set into
-   one vector. Eleven list features of the candidate and four numbers of the user are added to it.
+   from each item of the user's history to the candidate. We call the pair of a history item and a candidate
+   a link, and the EASE weight between them the weight of this link.
+2. **Link tokens.** EASE adds the weights of the links of a candidate and keeps only their sum. LST keeps the
+   links. Each candidate is described by a set of tokens, one per history item (at most 16 are kept). A token
+   holds the EASE weight in both directions, the co-occurrence count and the cosine similarity of the two items,
+   the popularity of the history item and the relative size of the forward weight. A shared encoder and a pooling
+   step turn the set into one vector. Eleven list features of the candidate and four numbers of the user are
+   added to it.
 3. **Attention across the shortlist.** The 50 candidate vectors pass through two blocks of self-attention. The
    attention from one candidate to another is shifted by a learned linear function of the EASE weights between
    the two.
@@ -78,6 +80,25 @@ otherwise, LST is the run with fold seed 0 here.
 - **Parts of the network.** Four variants with one part removed (no link tokens, no attention bias, no attention
   across the list, and a plain list transformer with neither tokens nor bias) are below LST in HR@10 on all five
   datasets, by at least two standard errors on 4, 3, 4 and 5 of them.
+- **What a token must hold** (analysis made after the test runs, fold seed 0). LST was trained again with part of
+  the six numbers of a token set to their mean. With the three co-occurrence statistics alone (co-occurrence
+  count, cosine, popularity of the history item) it stays within one standard error of the network with all six
+  numbers on all five datasets, in HR@10 and in NDCG@10. With the three numbers that hold an EASE weight alone it
+  is below both on all five datasets, and with the forward weight and its relative size alone it does not differ
+  from the network without tokens by two standard errors on any dataset. By the rule that was written down before
+  these runs (`NOTES.md`, "Token channels") the outcome is undecided. The gain is therefore claimed for the link
+  tokens as a whole and not for the EASE weights inside them.
+- **Whether the links and the bias need the EASE weights** (analysis made after the test runs, fold seed 0). LST
+  chooses the links of a candidate by their EASE weights and takes its attention bias from the EASE weights
+  between the candidates. Four variants were trained with other rules: links chosen by cosine, links drawn at
+  random, the bias from the cosine between the candidates, and a network with no single EASE weight in the tokens,
+  in the choice of the links or in the bias. By the rule that was written down before these runs (`NOTES.md`,
+  "Roles of the EASE weights"), neither the choice of the links nor the bias needs the EASE weights: with the
+  cosine in their place the network stays within two standard errors of LST in 19 of the 20 cases, and the one
+  exception favors the cosine. For links drawn at random and for the network with no single EASE weight the
+  outcome is undecided. That last network is within two standard errors of LST in all ten cases but is the lower
+  one in HR@10 on four of the five datasets; it stays above EASE in all ten cases. In every variant EASE still
+  forms the shortlist and gives the list features.
 - **Transfer.** Because no input identifies a user or an item, networks trained on four datasets can re-rank the
   shortlists of the fifth without any training on it. They beat EASE on Gowalla and Yelp2018 and tie it on the
   other three, and the network trained on the target is more accurate on all five. This is not a transfer method.
@@ -116,6 +137,12 @@ exp/lsr.py               LST and its variants: the network, the training on fold
 exp/lsr_final.sh         Final runs of LST and Feature-MLP (five fold seeds).
 exp/rerank_baselines.py  The comparison re-rankers on the same shortlists.
 exp/lsr_compare.sh       Runs the variants and the comparison re-rankers (fold seed 0).
+exp/lsr_tokens.py        LST with part of the six numbers of a token left out (exp/lsr_tokens.sh runs the four
+                         variants on one dataset, fold seed 0).
+exp/link_roles.py        For the same shortlists: links chosen by cosine or at random, and the cosine between the
+                         candidates in place of their EASE weights.
+exp/lsr_roles.py         LST trained on these inputs (exp/lsr_roles.sh runs the four variants on one dataset,
+                         fold seed 0).
 exp/lst_transfer.py      Transfer across datasets (exp/lst_transfer.sh runs it).
 exp/recent_baselines.py  EDLAE, DEQL and Turbo-CF under the protocol of the study.
 exp/sasrec.py            SASRec as a reference on the two datasets with time stamps.
