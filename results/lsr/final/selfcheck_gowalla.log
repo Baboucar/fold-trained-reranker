@@ -1,0 +1,2 @@
+gowalla: 29858 users, 40981 items, 967654 training pairs; EASE lam 30; folds random; seed 0; dev target: val
+selfcheck: shortlists, link tokens and all other inputs identical under different test targets: True; validation item absent from every test shortlist: True; training items absent from the test shortlists: True

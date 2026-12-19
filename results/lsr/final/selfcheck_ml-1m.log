@@ -1,0 +1,2 @@
+ml-1m: 6040 users, 3706 items, 988129 training pairs; EASE lam 1000; folds recent; seed 0; dev target: val
+selfcheck: shortlists, link tokens and all other inputs identical under different test targets: True; validation item absent from every test shortlist: True; training items absent from the test shortlists: True

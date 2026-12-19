@@ -1,0 +1,2 @@
+amazon-beauty: 22363 users, 12101 items, 153776 training pairs; EASE lam 100; folds recent; seed 0; dev target: val
+selfcheck: shortlists, link tokens and all other inputs identical under different test targets: True; validation item absent from every test shortlist: True; training items absent from the test shortlists: True

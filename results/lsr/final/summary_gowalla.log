@@ -1,0 +1,45 @@
+gowalla: fold seeds [0, 1, 2, 3, 4]
+
+VALIDATION (29858 users)
+  EASE                               HR@10  18.47 NDCG@10  10.78 HR@20  25.49 NDCG@20  12.55
+  EASE + FTR, fold seed 0            HR@10  19.32 NDCG@10  11.38 HR@20  26.42 NDCG@20  13.17
+  EASE + FTR, fold seed 1            HR@10  19.32 NDCG@10  11.38 HR@20  26.44 NDCG@20  13.18
+  EASE + FTR, fold seed 2            HR@10  19.28 NDCG@10  11.37 HR@20  26.40 NDCG@20  13.16
+  EASE + FTR, fold seed 3            HR@10  19.38 NDCG@10  11.40 HR@20  26.45 NDCG@20  13.19
+  EASE + FTR, fold seed 4            HR@10  19.32 NDCG@10  11.40 HR@20  26.40 NDCG@20  13.18
+  EASE + FTR over 5 fold seeds: HR@10 19.32 (sd 0.04)  NDCG@10 11.39 (sd 0.01)
+  EASE + FTR over 5 fold seeds: HR@20 26.42 (sd 0.02)  NDCG@20 13.18 (sd 0.01)
+  EASE + LSR, fold seed 0            HR@10  20.53 NDCG@10  12.28 HR@20  27.62 NDCG@20  14.07
+  EASE + LSR, fold seed 1            HR@10  20.58 NDCG@10  12.31 HR@20  27.54 NDCG@20  14.07
+  EASE + LSR, fold seed 2            HR@10  20.48 NDCG@10  12.29 HR@20  27.57 NDCG@20  14.07
+  EASE + LSR, fold seed 3            HR@10  20.47 NDCG@10  12.29 HR@20  27.54 NDCG@20  14.07
+  EASE + LSR, fold seed 4            HR@10  20.53 NDCG@10  12.31 HR@20  27.53 NDCG@20  14.07
+  EASE + LSR over 5 fold seeds: HR@10 20.52 (sd 0.05)  NDCG@10 12.30 (sd 0.01)
+  EASE + LSR over 5 fold seeds: HR@20 27.56 (sd 0.04)  NDCG@20 14.07 (sd 0.00)
+  paired over users, seed-averaged:
+    FTR minus EASE: HR@10 +0.86 (SE 0.11, z +7.5); NDCG@10 +0.61 (SE 0.06, z +10.9); HR@20 +0.93 (SE 0.12, z +7.8); NDCG@20 +0.63 (SE 0.05, z +12.2)
+    LSR minus EASE: HR@10 +2.05 (SE 0.14, z +15.0); NDCG@10 +1.52 (SE 0.08, z +19.8); HR@20 +2.07 (SE 0.14, z +15.3); NDCG@20 +1.52 (SE 0.07, z +21.8)
+    LSR minus FTR : HR@10 +1.19 (SE 0.11, z +10.8); NDCG@10 +0.91 (SE 0.06, z +14.5); HR@20 +1.14 (SE 0.11, z +10.3); NDCG@20 +0.90 (SE 0.06, z +15.6)
+  sampled negatives (secondary): EASE HR@10 79.95 NDCG@10 67.53; FTR HR@10 79.95 NDCG@10 67.53; LSR HR@10 79.95 NDCG@10 67.58 (fold seed 0)
+
+TEST (29858 users)
+  EASE                               HR@10  18.37 NDCG@10  10.92 HR@20  25.19 NDCG@20  12.64
+  EASE + FTR, fold seed 0            HR@10  19.48 NDCG@10  11.50 HR@20  26.50 NDCG@20  13.27
+  EASE + FTR, fold seed 1            HR@10  19.43 NDCG@10  11.50 HR@20  26.59 NDCG@20  13.31
+  EASE + FTR, fold seed 2            HR@10  19.47 NDCG@10  11.48 HR@20  26.59 NDCG@20  13.28
+  EASE + FTR, fold seed 3            HR@10  19.48 NDCG@10  11.53 HR@20  26.64 NDCG@20  13.33
+  EASE + FTR, fold seed 4            HR@10  19.52 NDCG@10  11.53 HR@20  26.69 NDCG@20  13.33
+  EASE + FTR over 5 fold seeds: HR@10 19.47 (sd 0.03)  NDCG@10 11.51 (sd 0.02)
+  EASE + FTR over 5 fold seeds: HR@20 26.60 (sd 0.07)  NDCG@20 13.30 (sd 0.03)
+  EASE + LSR, fold seed 0            HR@10  20.57 NDCG@10  12.44 HR@20  27.88 NDCG@20  14.29
+  EASE + LSR, fold seed 1            HR@10  20.58 NDCG@10  12.44 HR@20  27.78 NDCG@20  14.26
+  EASE + LSR, fold seed 2            HR@10  20.69 NDCG@10  12.47 HR@20  27.88 NDCG@20  14.28
+  EASE + LSR, fold seed 3            HR@10  20.72 NDCG@10  12.50 HR@20  27.89 NDCG@20  14.31
+  EASE + LSR, fold seed 4            HR@10  20.75 NDCG@10  12.47 HR@20  27.82 NDCG@20  14.26
+  EASE + LSR over 5 fold seeds: HR@10 20.66 (sd 0.08)  NDCG@10 12.47 (sd 0.03)
+  EASE + LSR over 5 fold seeds: HR@20 27.85 (sd 0.05)  NDCG@20 14.28 (sd 0.02)
+  paired over users, seed-averaged:
+    FTR minus EASE: HR@10 +1.11 (SE 0.11, z +9.7); NDCG@10 +0.59 (SE 0.06, z +10.7); HR@20 +1.41 (SE 0.12, z +11.8); NDCG@20 +0.67 (SE 0.05, z +13.1)
+    LSR minus EASE: HR@10 +2.29 (SE 0.13, z +17.2); NDCG@10 +1.55 (SE 0.07, z +20.9); HR@20 +2.66 (SE 0.14, z +19.5); NDCG@20 +1.64 (SE 0.07, z +24.1)
+    LSR minus FTR : HR@10 +1.19 (SE 0.11, z +10.7); NDCG@10 +0.96 (SE 0.06, z +15.4); HR@20 +1.25 (SE 0.11, z +11.6); NDCG@20 +0.97 (SE 0.06, z +17.2)
+  sampled negatives (secondary): EASE HR@10 79.38 NDCG@10 67.13; FTR HR@10 79.38 NDCG@10 67.17; LSR HR@10 79.38 NDCG@10 67.22 (fold seed 0)
