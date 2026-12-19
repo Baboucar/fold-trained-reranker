@@ -1,0 +1,86 @@
+run_exp.py:216: UserWarning: Sparse CSR tensor support is in beta state. If you miss a functionality in the sparse tensor support, please submit a feature request to https://github.com/pytorch/pytorch/issues. (Triggered internally at /opt/conda/conda-bld/pytorch_1729647327489/work/aten/src/ATen/SparseCsrTensorImpl.cpp:53.)
+  csr = adj.to_sparse_csr()
+graph product: csr; max |diff| vs COO kernel (value, gradient) = 1.8e-07
+[yelp_xsimgcl_reg0.0001-cl0.5-eps0.1-tau0.2_s1] model=xsimgcl users=31668 items=38048 train_rows=1498070 params=4.462M seed=1 val=1 layers=3 cl=0.5 cl_sep=0 reg=0.0001 wd=0.0 lr=0.001 batch=2048 code=c2ac76da5c75
+ep 001 | loss=3.7832 main=0.6878 cl=6.1903 | 155s
+ep 002 | loss=3.6083 main=0.6758 cl=5.8645 | 143s
+ep 003 | loss=3.5633 main=0.6663 cl=5.7933 | 18s
+ep 004 | loss=3.5370 main=0.6561 cl=5.7607 | 18s
+ep 005 | loss=3.5143 main=0.6418 cl=5.7436 | 18s | val HR=0.6285 NDCG=0.4592 full HR=0.0501 | test HR=0.6365 NDCG=0.4676  *best  *best-full
+ep 006 | loss=3.4891 main=0.6209 cl=5.7344 | 18s
+ep 007 | loss=3.4590 main=0.5907 cl=5.7336 | 18s
+ep 008 | loss=3.4223 main=0.5456 cl=5.7490 | 18s
+ep 009 | loss=3.3763 main=0.4818 cl=5.7827 | 18s
+ep 010 | loss=3.3275 main=0.4184 cl=5.8092 | 18s | val HR=0.7218 NDCG=0.5458 full HR=0.0645 | test HR=0.7276 NDCG=0.5536  *best  *best-full
+ep 011 | loss=3.2799 main=0.3568 cl=5.8342 | 18s
+ep 012 | loss=3.2365 main=0.2995 cl=5.8587 | 18s
+ep 013 | loss=3.1996 main=0.2532 cl=5.8739 | 18s
+ep 014 | loss=3.1699 main=0.2190 cl=5.8795 | 18s
+ep 015 | loss=3.1473 main=0.1951 cl=5.8788 | 18s | val HR=0.8063 NDCG=0.6185 full HR=0.0705 | test HR=0.8115 NDCG=0.6251  *best  *best-full
+ep 016 | loss=3.1291 main=0.1776 cl=5.8743 | 18s
+ep 017 | loss=3.1150 main=0.1643 cl=5.8699 | 18s
+ep 018 | loss=3.1035 main=0.1543 cl=5.8640 | 18s
+ep 019 | loss=3.0934 main=0.1456 cl=5.8588 | 18s
+ep 020 | loss=3.0852 main=0.1389 cl=5.8534 | 18s | val HR=0.8072 NDCG=0.6194 full HR=0.0708 | test HR=0.8112 NDCG=0.6261  *best  *best-full
+ep 021 | loss=3.0785 main=0.1334 cl=5.8487 | 18s
+ep 022 | loss=3.0724 main=0.1284 cl=5.8445 | 18s
+ep 023 | loss=3.0671 main=0.1241 cl=5.8406 | 18s
+ep 024 | loss=3.0621 main=0.1200 cl=5.8370 | 18s
+ep 025 | loss=3.0581 main=0.1172 cl=5.8328 | 18s | val HR=0.8007 NDCG=0.6153 full HR=0.0707 | test HR=0.8055 NDCG=0.6215
+ep 026 | loss=3.0540 main=0.1137 cl=5.8299 | 18s
+ep 027 | loss=3.0508 main=0.1113 cl=5.8269 | 18s
+ep 028 | loss=3.0478 main=0.1091 cl=5.8239 | 18s
+ep 029 | loss=3.0447 main=0.1067 cl=5.8211 | 18s
+ep 030 | loss=3.0416 main=0.1046 cl=5.8178 | 18s | val HR=0.7929 NDCG=0.6104 full HR=0.0714 | test HR=0.7994 NDCG=0.6163  *best-full
+ep 031 | loss=3.0397 main=0.1029 cl=5.8161 | 18s
+ep 032 | loss=3.0366 main=0.1008 cl=5.8128 | 18s
+ep 033 | loss=3.0348 main=0.0992 cl=5.8114 | 18s
+ep 034 | loss=3.0325 main=0.0976 cl=5.8089 | 18s
+ep 035 | loss=3.0305 main=0.0962 cl=5.8065 | 18s | val HR=0.7863 NDCG=0.6047 full HR=0.0712 | test HR=0.7926 NDCG=0.6105
+ep 036 | loss=3.0290 main=0.0952 cl=5.8043 | 18s
+ep 037 | loss=3.0274 main=0.0939 cl=5.8029 | 18s
+ep 038 | loss=3.0259 main=0.0928 cl=5.8012 | 18s
+ep 039 | loss=3.0244 main=0.0918 cl=5.7993 | 18s
+ep 040 | loss=3.0232 main=0.0906 cl=5.7982 | 18s | val HR=0.7781 NDCG=0.5980 full HR=0.0705 | test HR=0.7849 NDCG=0.6046
+ep 041 | loss=3.0213 main=0.0893 cl=5.7964 | 18s
+ep 042 | loss=3.0199 main=0.0884 cl=5.7945 | 18s
+ep 043 | loss=3.0189 main=0.0875 cl=5.7935 | 18s
+ep 044 | loss=3.0178 main=0.0869 cl=5.7917 | 18s
+ep 045 | loss=3.0164 main=0.0860 cl=5.7900 | 18s | val HR=0.7717 NDCG=0.5925 full HR=0.0702 | test HR=0.7794 NDCG=0.5994
+ep 046 | loss=3.0152 main=0.0851 cl=5.7886 | 18s
+ep 047 | loss=3.0140 main=0.0841 cl=5.7874 | 18s
+ep 048 | loss=3.0130 main=0.0835 cl=5.7858 | 18s
+ep 049 | loss=3.0117 main=0.0824 cl=5.7849 | 18s
+ep 050 | loss=3.0109 main=0.0817 cl=5.7839 | 18s | val HR=0.7660 NDCG=0.5875 full HR=0.0699 | test HR=0.7748 NDCG=0.5948
+ep 051 | loss=3.0104 main=0.0815 cl=5.7828 | 18s
+ep 052 | loss=3.0091 main=0.0807 cl=5.7812 | 18s
+ep 053 | loss=3.0085 main=0.0801 cl=5.7804 | 18s
+ep 054 | loss=3.0077 main=0.0797 cl=5.7789 | 18s
+ep 055 | loss=3.0068 main=0.0790 cl=5.7782 | 18s | val HR=0.7609 NDCG=0.5826 full HR=0.0697 | test HR=0.7698 NDCG=0.5898
+ep 056 | loss=3.0064 main=0.0785 cl=5.7776 | 18s
+ep 057 | loss=3.0056 main=0.0780 cl=5.7766 | 18s
+ep 058 | loss=3.0046 main=0.0773 cl=5.7755 | 18s
+ep 059 | loss=3.0040 main=0.0769 cl=5.7745 | 18s
+ep 060 | loss=3.0033 main=0.0762 cl=5.7739 | 18s | val HR=0.7563 NDCG=0.5778 full HR=0.0693 | test HR=0.7644 NDCG=0.5852
+ep 061 | loss=3.0026 main=0.0758 cl=5.7729 | 18s
+ep 062 | loss=3.0019 main=0.0753 cl=5.7721 | 18s
+ep 063 | loss=3.0018 main=0.0751 cl=5.7719 | 18s
+ep 064 | loss=3.0009 main=0.0744 cl=5.7707 | 18s
+ep 065 | loss=3.0005 main=0.0743 cl=5.7699 | 18s | val HR=0.7509 NDCG=0.5728 full HR=0.0692 | test HR=0.7590 NDCG=0.5802
+ep 066 | loss=3.0001 main=0.0741 cl=5.7690 | 18s
+ep 067 | loss=2.9995 main=0.0735 cl=5.7684 | 18s
+ep 068 | loss=2.9989 main=0.0729 cl=5.7680 | 18s
+ep 069 | loss=2.9980 main=0.0724 cl=5.7668 | 18s
+ep 070 | loss=2.9975 main=0.0722 cl=5.7660 | 18s | val HR=0.7466 NDCG=0.5688 full HR=0.0688 | test HR=0.7546 NDCG=0.5758
+ep 071 | loss=2.9972 main=0.0718 cl=5.7657 | 18s
+ep 072 | loss=2.9967 main=0.0716 cl=5.7647 | 18s
+ep 073 | loss=2.9963 main=0.0711 cl=5.7644 | 18s
+ep 074 | loss=2.9958 main=0.0708 cl=5.7638 | 18s
+ep 075 | loss=2.9953 main=0.0704 cl=5.7630 | 18s | val HR=0.7424 NDCG=0.5644 full HR=0.0684 | test HR=0.7503 NDCG=0.5713
+ep 076 | loss=2.9950 main=0.0702 cl=5.7625 | 18s
+ep 077 | loss=2.9944 main=0.0699 cl=5.7617 | 18s
+ep 078 | loss=2.9939 main=0.0695 cl=5.7611 | 18s
+ep 079 | loss=2.9934 main=0.0691 cl=5.7604 | 18s
+ep 080 | loss=2.9929 main=0.0685 cl=5.7604 | 18s | val HR=0.7384 NDCG=0.5601 full HR=0.0682 | test HR=0.7461 NDCG=0.5671
+early stop: no validation gain for 10 evaluations
+FINAL [yelp_xsimgcl_reg0.0001-cl0.5-eps0.1-tau0.2_s1] best_ep=20 sampled HR@10=0.8112 NDCG@10=0.6261 | full-rank (ep 30) HR@10=0.0740 NDCG@10=0.0388 HR@20=0.1196 NDCG@20=0.0503 | 21.5s/epoch | status=completed stop=early_stop

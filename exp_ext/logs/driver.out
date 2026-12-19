@@ -1,0 +1,58 @@
+2026-12-18 14:16:14 extension started: 17 cases, at most 3 added values each; python <python-env>/bin/python
+2026-12-18 14:16:16 START ml_simgcl_reg0.001-cl0.02_s1 (search; simgcl on ml, cl 0.02, seed 1)
+2026-12-18 15:39:59 DONE  ml_simgcl_reg0.001-cl0.02_s1: validation HR@10 (full ranking) 18.13, best epoch 190, 270 epochs, 84 min, stop early_stop
+2026-12-18 15:39:59       simgcl on ml: best before this run 19.65; case closed (the newest value is not higher than the best before it), selection unchanged
+2026-12-18 15:40:00 START ml_xsimgcl_reg0.001-layers2-cl0.5-eps0.2-tau0.15_s1 (search; xsimgcl on ml, cl 0.5, seed 1)
+2026-12-18 15:45:04 DONE  ml_xsimgcl_reg0.001-layers2-cl0.5-eps0.2-tau0.15_s1: validation HR@10 (full ranking) 10.91, best epoch 5, 55 epochs, 5 min, stop early_stop
+2026-12-18 15:45:04       xsimgcl on ml: best before this run 23.87; case closed (the newest value is not higher than the best before it), selection unchanged
+2026-12-18 15:45:06 START bty_xsimgcl_reg0.001-cl0.5-eps0.1-tau0.2_s1 (search; xsimgcl on bty, cl 0.5, seed 1)
+2026-12-18 15:46:30 DONE  bty_xsimgcl_reg0.001-cl0.5-eps0.1-tau0.2_s1: validation HR@10 (full ranking) 9.79, best epoch 55, 105 epochs, 1 min, stop early_stop
+2026-12-18 15:46:30       xsimgcl on bty: best before this run 10.42; case closed (the newest value is not higher than the best before it), selection unchanged
+2026-12-18 15:46:31 START pin_xsimgcl_reg0.0001-cl0.5-eps0.2-tau0.15_s1 (search; xsimgcl on pin, cl 0.5, seed 1)
+2026-12-18 16:04:31 DONE  pin_xsimgcl_reg0.0001-cl0.5-eps0.2-tau0.15_s1: validation HR@10 (full ranking) 11.50, best epoch 15, 70 epochs, 18 min, stop early_stop
+2026-12-18 16:04:31       xsimgcl on pin: best before this run 11.77; case closed (the newest value is not higher than the best before it), selection unchanged
+2026-12-18 16:04:32 START gow_xsimgcl_reg1e-05-cl0.5-eps0.2-tau0.15_s1 (search; xsimgcl on gow, cl 0.5, seed 1)
+2026-12-18 16:53:19 DONE  gow_xsimgcl_reg1e-05-cl0.5-eps0.2-tau0.15_s1: validation HR@10 (full ranking) 15.61, best epoch 20, 70 epochs, 49 min, stop early_stop
+2026-12-18 16:53:19       arguments that differ from the selected run of the original grid, besides cl: dev:  (original: None)
+2026-12-18 16:53:19       xsimgcl on gow: best before this run 16.08; case closed (the newest value is not higher than the best before it), selection unchanged
+2026-12-18 16:53:21 START yelp_xsimgcl_reg0.0001-cl0.5-eps0.1-tau0.2_s1 (search; xsimgcl on yelp, cl 0.5, seed 1)
+2026-12-18 17:22:22 DONE  yelp_xsimgcl_reg0.0001-cl0.5-eps0.1-tau0.2_s1: validation HR@10 (full ranking) 7.14, best epoch 30, 80 epochs, 29 min, stop early_stop
+2026-12-18 17:22:22       xsimgcl on yelp: best before this run 7.25; case closed (the newest value is not higher than the best before it), selection unchanged
+2026-12-18 17:22:23 START bty_simgcl_reg0.001-cl0.02_s1 (search; simgcl on bty, cl 0.02, seed 1)
+2026-12-18 17:26:41 DONE  bty_simgcl_reg0.001-cl0.02_s1: validation HR@10 (full ranking) 10.31, best epoch 145, 195 epochs, 4 min, stop early_stop
+2026-12-18 17:26:41       simgcl on bty: best before this run 10.49; case closed (the newest value is not higher than the best before it), selection unchanged
+2026-12-18 17:26:42 START pin_simgcl_reg0.0001-cl1_s1 (search; simgcl on pin, cl 1, seed 1)
+2026-12-18 18:14:59 DONE  pin_simgcl_reg0.0001-cl1_s1: validation HR@10 (full ranking) 11.24, best epoch 35, 85 epochs, 48 min, stop early_stop
+2026-12-18 18:14:59       simgcl on pin: best before this run 11.69; case closed (the newest value is not higher than the best before it), selection unchanged
+2026-12-18 18:15:00 START yelp_simgcl_reg0.0001-layers2-cl1_s1 (search; simgcl on yelp, cl 1, seed 1)
+2026-12-18 18:47:27 DONE  yelp_simgcl_reg0.0001-layers2-cl1_s1: validation HR@10 (full ranking) 6.85, best epoch 15, 65 epochs, 32 min, stop early_stop
+2026-12-18 18:47:27       simgcl on yelp: best before this run 7.12; case closed (the newest value is not higher than the best before it), selection unchanged
+2026-12-18 18:47:28 START gow_lgn_reg1e-06_s1 (search; lgn on gow, reg 1e-06, seed 1)
+2026-12-18 19:29:41 DONE  gow_lgn_reg1e-06_s1: validation HR@10 (full ranking) 14.85, best epoch 335, 385 epochs, 42 min, stop early_stop
+2026-12-18 19:29:41       arguments that differ from the selected run of the original grid, besides reg: cl_sep: 0 (original: None); dev:  (original: None); epochs: 2000 (original: 1000); max_minutes: 900.0 (original: 600.0)
+2026-12-18 19:29:41       lgn on gow: best before this run 14.93; case closed (the newest value is not higher than the best before it), selection unchanged
+2026-12-18 19:29:42 START pin_neumf_wd0.0001_s1 (search; neumf on pin, wd 0.0001, seed 1)
+2026-12-18 20:11:57 DONE  pin_neumf_wd0.0001_s1: validation HR@10 (full ranking) 5.76, best epoch 41, 51 epochs, 41 min, stop early_stop
+2026-12-18 20:11:57       neumf on pin: best before this run 7.38; case closed (the newest value is not higher than the best before it), selection unchanged
+2026-12-18 20:11:58 START yelp_neumf_wd0.0001_s1 (search; neumf on yelp, wd 0.0001, seed 1)
+2026-12-18 21:06:57 DONE  yelp_neumf_wd0.0001_s1: validation HR@10 (full ranking) 2.77, best epoch 28, 38 epochs, 53 min, stop early_stop
+2026-12-18 21:06:57       neumf on yelp: best before this run 3.96; case closed (the newest value is not higher than the best before it), selection unchanged
+2026-12-18 21:06:58 START bty_sgl_reg0.001-cl0.002_s1 (search; sgl on bty, cl 0.002, seed 1)
+2026-12-18 21:15:54 DONE  bty_sgl_reg0.001-cl0.002_s1: validation HR@10 (full ranking) 10.20, best epoch 460, 510 epochs, 9 min, stop early_stop
+2026-12-18 21:15:54       sgl on bty: best before this run 10.23; case closed (the newest value is not higher than the best before it), selection unchanged
+2026-12-18 21:15:55 START pin_sgl_reg0.0001-cl0.002_s1 (search; sgl on pin, cl 0.002, seed 1)
+2026-12-18 23:21:29 DONE  pin_sgl_reg0.0001-cl0.002_s1: validation HR@10 (full ranking) 10.60, best epoch 210, 260 epochs, 125 min, stop early_stop
+2026-12-18 23:21:29       sgl on pin: best before this run 10.46; higher, the case continues
+2026-12-18 23:21:30 START pin_sgl_reg0.0001-cl0.001_s1 (search; sgl on pin, cl 0.001, seed 1)
+2026-12-19 01:28:08 DONE  pin_sgl_reg0.0001-cl0.001_s1: validation HR@10 (full ranking) 10.59, best epoch 210, 260 epochs, 126 min, stop early_stop
+2026-12-19 01:28:08       sgl on pin: best before this run 10.60; case closed (the newest value is not higher than the best before it), selection changes to cl 0.002
+2026-12-19 01:28:09 START gow_sgl_reg1e-05-cl0.002_s1 (search; sgl on gow, cl 0.002, seed 1)
+2026-12-19 03:21:49 DONE  gow_sgl_reg1e-05-cl0.002_s1: validation HR@10 (full ranking) 15.03, best epoch 330, 380 epochs, 114 min, stop early_stop
+2026-12-19 03:21:49       sgl on gow: best before this run 15.05; case closed (the newest value is not higher than the best before it), selection unchanged
+2026-12-19 03:21:50 START yelp_sgl_reg0.0001-cl0.002_s1 (search; sgl on yelp, cl 0.002, seed 1)
+2026-12-19 05:34:01 DONE  yelp_sgl_reg0.0001-cl0.002_s1: validation HR@10 (full ranking) 6.26, best epoch 170, 220 epochs, 132 min, stop early_stop
+2026-12-19 05:34:01       sgl on yelp: best before this run 6.32; case closed (the newest value is not higher than the best before it), selection unchanged
+2026-12-19 05:34:03 START ml_sgl_reg0.001-cl0.002_s1 (search; sgl on ml, cl 0.002, seed 1)
+2026-12-19 08:24:48 DONE  ml_sgl_reg0.001-cl0.002_s1: validation HR@10 (full ranking) 23.41, best epoch 480, 555 epochs, 171 min, stop early_stop
+2026-12-19 08:24:48       sgl on ml: best before this run 23.89; case closed (the newest value is not higher than the best before it), selection unchanged
+2026-12-19 08:24:49 nothing left to do, exiting
