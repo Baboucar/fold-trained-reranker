@@ -1,0 +1,64 @@
+yelp2018_lam300_random_s0: 30109 training lists (3006 held out); models ['smooth', 'agg', 'prm', 'din', 'mir', 'lgbm']; device cuda; 11s
+  smooth: alpha +0.20 chosen on the fold lists (fold items in the top 10 of their lists: 37.08%)
+  agg seed 0: best epoch 12/15, held-out loss 3.7286; 139s
+  agg seed 1: best epoch 14/15, held-out loss 3.7306; 157s
+  agg seed 2: best epoch 14/15, held-out loss 3.7323; 174s
+  prm seed 0: best epoch 8/15, held-out loss 3.7533; 201s
+  prm seed 1: best epoch 11/15, held-out loss 3.7516; 231s
+  prm seed 2: best epoch 10/15, held-out loss 3.7506; 261s
+  din seed 0: best epoch 1/15, held-out loss 3.7703; 350s
+  din seed 1: best epoch 1/15, held-out loss 3.7731; 442s
+  din seed 2: best epoch 1/15, held-out loss 3.7713; 532s
+  mir seed 0: best epoch 1/15, held-out loss 3.7583; 643s
+  mir seed 1: best epoch 1/15, held-out loss 3.7642; 733s
+  mir seed 2: best epoch 1/15, held-out loss 3.7591; 822s
+  lgbm: 55 inputs per candidate; trees per seed [37, 107, 22]; 877s
+  smooth alone per seed, HR@10: 6.87
+  agg alone per seed, HR@10: 7.46 7.57 7.55
+  prm alone per seed, HR@10: 7.28 7.28 7.34
+  din alone per seed, HR@10: 7.20 7.14 7.20
+  mir alone per seed, HR@10: 7.19 7.19 7.15
+  lgbm alone per seed, HR@10: 7.22 7.42 7.30
+DEVELOPMENT target (31668 users), full ranking
+  EASE   HR@10   6.90 NDCG@10   3.60 HR@20  10.84 NDCG@20   4.59
+  FTR    HR@10   7.40 NDCG@10   3.84 HR@20  11.57 NDCG@20   4.88
+  LSR    HR@10   7.70 NDCG@10   4.05 HR@20  11.80 NDCG@20   5.08
+  smooth HR@10   6.87 NDCG@10   3.57 HR@20  10.90 NDCG@20   4.58
+  agg    HR@10   7.59 NDCG@10   3.99 HR@20  11.67 NDCG@20   5.02
+  prm    HR@10   7.33 NDCG@10   3.84 HR@20  11.38 NDCG@20   4.86
+  din    HR@10   7.17 NDCG@10   3.76 HR@20  11.30 NDCG@20   4.80
+  mir    HR@10   7.20 NDCG@10   3.75 HR@20  11.29 NDCG@20   4.78
+  lgbm   HR@10   7.44 NDCG@10   3.84 HR@20  11.74 NDCG@20   4.92
+  FTR    HR@10 minus EASE +0.50 (SE 0.09); minus LSR -0.30 (SE 0.09)
+  LSR    HR@10 minus EASE +0.80 (SE 0.10); minus FTR +0.30 (SE 0.09)
+  smooth HR@10 minus EASE -0.03 (SE 0.05); minus FTR -0.53 (SE 0.09); minus LSR -0.83 (SE 0.10)
+  agg    HR@10 minus EASE +0.69 (SE 0.09); minus FTR +0.19 (SE 0.07); minus LSR -0.11 (SE 0.07)
+  prm    HR@10 minus EASE +0.43 (SE 0.08); minus FTR -0.07 (SE 0.06); minus LSR -0.37 (SE 0.09)
+  din    HR@10 minus EASE +0.27 (SE 0.07); minus FTR -0.22 (SE 0.07); minus LSR -0.53 (SE 0.09)
+  mir    HR@10 minus EASE +0.30 (SE 0.07); minus FTR -0.20 (SE 0.07); minus LSR -0.50 (SE 0.09)
+  lgbm   HR@10 minus EASE +0.54 (SE 0.10); minus FTR +0.04 (SE 0.09); minus LSR -0.26 (SE 0.09)
+  smooth alone per seed, HR@10: 7.31
+  agg alone per seed, HR@10: 7.76 7.74 7.79
+  prm alone per seed, HR@10: 7.60 7.66 7.52
+  din alone per seed, HR@10: 7.61 7.55 7.47
+  mir alone per seed, HR@10: 7.50 7.55 7.56
+  lgbm alone per seed, HR@10: 7.69 7.69 7.53
+TEST target (31668 users), full ranking
+  EASE   HR@10   7.26 NDCG@10   3.80 HR@20  11.45 NDCG@20   4.85
+  FTR    HR@10   7.70 NDCG@10   4.05 HR@20  12.02 NDCG@20   5.13
+  LSR    HR@10   7.98 NDCG@10   4.20 HR@20  12.43 NDCG@20   5.32
+  smooth HR@10   7.31 NDCG@10   3.83 HR@20  11.43 NDCG@20   4.86
+  agg    HR@10   7.82 NDCG@10   4.10 HR@20  12.17 NDCG@20   5.19
+  prm    HR@10   7.58 NDCG@10   4.00 HR@20  11.83 NDCG@20   5.07
+  din    HR@10   7.62 NDCG@10   4.01 HR@20  11.89 NDCG@20   5.09
+  mir    HR@10   7.54 NDCG@10   3.98 HR@20  11.76 NDCG@20   5.04
+  lgbm   HR@10   7.73 NDCG@10   4.07 HR@20  12.16 NDCG@20   5.18
+  FTR    HR@10 minus EASE +0.45 (SE 0.09); minus LSR -0.27 (SE 0.08)
+  LSR    HR@10 minus EASE +0.72 (SE 0.10); minus FTR +0.27 (SE 0.08)
+  smooth HR@10 minus EASE +0.05 (SE 0.05); minus FTR -0.40 (SE 0.10); minus LSR -0.67 (SE 0.10)
+  agg    HR@10 minus EASE +0.56 (SE 0.10); minus FTR +0.11 (SE 0.07); minus LSR -0.16 (SE 0.07)
+  prm    HR@10 minus EASE +0.33 (SE 0.09); minus FTR -0.12 (SE 0.06); minus LSR -0.39 (SE 0.09)
+  din    HR@10 minus EASE +0.36 (SE 0.08); minus FTR -0.09 (SE 0.07); minus LSR -0.36 (SE 0.09)
+  mir    HR@10 minus EASE +0.29 (SE 0.08); minus FTR -0.16 (SE 0.07); minus LSR -0.44 (SE 0.09)
+  lgbm   HR@10 minus EASE +0.48 (SE 0.10); minus FTR +0.03 (SE 0.09); minus LSR -0.25 (SE 0.09)
+done 942s
