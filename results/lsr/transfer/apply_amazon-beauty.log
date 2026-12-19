@@ -1,0 +1,35 @@
+
+amazon-beauty_lam100_recent_s0: VALIDATION or DEVELOPMENT target (22363 users), full ranking; 39s
+  EASE                                                       HR@10  11.26 NDCG@10   6.77 HR@20  14.91 NDCG@20   7.70
+  LST from ml-1m                                             HR@10   9.42 NDCG@10   5.58 HR@20  12.91 NDCG@20   6.46 | HR@10 minus EASE -1.83 (SE 0.14)
+  FTR-MLP from ml-1m                                         HR@10   8.20 NDCG@10   4.67 HR@20  11.61 NDCG@20   5.53 | HR@10 minus EASE -3.06 (SE 0.16)
+  LST from amazon-beauty                                     HR@10  11.47 NDCG@10   6.93 HR@20  15.09 NDCG@20   7.84 | HR@10 minus EASE +0.22 (SE 0.11)
+  FTR-MLP from amazon-beauty                                 HR@10  10.87 NDCG@10   6.51 HR@20  14.33 NDCG@20   7.38 | HR@10 minus EASE -0.38 (SE 0.11)
+  LST from amazon-beauty, own training statistics            HR@10  11.68 NDCG@10   7.09 HR@20  15.40 NDCG@20   8.02 | HR@10 minus EASE +0.43 (SE 0.10)
+  FTR-MLP from amazon-beauty, own training statistics        HR@10  11.40 NDCG@10   6.83 HR@20  14.96 NDCG@20   7.73 | HR@10 minus EASE +0.15 (SE 0.09)
+  LST from pinterest-20                                      HR@10  10.53 NDCG@10   6.41 HR@20  13.86 NDCG@20   7.25 | HR@10 minus EASE -0.72 (SE 0.11)
+  FTR-MLP from pinterest-20                                  HR@10  10.38 NDCG@10   6.32 HR@20  13.46 NDCG@20   7.09 | HR@10 minus EASE -0.88 (SE 0.12)
+  LST from gowalla                                           HR@10  10.92 NDCG@10   6.67 HR@20  14.59 NDCG@20   7.60 | HR@10 minus EASE -0.33 (SE 0.12)
+  FTR-MLP from gowalla                                       HR@10  10.21 NDCG@10   6.05 HR@20  13.81 NDCG@20   6.96 | HR@10 minus EASE -1.04 (SE 0.12)
+  LST from yelp2018                                          HR@10  11.41 NDCG@10   6.92 HR@20  14.78 NDCG@20   7.77 | HR@10 minus EASE +0.16 (SE 0.10)
+  FTR-MLP from yelp2018                                      HR@10  10.20 NDCG@10   6.23 HR@20  13.42 NDCG@20   7.04 | HR@10 minus EASE -1.06 (SE 0.12)
+  LST from ml-1m+pinterest-20+gowalla+yelp2018               HR@10  10.97 NDCG@10   6.72 HR@20  14.48 NDCG@20   7.60 | HR@10 minus EASE -0.28 (SE 0.12)
+  FTR-MLP from ml-1m+pinterest-20+gowalla+yelp2018           HR@10  10.48 NDCG@10   6.38 HR@20  13.84 NDCG@20   7.23 | HR@10 minus EASE -0.78 (SE 0.11)
+
+amazon-beauty_lam100_recent_s0: TEST target (22363 users), full ranking; 78s
+  EASE                                                       HR@10   7.85 NDCG@10   4.55 HR@20  10.76 NDCG@20   5.28
+  LST from ml-1m                                             HR@10   6.64 NDCG@10   3.90 HR@20   9.44 NDCG@20   4.60 | HR@10 minus EASE -1.21 (SE 0.12)
+  FTR-MLP from ml-1m                                         HR@10   5.84 NDCG@10   3.35 HR@20   8.51 NDCG@20   4.01 | HR@10 minus EASE -2.01 (SE 0.14)
+  LST from amazon-beauty                                     HR@10   8.23 NDCG@10   4.86 HR@20  11.10 NDCG@20   5.58 | HR@10 minus EASE +0.38 (SE 0.10)
+  FTR-MLP from amazon-beauty                                 HR@10   7.95 NDCG@10   4.64 HR@20  10.72 NDCG@20   5.34 | HR@10 minus EASE +0.10 (SE 0.10)
+  LST from amazon-beauty, own training statistics            HR@10   8.48 NDCG@10   4.99 HR@20  11.47 NDCG@20   5.75 | HR@10 minus EASE +0.63 (SE 0.09)
+  FTR-MLP from amazon-beauty, own training statistics        HR@10   8.22 NDCG@10   4.76 HR@20  11.28 NDCG@20   5.53 | HR@10 minus EASE +0.38 (SE 0.09)
+  LST from pinterest-20                                      HR@10   7.34 NDCG@10   4.30 HR@20  10.01 NDCG@20   4.97 | HR@10 minus EASE -0.51 (SE 0.10)
+  FTR-MLP from pinterest-20                                  HR@10   6.99 NDCG@10   4.17 HR@20   9.74 NDCG@20   4.86 | HR@10 minus EASE -0.85 (SE 0.10)
+  LST from gowalla                                           HR@10   7.73 NDCG@10   4.43 HR@20  10.37 NDCG@20   5.10 | HR@10 minus EASE -0.12 (SE 0.11)
+  FTR-MLP from gowalla                                       HR@10   7.01 NDCG@10   4.02 HR@20   9.79 NDCG@20   4.72 | HR@10 minus EASE -0.84 (SE 0.11)
+  LST from yelp2018                                          HR@10   7.96 NDCG@10   4.64 HR@20  10.57 NDCG@20   5.31 | HR@10 minus EASE +0.11 (SE 0.09)
+  FTR-MLP from yelp2018                                      HR@10   7.01 NDCG@10   4.13 HR@20   9.74 NDCG@20   4.81 | HR@10 minus EASE -0.84 (SE 0.11)
+  LST from ml-1m+pinterest-20+gowalla+yelp2018               HR@10   7.72 NDCG@10   4.50 HR@20  10.40 NDCG@20   5.17 | HR@10 minus EASE -0.13 (SE 0.10)
+  FTR-MLP from ml-1m+pinterest-20+gowalla+yelp2018           HR@10   7.22 NDCG@10   4.24 HR@20  10.05 NDCG@20   4.95 | HR@10 minus EASE -0.63 (SE 0.10)
+done 78s
