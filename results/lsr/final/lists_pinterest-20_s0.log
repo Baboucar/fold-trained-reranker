@@ -1,0 +1,8 @@
+pinterest-20: 55187 users, 9916 items, 1353207 training pairs; EASE lam 300; folds random; seed 0; dev target: val
+evaluation world ready: target in the shortlist of 50: 30.3%; EASE HR@10 11.59; 95s
+fold 0: 16492 lists; fold EASE HR@10 of the removed item 11.11; 247s
+fold 1: 16422 lists; fold EASE HR@10 of the removed item 10.81; 304s
+fold 2: 16448 lists; fold EASE HR@10 of the removed item 11.23; 362s
+fold 3: 16470 lists; fold EASE HR@10 of the removed item 11.30; 419s
+fold 4: 16185 lists; fold EASE HR@10 of the removed item 10.99; 475s
+done 476s

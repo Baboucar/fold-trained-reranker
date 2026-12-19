@@ -1,0 +1,8 @@
+amazon-beauty: 22363 users, 12101 items, 153776 training pairs; EASE lam 100; folds recent; seed 0; dev target: val
+evaluation world ready: target in the shortlist of 50: 20.1%; EASE HR@10 11.26; 79s
+fold 0: 1147 lists; fold EASE HR@10 of the removed item 7.92; 217s
+fold 1: 1384 lists; fold EASE HR@10 of the removed item 10.25; 282s
+fold 2: 1485 lists; fold EASE HR@10 of the removed item 11.77; 358s
+fold 3: 1499 lists; fold EASE HR@10 of the removed item 12.41; 456s
+fold 4: 1618 lists; fold EASE HR@10 of the removed item 13.28; 570s
+done 570s

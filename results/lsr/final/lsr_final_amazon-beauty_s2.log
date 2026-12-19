@@ -1,0 +1,21 @@
+amazon-beauty_lam100_recent_s2: 7128 training lists (632 held out to choose the epoch); variant full; d 32; layers 2; 2s
+  network seed 0: best epoch 14/15, held-out loss 3.3468; 83s
+  network seed 1: best epoch 10/15, held-out loss 3.3660; 137s
+  network seed 2: best epoch 11/15, held-out loss 3.3427; 189s
+DEVELOPMENT target, full ranking (22363 users)
+  EASE                                     HR@10  11.26 NDCG@10   6.77 HR@20  14.91 NDCG@20   7.70
+  EASE + six-feature head (FTR)            HR@10  11.36 NDCG@10   6.79 HR@20  14.87 NDCG@20   7.67
+  EASE + LSR (full, mean of 3)             HR@10  11.67 NDCG@10   7.08 HR@20  15.39 NDCG@20   8.02
+  each network alone, HR@10: 11.62 11.57 11.63
+  FTR - EASE: HR@10 +0.11 (paired SE 0.09, z = +1.2)
+  LSR - EASE: HR@10 +0.41 (paired SE 0.10, z = +4.3)
+  LSR - FTR : HR@10 +0.30 (paired SE 0.08, z = +3.6)
+TEST target, full ranking (22363 users)
+  EASE                                     HR@10   7.85 NDCG@10   4.55 HR@20  10.76 NDCG@20   5.28
+  EASE + six-feature head (FTR)            HR@10   8.29 NDCG@10   4.78 HR@20  11.16 NDCG@20   5.51
+  EASE + LSR (full, mean of 3)             HR@10   8.46 NDCG@10   4.96 HR@20  11.47 NDCG@20   5.73
+  each network alone, HR@10: 8.48 8.35 8.38
+  FTR - EASE: HR@10 +0.44 (paired SE 0.08, z = +5.3)
+  LSR - EASE: HR@10 +0.61 (paired SE 0.09, z = +7.0)
+  LSR - FTR : HR@10 +0.17 (paired SE 0.08, z = +2.2)
+done 231s
