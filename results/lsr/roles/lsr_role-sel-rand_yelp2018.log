@@ -1,0 +1,35 @@
+variant sel-rand: tokens Trand; bias from the EASE weights; kept ['fwd', 'rev', 'co', 'cos', 'popj', 'rel']; set to zero []
+  fold0: 6014 lists, tokens 16 wide (Trand), 16.00 per candidate; bias from the EASE weights
+  fold1: 5939 lists, tokens 16 wide (Trand), 16.00 per candidate; bias from the EASE weights
+  fold2: 6073 lists, tokens 16 wide (Trand), 16.00 per candidate; bias from the EASE weights
+  fold3: 6146 lists, tokens 16 wide (Trand), 16.00 per candidate; bias from the EASE weights
+  fold4: 5937 lists, tokens 16 wide (Trand), 16.00 per candidate; bias from the EASE weights
+  mean size of each token number in the first lists: fwd 0.746 rev 0.709 co 0.875 cos 0.793 popj 0.891 rel 0.721
+  bias in the first lists: standard deviation 1.087, pairs with a zero 2.0%, largest difference between its two channels 6.160 (0 = the bias is symmetric)
+yelp2018_lam300_random_s0: 30109 training lists (3006 held out to choose the epoch); variant full; d 32; layers 2; 5s
+  network seed 0: best epoch 8/15, held-out loss 3.7213; 124s
+  network seed 1: best epoch 11/15, held-out loss 3.7206; 150s
+  network seed 2: best epoch 10/15, held-out loss 3.7159; 176s
+  eval: 31668 lists, tokens 16 wide (Trand), 16.00 per candidate; bias from the EASE weights
+  mean size of each token number in the first lists: fwd 0.737 rev 0.691 co 0.881 cos 0.756 popj 0.879 rel 0.694
+  bias in the first lists: standard deviation 1.099, pairs with a zero 2.0%, largest difference between its two channels 6.047 (0 = the bias is symmetric)
+DEVELOPMENT target, full ranking (31668 users)
+  EASE                                     HR@10   6.90 NDCG@10   3.60 HR@20  10.84 NDCG@20   4.59
+  EASE + six-feature head (FTR)            HR@10   7.40 NDCG@10   3.84 HR@20  11.57 NDCG@20   4.88
+  EASE + LSR (full, mean of 3)             HR@10   7.54 NDCG@10   3.97 HR@20  11.86 NDCG@20   5.06
+  each network alone, HR@10: 7.50 7.51 7.61
+  FTR - EASE: HR@10 +0.50 (paired SE 0.09, z = +5.6)
+  LSR - EASE: HR@10 +0.64 (paired SE 0.09, z = +6.8)
+  LSR - FTR : HR@10 +0.15 (paired SE 0.08, z = +1.8)
+  test: 31668 lists, tokens 16 wide (Trand), 16.00 per candidate; bias from the EASE weights
+  mean size of each token number in the first lists: fwd 0.736 rev 0.691 co 0.881 cos 0.756 popj 0.879 rel 0.683
+  bias in the first lists: standard deviation 1.096, pairs with a zero 2.0%, largest difference between its two channels 6.047 (0 = the bias is symmetric)
+TEST target, full ranking (31668 users)
+  EASE                                     HR@10   7.26 NDCG@10   3.80 HR@20  11.45 NDCG@20   4.85
+  EASE + six-feature head (FTR)            HR@10   7.70 NDCG@10   4.05 HR@20  12.02 NDCG@20   5.13
+  EASE + LSR (full, mean of 3)             HR@10   7.98 NDCG@10   4.16 HR@20  12.36 NDCG@20   5.26
+  each network alone, HR@10: 7.89 8.02 7.95
+  FTR - EASE: HR@10 +0.45 (paired SE 0.09, z = +4.8)
+  LSR - EASE: HR@10 +0.73 (paired SE 0.10, z = +7.4)
+  LSR - FTR : HR@10 +0.28 (paired SE 0.08, z = +3.5)
+done 192s
