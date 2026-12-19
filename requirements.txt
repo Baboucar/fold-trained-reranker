@@ -3,3 +3,4 @@
 numpy
 scipy
 torch
+# lightgbm (4.7.0 in the runs) is needed only for the LambdaMART baseline of exp/rerank_baselines.py

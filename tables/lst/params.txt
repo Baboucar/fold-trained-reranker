@@ -1,0 +1,11 @@
+LST: 22170 parameters; parts {'link': 1280, 'att': 33, 'pool': 3104, 'cand': 384, 'user': 160, 'blocks': 17088, 'bias': 12, 'out': 97, 'skip': 12}; token encoder with pooling 4417
+Feature-MLP: 417
+LST without link tokens: 17753
+LST without the attention bias: 22158
+LST without attention across the list: 5070
+Plain list transformer: 17741
+PRM-style: 19341
+MLP on link statistics: 6861
+DIN-style: MovieLens-1M 129646, Amazon Beauty 398286, Pinterest-20 328366, Gowalla 1322446, Yelp2018 1228590
+MIR-style: MovieLens-1M 146734, Amazon Beauty 415374, Pinterest-20 345454, Gowalla 1339534, Yelp2018 1245678
+inputs of the MLP on link statistics: 40; inputs of LambdaMART: 55

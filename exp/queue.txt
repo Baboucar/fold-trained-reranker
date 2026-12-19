@@ -131,3 +131,53 @@ ml_cgpL2_reg0.001-cl0.02_s2 --data data/ml-1m --epochs 1500 --max_minutes 900 --
 ml_lgnL4_reg0.001_s2 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl 0 --layers 4 --reg 0.001 --seed 2
 ml_cgpL4_reg0.001-cl0.02_s2 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl_sep 1 --layers 4 --cl_layer 1 --reg 0.001 --cl 0.02 --seed 2
 ml_vit_reg0.001-cl0.02_s2 --data data/ml-1m --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn_vit --cl_sep 1 --fullrank 0 --epochs 800 --reg 0.001 --cl 0.02 --seed 2
+bty_lgn_reg1e-05_s1 --data data/amazon-beauty --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl 0 --reg 1e-05 --seed 1
+bty_lgn_reg0.0001_s1 --data data/amazon-beauty --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl 0 --reg 0.0001 --seed 1
+bty_lgn_reg0.001_s1 --data data/amazon-beauty --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl 0 --reg 0.001 --seed 1
+bty_lgn_reg0.01_s1 --data data/amazon-beauty --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl 0 --reg 0.01 --seed 1
+yelp_lgn_reg1e-05_s1 --data data/yelp2018 --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl 0 --reg 1e-05 --seed 1
+yelp_lgn_reg0.0001_s1 --data data/yelp2018 --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl 0 --reg 0.0001 --seed 1
+yelp_lgn_reg0.001_s1 --data data/yelp2018 --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl 0 --reg 0.001 --seed 1
+yelp_lgn_reg0.01_s1 --data data/yelp2018 --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl 0 --reg 0.01 --seed 1
+bty_xsimgcl_reg0.001-cl0.2-eps0.2-tau0.15_s1 --data data/amazon-beauty --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model xsimgcl --layers 3 --cl_layer 1 --reg 0.001 --cl 0.2 --eps 0.2 --tau 0.15 --seed 1
+bty_xsimgcl_reg0.001-cl0.2-eps0.1-tau0.2_s1 --data data/amazon-beauty --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model xsimgcl --layers 3 --cl_layer 1 --reg 0.001 --cl 0.2 --eps 0.1 --tau 0.2 --seed 1
+bty_xsimgcl_reg0.001-cl0.05-eps0.1-tau0.2_s1 --data data/amazon-beauty --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model xsimgcl --layers 3 --cl_layer 1 --reg 0.001 --cl 0.05 --eps 0.1 --tau 0.2 --seed 1
+bty_xsimgcl_reg0.001-layers2-cl0.2-eps0.2-tau0.15_s1 --data data/amazon-beauty --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model xsimgcl --layers 3 --cl_layer 1 --reg 0.001 --layers 2 --cl 0.2 --eps 0.2 --tau 0.15 --seed 1
+bty_simgcl_reg0.001-cl0.05_s1 --data data/amazon-beauty --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model simgcl --layers 3 --eps 0.1 --tau 0.2 --reg 0.001 --cl 0.05 --seed 1
+bty_simgcl_reg0.001-cl0.2_s1 --data data/amazon-beauty --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model simgcl --layers 3 --eps 0.1 --tau 0.2 --reg 0.001 --cl 0.2 --seed 1
+bty_simgcl_reg0.001-cl0.5_s1 --data data/amazon-beauty --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model simgcl --layers 3 --eps 0.1 --tau 0.2 --reg 0.001 --cl 0.5 --seed 1
+bty_simgcl_reg0.001-layers2-cl0.5_s1 --data data/amazon-beauty --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model simgcl --layers 3 --eps 0.1 --tau 0.2 --reg 0.001 --layers 2 --cl 0.5 --seed 1
+bty_sgl_reg0.001-cl0.005_s1 --data data/amazon-beauty --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model sgl --in_batch_neg --edge_drop 0.1 --tau 0.2 --reg 0.001 --cl 0.005 --seed 1
+bty_sgl_reg0.001-cl0.02_s1 --data data/amazon-beauty --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model sgl --in_batch_neg --edge_drop 0.1 --tau 0.2 --reg 0.001 --cl 0.02 --seed 1
+bty_sgl_reg0.001-cl0.1_s1 --data data/amazon-beauty --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model sgl --in_batch_neg --edge_drop 0.1 --tau 0.2 --reg 0.001 --cl 0.1 --seed 1
+bty_sgl_reg0.001-cl0.5_s1 --data data/amazon-beauty --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model sgl --in_batch_neg --edge_drop 0.1 --tau 0.2 --reg 0.001 --cl 0.5 --seed 1
+bty_mf_reg1e-05_s1 --data data/amazon-beauty --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --layers 0 --cl 0 --reg 1e-05 --seed 1
+bty_mf_reg0.0001_s1 --data data/amazon-beauty --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --layers 0 --cl 0 --reg 0.0001 --seed 1
+bty_mf_reg0.001_s1 --data data/amazon-beauty --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --layers 0 --cl 0 --reg 0.001 --seed 1
+bty_mf_reg0.01_s1 --data data/amazon-beauty --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --layers 0 --cl 0 --reg 0.01 --seed 1
+bty_mf_reg0.1_s1 --data data/amazon-beauty --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --layers 0 --cl 0 --reg 0.1 --seed 1
+bty_neumf_wd0_s1 --data data/amazon-beauty --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model neumf --loss bce --num_negs 4 --batch 256 --dropout 0 --epochs 60 --eval_every 1 --patience 10 --wd 0 --seed 1
+bty_neumf_wd1e-05_s1 --data data/amazon-beauty --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model neumf --loss bce --num_negs 4 --batch 256 --dropout 0 --epochs 60 --eval_every 1 --patience 10 --wd 1e-05 --seed 1
+bty_lgn_reg0.001_s2 --data data/amazon-beauty --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl 0 --reg 0.001 --seed 2
+bty_lgn_reg0.001_s3 --data data/amazon-beauty --epochs 1500 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl 0 --reg 0.001 --seed 3
+yelp_xsimgcl_reg0.0001-cl0.2-eps0.2-tau0.15_s1 --data data/yelp2018 --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model xsimgcl --layers 3 --cl_layer 1 --reg 0.0001 --cl 0.2 --eps 0.2 --tau 0.15 --seed 1
+yelp_xsimgcl_reg0.0001-cl0.2-eps0.1-tau0.2_s1 --data data/yelp2018 --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model xsimgcl --layers 3 --cl_layer 1 --reg 0.0001 --cl 0.2 --eps 0.1 --tau 0.2 --seed 1
+yelp_xsimgcl_reg0.0001-cl0.05-eps0.1-tau0.2_s1 --data data/yelp2018 --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model xsimgcl --layers 3 --cl_layer 1 --reg 0.0001 --cl 0.05 --eps 0.1 --tau 0.2 --seed 1
+yelp_xsimgcl_reg0.0001-layers2-cl0.2-eps0.2-tau0.15_s1 --data data/yelp2018 --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model xsimgcl --layers 3 --cl_layer 1 --reg 0.0001 --layers 2 --cl 0.2 --eps 0.2 --tau 0.15 --seed 1
+yelp_simgcl_reg0.0001-cl0.05_s1 --data data/yelp2018 --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model simgcl --layers 3 --eps 0.1 --tau 0.2 --reg 0.0001 --cl 0.05 --seed 1
+yelp_simgcl_reg0.0001-cl0.2_s1 --data data/yelp2018 --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model simgcl --layers 3 --eps 0.1 --tau 0.2 --reg 0.0001 --cl 0.2 --seed 1
+yelp_simgcl_reg0.0001-cl0.5_s1 --data data/yelp2018 --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model simgcl --layers 3 --eps 0.1 --tau 0.2 --reg 0.0001 --cl 0.5 --seed 1
+yelp_simgcl_reg0.0001-layers2-cl0.5_s1 --data data/yelp2018 --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model simgcl --layers 3 --eps 0.1 --tau 0.2 --reg 0.0001 --layers 2 --cl 0.5 --seed 1
+yelp_sgl_reg0.0001-cl0.005_s1 --data data/yelp2018 --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model sgl --in_batch_neg --edge_drop 0.1 --tau 0.2 --reg 0.0001 --cl 0.005 --seed 1
+yelp_sgl_reg0.0001-cl0.02_s1 --data data/yelp2018 --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model sgl --in_batch_neg --edge_drop 0.1 --tau 0.2 --reg 0.0001 --cl 0.02 --seed 1
+yelp_sgl_reg0.0001-cl0.1_s1 --data data/yelp2018 --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model sgl --in_batch_neg --edge_drop 0.1 --tau 0.2 --reg 0.0001 --cl 0.1 --seed 1
+yelp_sgl_reg0.0001-cl0.5_s1 --data data/yelp2018 --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model sgl --in_batch_neg --edge_drop 0.1 --tau 0.2 --reg 0.0001 --cl 0.5 --seed 1
+yelp_mf_reg1e-05_s1 --data data/yelp2018 --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --layers 0 --cl 0 --reg 1e-05 --seed 1
+yelp_mf_reg0.0001_s1 --data data/yelp2018 --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --layers 0 --cl 0 --reg 0.0001 --seed 1
+yelp_mf_reg0.001_s1 --data data/yelp2018 --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --layers 0 --cl 0 --reg 0.001 --seed 1
+yelp_mf_reg0.01_s1 --data data/yelp2018 --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --layers 0 --cl 0 --reg 0.01 --seed 1
+yelp_mf_reg0.1_s1 --data data/yelp2018 --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --layers 0 --cl 0 --reg 0.1 --seed 1
+yelp_neumf_wd0_s1 --data data/yelp2018 --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model neumf --loss bce --num_negs 4 --batch 256 --dropout 0 --epochs 60 --eval_every 1 --patience 10 --wd 0 --seed 1
+yelp_neumf_wd1e-05_s1 --data data/yelp2018 --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model neumf --loss bce --num_negs 4 --batch 256 --dropout 0 --epochs 60 --eval_every 1 --patience 10 --wd 1e-05 --seed 1
+yelp_lgn_reg0.0001_s2 --data data/yelp2018 --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl 0 --reg 0.0001 --seed 2
+yelp_lgn_reg0.0001_s3 --data data/yelp2018 --eval_chunk 128 --epochs 2000 --max_minutes 900 --eval_every 5 --patience 10 --model lgn --cl 0 --reg 0.0001 --seed 3

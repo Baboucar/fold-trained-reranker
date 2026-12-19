@@ -27,6 +27,12 @@ al. (ICCV 2015), both distributed here in the processed leave-one-out format
 of He et al. (WWW 2017). The Gowalla dataset originates from Cho et al. (KDD
 2011); data/gowalla_raw holds the interaction lists released with LightGCN
 (He et al., SIGIR 2020), and the data/gowalla.* files are a leave-one-out
-split of these lists made by make_loo_split.py. The datasets remain subject to
+split of these lists made by make_loo_split.py. The data/yelp2018.* files are
+a leave-one-out split, made in the same way, of the Yelp2018 interaction lists
+released with LightGCN, which derive from the Yelp Open Dataset. The
+data/amazon-beauty.* files are a leave-one-out split, made by
+make_loo_split_time.py, of the 5-core Beauty review file of the Amazon product
+data (McAuley et al., SIGIR 2015); they hold numbered users and items and the
+times of the reviews, and no names or text. The datasets remain subject to
 their original terms and are included for research reproducibility only; the
 MIT license above applies to the code in this repository.

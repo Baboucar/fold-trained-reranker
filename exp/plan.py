@@ -42,7 +42,12 @@ DATA = {
     "ml":  "--data data/ml-1m --epochs 1500 --max_minutes 900",
     "pin": "--data data/pinterest-20 --eval_chunk 128 --epochs 1500 --max_minutes 900",
     "gow": "--data data/gowalla --eval_chunk 128 --epochs 2000 --max_minutes 900",
+    # added on 2026-12-17 for the study of the link-set re-ranker: two datasets that no method of this repository
+    # was developed on. Same grids, seeds and selection rule as Gowalla and Pinterest-20; CGP is not run on them.
+    "yelp": "--data data/yelp2018 --eval_chunk 128 --epochs 2000 --max_minutes 900",
+    "bty": "--data data/amazon-beauty --epochs 1500 --max_minutes 900",
 }
+NEW_DS = ("yelp", "bty")
 
 
 # Baselines of the paper (decided on 2026-12-06, before any baseline had been trained under this
@@ -111,7 +116,8 @@ def methods(ds):
                          grid=G(cl=[0.005, 0.02, 0.05, 0.1, 0.2] if ml else [0.005, 0.05, 0.2]), seeds=nb)
     # SCCF's loss holds a (batch users x batch items) matrix: batch 40,000 fits the 6 GB GPU on
     # MovieLens-1M and Pinterest-20 but not on Gowalla (41k items), which uses 20,000
-    sccf_batch = {"ml": "--batch 40000", "pin": "--batch 40000 --loss_chunk 2048", "gow": "--batch 20000 --loss_chunk 2048"}[ds]
+    sccf_batch = {"ml": "--batch 40000", "pin": "--batch 40000 --loss_chunk 2048", "gow": "--batch 20000 --loss_chunk 2048",
+                  "yelp": "--batch 20000 --loss_chunk 2048", "bty": "--batch 40000 --loss_chunk 2048"}[ds]
     M["sccf"] = dict(base=f"--model sccf --lr 1e-2 {sccf_batch} --no_amp --epochs 1000", seeds=nb,
                      grid=([dict(layers=0, tau=0.1), dict(layers=0, tau=0.2), dict(layers=3, tau=0.05),
                             dict(layers=3, tau=0.1), dict(layers=3, tau=0.2)] if ml else
@@ -131,6 +137,8 @@ def methods(ds):
     if not INCLUDE_OPTIONAL:
         for m in OPTIONAL:
             M.pop(m, None)
+    if ds in NEW_DS:                                       # the contrastive design of the earlier study is not run there
+        M.pop("cgps", None); M.pop("cgp", None)
     return M
 
 
@@ -160,11 +168,17 @@ STAGES = [
     ("gow", ["cgps"], "seeds"), ("pin", ["cgps"], "seeds"), ("ml", ["cgps"], "seeds"),
     ("ml", ["lgnL1", "cgpL1", "lgnL2", "cgpL2", "lgnL4", "cgpL4"], "tune"),
     ("ml", ["vit"], "tune"),
+    # 2026-12-17: the two new datasets, Amazon Beauty first (small), strongest baselines first
+    ("bty", ["lgn"], "tune"), ("yelp", ["lgn"], "tune"),
+    ("bty", ["xsimgcl"], "tune"), ("bty", ["simgcl"], "tune"), ("bty", ["sgl"], "tune"), ("bty", ["mf"], "tune"), ("bty", ["neumf"], "tune"),
+    ("bty", ["lgn"], "seeds"),
+    ("yelp", ["xsimgcl"], "tune"), ("yelp", ["simgcl"], "tune"), ("yelp", ["sgl"], "tune"), ("yelp", ["mf"], "tune"), ("yelp", ["neumf"], "tune"),
+    ("yelp", ["lgn"], "seeds"),
 ]
 if INCLUDE_OPTIONAL:
     STAGES += [(d, [m for m in OPTIONAL], "tune") for d in ("ml", "gow", "pin")] + [("ml", [m for m in OPTIONAL], "seeds")]
 
-for _ds in ("ml", "pin", "gow"):                           # every method is scheduled exactly once
+for _ds in ("ml", "pin", "gow") + NEW_DS:                 # every method is scheduled exactly once
     for _m, _s in methods(_ds).items():
         assert sum(d == _ds and _m in ms and ph == "tune" for d, ms, ph in STAGES) == 1, f"{_ds} {_m}: not in exactly one tune stage"
         assert sum(d == _ds and _m in ms and ph == "seeds" for d, ms, ph in STAGES) == (_s["seeds"] > 1), f"{_ds} {_m}: seeds stage missing or superfluous"

@@ -30,3 +30,17 @@ exp/report/paper/
 *.doc
 *.pdf
 *.zip
+
+# raw downloads of the two added datasets (the Amazon file holds reviewer names and review text)
+data/*_raw/
+
+# working files of the grid extension (its result files and logs are kept)
+exp_ext/ckpts/
+exp_ext/.lock
+exp_ext/STOP
+exp_ext/DONE
+exp_ext/HALTED
+exp_ext/results/*.retry
+exp_ext/results/*.tmp
+exp_ext/logs/*.attempt1.log
+exp_ext_check/

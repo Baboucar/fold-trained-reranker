@@ -1,127 +1,205 @@
-# Fold-trained re-ranking of a linear recommender
+# Link-Set Transformer
 
-Code, data splits and result files of the study *"Fold-trained re-ranking of a linear recommender for
-top-k collaborative filtering"*.
+Code, data splits and result files of the Link-Set Transformer (LST), a small network that re-ranks the shortlist
+of a linear recommender from the recommender's own item-to-item weights.
 
-The study adds a small network, the fold-trained re-ranker (FTR), to the linear recommender EASE:
+The repository keeps its first name, `fold-trained-reranker`: every re-ranker in it is trained on folds of the
+training data.
 
-1. EASE is fitted on the training interactions and gives every user a shortlist of its 50 best items.
-2. A small network re-orders this shortlist from six features of each item. Three copies of the network
-   are trained from different starting values, and their outputs are averaged.
-3. The network is trained on five folds. Each fold removes one training item per user (a different one in
-   each fold) and refits EASE without these items. A shortlist of the refitted model is used for training
-   only if it contains the removed item, which is then its label. No validation or test item is used to fit
-   anything.
+## The method in short
 
-The design of the re-ranker was developed on the validation data. It was fixed before the re-ranker was run
-on any test set. After that, each test set was read once for EASE and EASE + FTR. The runs of the trained
-baselines print test values (see "Test values in the run files" in [NOTES.md](NOTES.md)). No choice in the
-design of FTR or of the baselines was based on these values.
+1. **First stage.** The linear recommender EASE (Steck, 2019) is fitted on the training interactions and gives
+   every user a shortlist of its 50 best items. The EASE score of an item is a sum of item-to-item weights, one
+   from each item of the user's history to the candidate. We call such a weight a link.
+2. **Link tokens.** EASE adds the links of a candidate and keeps only their sum. LST keeps the links. Each
+   candidate is described by a set of tokens, one per history item (at most 16 are kept). A token holds the EASE
+   weight in both directions, the co-occurrence count and the cosine similarity of the two items, the popularity
+   of the history item and the relative size of the link. A shared encoder and a pooling step turn the set into
+   one vector. Eleven list features of the candidate and four numbers of the user are added to it.
+3. **Attention across the shortlist.** The 50 candidate vectors pass through two blocks of self-attention. The
+   attention from one candidate to another is shifted by a learned linear function of the EASE weights between
+   the two.
+4. **Training on folds.** Each of five folds removes one training item per user and refits EASE without these
+   items. A shortlist of the refitted model is used for training only if it contains the removed item, which is
+   then its label. No validation or test item is used to fit anything.
+
+The network has 22,170 parameters. It reads no user or item identity, so its size does not depend on the size of
+the catalog. Three networks are trained from different starting values, and their scores are averaged.
 
 ## Main result
 
-Test sets, full ranking, in percent. EASE + FTR is the mean over five runs with fold seeds 0 to 4.
+Test items, full ranking, in percent. Feature-MLP and LST are means over five fold seeds. The differences are
+means over users, with their standard error in brackets.
 
-| Dataset      | Metric  | EASE  | EASE + FTR | Gain (95% interval)       | p       |
-|--------------|---------|-------|------------|---------------------------|---------|
-| MovieLens-1M | HR@10   | 10.73 | 11.49      | +0.76 (+0.19 to +1.35)    | 0.010   |
-| MovieLens-1M | NDCG@10 | 5.36  | 5.91       | +0.55 (+0.24 to +0.87)    | < 0.001 |
-| Pinterest-20 | HR@10   | 7.80  | 7.88       | +0.08 (-0.02 to +0.19)    | 0.110   |
-| Pinterest-20 | NDCG@10 | 3.967 | 4.007      | +0.040 (-0.004 to +0.085) | 0.075   |
-| Gowalla      | HR@10   | 18.37 | 19.47      | +1.11 (+0.88 to +1.33)    | < 0.001 |
-| Gowalla      | NDCG@10 | 10.92 | 11.51      | +0.59 (+0.48 to +0.70)    | < 0.001 |
+| Dataset       | Metric  | EASE  | Feature-MLP | LST   | LST minus EASE | LST minus Feature-MLP |
+|---------------|---------|-------|-------------|-------|----------------|-----------------------|
+| MovieLens-1M  | HR@10   | 10.73 | 11.49       | 12.36 | +1.63 (0.31)   | +0.86 (0.24)          |
+| MovieLens-1M  | NDCG@10 | 5.36  | 5.91        | 6.50  | +1.14 (0.18)   | +0.59 (0.13)          |
+| Amazon Beauty | HR@10   | 7.85  | 8.25        | 8.46  | +0.61 (0.08)   | +0.21 (0.07)          |
+| Amazon Beauty | NDCG@10 | 4.55  | 4.76        | 4.98  | +0.43 (0.05)   | +0.21 (0.03)          |
+| Pinterest-20  | HR@10   | 7.80  | 7.88        | 8.09  | +0.30 (0.06)   | +0.21 (0.05)          |
+| Pinterest-20  | NDCG@10 | 3.97  | 4.01        | 4.11  | +0.14 (0.03)   | +0.10 (0.02)          |
+| Gowalla       | HR@10   | 18.37 | 19.47       | 20.66 | +2.29 (0.13)   | +1.19 (0.11)          |
+| Gowalla       | NDCG@10 | 10.92 | 11.51       | 12.47 | +1.55 (0.07)   | +0.96 (0.06)          |
+| Yelp2018      | HR@10   | 7.26  | 7.70        | 7.99  | +0.73 (0.10)   | +0.28 (0.07)          |
+| Yelp2018      | NDCG@10 | 3.80  | 4.05        | 4.19  | +0.39 (0.05)   | +0.14 (0.03)          |
 
-- HR@10 is the share of users whose held-out item is among the 10 best items. NDCG@10 also gives weight to
-  the position of the item in these 10.
+- HR@10 is the share of users whose held-out item is among the 10 best items. NDCG@10 also gives weight to the
+  position of the item in these 10.
 - Full ranking: the held-out item is ranked among all items that the user has not interacted with in the
   training or validation data.
-- Gain: mean difference per user, with a 95% bootstrap interval over users. p: paired randomization test,
-  not adjusted. With the Holm correction over the three datasets, p for HR@10 is 0.020 on MovieLens-1M,
-  0.110 on Pinterest-20 and below 0.001 on Gowalla.
+- Feature-MLP is a baseline: a network with 417 parameters that re-ranks the same shortlists from six summary
+  features of each candidate, trained on the same lists and labels. It already reaches 29% to 66% of the gain of
+  LST over EASE in HR@10. What LST adds beyond it is the last column.
+- LST minus EASE in HR@10 was the outcome fixed in advance. Its paired randomization test gives p below 0.001 on
+  every dataset, also after the Holm correction over the five datasets.
 
-In the full ranking, the re-ranker raises HR@10 and NDCG@10 of EASE on Gowalla and MovieLens-1M, by about one
-point or less. On
-Pinterest-20 the change is small and not significant. In the sampled setting (the held-out item ranked
-against 99 sampled items), the re-ranker changes almost nothing, and on Pinterest-20 and Gowalla most
-baselines have a much higher HR@10 than EASE. The values of all methods, including the baselines MF, NeuMF,
-LightGCN, SGL, SimGCL, XSimGCL and GF-CF, are in `tables/numbers.txt`.
+## Comparisons
+
+A difference of at least two standard errors is called a win or a loss, and anything smaller a tie. This rule is
+descriptive and is not adjusted for the number of comparisons. Most models were trained once. Unless stated
+otherwise, LST is the run with fold seed 0 here.
+
+- **Trained recommenders** (MF, NeuMF, LightGCN, SGL, SimGCL, XSimGCL, each with the setting selected on the
+  validation item). In HR@10, LST wins 29 of the 30 comparisons and ties one (XSimGCL on Pinterest-20). In 17 of
+  the 30 cases the selected value lay at an edge of its grid. These grids were extended after the test runs,
+  under a rule written down before the added runs. One selection changed (SGL on Pinterest-20, where LST is
+  ahead by 0.86 points instead of 0.95) and no verdict did.
+- **Recent closed-form recommenders** (EDLAE, DEQL, Turbo-CF). LST wins all 15 comparisons in HR@10.
+- **Re-rankers trained on the same shortlists** (LambdaMART and PRM-style, DIN-style and MIR-style networks). Of
+  the 20 comparisons in HR@10, LST wins 14, ties 3 and loses 3. The losses and ties are all on MovieLens-1M and
+  Amazon Beauty, the two datasets whose files carry time stamps: LST loses to the DIN-style and MIR-style networks
+  on MovieLens-1M and to LambdaMART on Amazon Beauty. On the other three datasets LST wins all 12, but there the
+  three networks are not above Feature-MLP, so these wins weigh little.
+- **SASRec**, a sequential model that reads the order of a user's interactions, which no other model here uses.
+  It is a reference on the two datasets with time stamps, not a baseline that LST is claimed to beat. On
+  MovieLens-1M it is far ahead of every other model (HR@10 28.71 against 12.36 for LST). On Amazon Beauty LST is
+  ahead (8.46 against 8.02).
+- **Parts of the network.** Four variants with one part removed (no link tokens, no attention bias, no attention
+  across the list, and a plain list transformer with neither tokens nor bias) are below LST in HR@10 on all five
+  datasets, by at least two standard errors on 4, 3, 4 and 5 of them.
+- **Transfer.** Because no input identifies a user or an item, networks trained on four datasets can re-rank the
+  shortlists of the fifth without any training on it. They beat EASE on Gowalla and Yelp2018 and tie it on the
+  other three, and the network trained on the target is more accurate on all five. This is not a transfer method.
+- **Popularity.** The gains are found mostly among the less popular items. On Pinterest-20 and Yelp2018 LST is
+  below EASE on the most popular fifth of the test items.
+
+`tables/lst/numbers.txt` holds every one of these numbers with the file it comes from, and `python lst_tables.py`
+writes it again from the saved result files.
+
+## Names in the code
+
+The code and the file names keep the working names of the project.
+
+| Name in the code and the files | Name in the paper |
+|--------------------------------|-------------------|
+| `lsr`, LSR, "link-set re-ranker" | LST, the Link-Set Transformer |
+| `ftr`, FTR, FTR-MLP, "head", "six-feature head" | Feature-MLP |
+| variant `nolinks` | LST without link tokens |
+| variant `nocc` | LST without the attention bias |
+| variant `nolist` | LST without attention across the list |
+| variant `plain` | plain list transformer |
+| `agg` | MLP on link statistics |
+| `smooth` | score smoothing (no training) |
+| `lgbm` | LambdaMART |
+| `prm`, `din`, `mir` | PRM-style, DIN-style and MIR-style re-rankers |
+| `lgn` | LightGCN |
+| `ml`, `bty`, `pin`, `gow`, `yelp` | MovieLens-1M, Amazon Beauty, Pinterest-20, Gowalla, Yelp2018 (tags of the trained recommenders) |
+| "eval" target | the validation item |
+| CGP, `cgp`, `cgps` | an earlier design that was dropped; it is not part of the results |
 
 ## What is in the repository
 
 ```
-exp/                 The scripts of EASE, GF-CF and FTR, the checks, and the study of the trained baselines
-                     (its plan, its job list, and the result file and log of every run).
-results/final/       Final test runs of EASE and EASE + FTR, with the rank of every user, and of GF-CF.
-results/ablation/    Ablations and popularity breakdown (validation data only).
-results/selection/   Choice of the EASE hyper-parameter lambda on the validation data.
-results/checks/      Checks on the training data, tie demonstration and data counts.
-results/development/ Logs of designs that were tried and dropped.
-tables/numbers.txt   The numbers of the tables of the paper, written by make_tables.py.
-data/                MovieLens-1M, Pinterest-20 and Gowalla in the leave-one-out format of He et al. (2017),
-                     with the validation splits.
-run_exp.py           Trainer and evaluator of the trained baselines. The EASE, GF-CF and FTR scripts in exp/
-                     read the data with it.
-graphvit_model.py    Data readers and the LightGCN model class used by run_exp.py.
-graph_baselines.py   SGL encoder and losses used by run_exp.py.
-baselines.py         NeuMF used by run_exp.py.
-graph_filter.py      Full-ranking evaluation helper used by the scripts in exp/, and a graph filter of the
-                     development phase.
-cgp_dev.py           Model variants of the development phase (not reported in the paper).
-make_tables.py       Builds the tables of the paper from the saved result files.
-make_loo_split.py    Builds the Gowalla leave-one-out split from data/gowalla_raw.
-requirements.txt     numpy, scipy, torch.
-LICENSE              MIT license of the code, with a note on the datasets.
-NOTES.md             The files in detail, the commands, the source of each result, and technical notes.
+exp/link_lists.py        Shortlists of EASE with the link tokens, for the validation item, the test item and the folds.
+exp/lsr.py               LST and its variants: the network, the training on folds and the evaluation.
+exp/lsr_final.sh         Final runs of LST and Feature-MLP (five fold seeds).
+exp/rerank_baselines.py  The comparison re-rankers on the same shortlists.
+exp/lsr_compare.sh       Runs the variants and the comparison re-rankers (fold seed 0).
+exp/lst_transfer.py      Transfer across datasets (exp/lst_transfer.sh runs it).
+exp/recent_baselines.py  EDLAE, DEQL and Turbo-CF under the protocol of the study.
+exp/sasrec.py            SASRec as a reference on the two datasets with time stamps.
+exp/plan.py              Grids, seeds and selection rule of the trained recommenders (run by run_exp.py).
+exp/grid_extension.py    Extension of these grids where the selected value lay at an edge.
+exp/check_extension_runs.py
+                         Checks every run of the extension against the selected run of its grid.
+exp/ease.py, exp/ease_head*.py, exp/fold_head.py
+                         EASE and the six-feature re-ranker (Feature-MLP) of the first phase of the work.
+lst_tables.py            Every number of the paper, computed from the saved result files.
+results/lsr/             Result files of LST: final runs, comparisons, transfer, closed-form baselines, SASRec,
+                         development logs. The .npz files hold the rank of the test item of every user.
+exp/results/, exp/logs/  One result file and one log per run of the trained recommenders.
+exp_ext/                 The runs of the extension of the grids: result files, logs, the rule and a summary.
+results/final/ and the other folders of results/
+                         Runs of the first phase: EASE with the six-feature re-ranker on three datasets.
+tables/                  numbers.txt of the first phase (make_tables.py) and lst/numbers.txt of the LST study.
+data/                    The five datasets as leave-one-out splits in the format of He et al. (2017).
+NOTES.md                 The files in detail, the commands, the source of each result, and the dated log of
+                         every rule and decision of the study.
 ```
 
 ## Requirements
 
-Python 3.10 or later with `numpy`, `scipy` and `torch`. EASE, FTR, GF-CF and all checks run on the CPU.
-EASE on Gowalla needs about 6.7 GB of memory for its item-to-item matrix. The trained baselines were run on
-one laptop GPU with 6 GB of memory.
+Python 3.10 or later with `numpy`, `scipy` and `torch`. `lightgbm` is needed only for the LambdaMART baseline.
+
+- EASE, the shortlists and the closed-form baselines run on the CPU. EASE on Gowalla needs about 6.7 GB of memory
+  for its item-to-item matrix.
+- LST trains on a CPU or on a laptop GPU. One fold seed took between a few minutes and about two hours,
+  depending on the dataset and the machine (the times of every run are in `tables/lst/numbers.txt`, section H).
+- The trained recommenders were run on one laptop GPU with 6 GB of memory.
 
 ## Quick start
 
 All commands are started from the repository folder.
 
-Rebuild the tables of the paper from the saved result files (about two minutes, no model is trained):
+Write every number of the paper again from the saved result files (under a minute, no model is trained):
 
 ```
-python make_tables.py
+python lst_tables.py
 ```
 
-Choose lambda of EASE on the validation data, and run GF-CF (for the other datasets, replace `ml-1m` by
-`pinterest-20` or `gowalla`):
+Print the result tables of one part of the study from the saved files:
 
 ```
-python exp/ease.py data/ml-1m
-python exp/gfcf.py data/ml-1m --test
+python exp/lsr_report.py results/lsr/final ml-1m          # final runs of one dataset
+python exp/lsr_compare_report.py results/lsr ml-1m        # variants and comparison re-rankers
+python exp/trained_compare.py                             # LST against the trained recommenders
+python exp/recent_compare.py                              # LST against EDLAE, DEQL and Turbo-CF
+python exp/lst_transfer_report.py results/lsr/transfer    # transfer across datasets
 ```
 
-Repeat the final runs of EASE and EASE + FTR. These commands write into a new folder, so the published
-files stay as they are:
+Repeat the final runs of one dataset (EASE, Feature-MLP and LST, five fold seeds). The last argument is a folder
+for the cached shortlists, which can be deleted afterward:
 
 ```
-mkdir rerun
-python exp/ease_head_final.py data/ml-1m 1000 --out rerun/final_ease_head_ml-1m.npz --recent
-python exp/ease_head_final.py data/pinterest-20 300 --out rerun/final_ease_head_pinterest-20.npz
-python exp/ease_head_final.py data/gowalla 30 --out rerun/final_ease_head_gowalla.npz
+bash exp/lsr_final.sh data/ml-1m 1000 /tmp/lst_cache --recent
+bash exp/lsr_final.sh data/amazon-beauty 100 /tmp/lst_cache --recent
+bash exp/lsr_final.sh data/pinterest-20 300 /tmp/lst_cache
+bash exp/lsr_final.sh data/gowalla 30 /tmp/lst_cache
+bash exp/lsr_final.sh data/yelp2018 300 /tmp/lst_cache
 ```
 
-`--recent` makes the folds remove the most recent training items of a user. It is used for MovieLens-1M,
-where the test item is the latest interaction of the user. The three commands took about 6 minutes,
-36 minutes and 2 hours.
+The number is lambda, the only hyperparameter of EASE, chosen on the validation item. `--recent` makes the folds
+remove the most recent training items of a user; it is used where the files carry time stamps and the test item is
+the user's latest interaction. The scripts skip a run whose result file exists, so work in a copy of the
+repository and delete the result files that you want to build again.
 
-The commands of the ablations, of the checks and of the trained baselines are in [NOTES.md](NOTES.md).
+The commands of all other runs are in [NOTES.md](NOTES.md).
 
-## More detail
+## Order of the work
 
-[NOTES.md](NOTES.md) describes the files, gives the commands of the runs, names the file behind each result
-of the paper, and holds notes on code versions, on the runs of an earlier design that the paper does not
-report, and on the logs. In the code, the file names and the logs, the re-ranker is called the "head", and
-the code carries the name CGP, the name of that earlier design.
+The settings of LST were fixed on development data before LST was run on any test item, and they are the same
+for every dataset. The six-feature re-ranker came first: LST was designed after the test results of that
+re-ranker on MovieLens-1M, Pinterest-20 and Gowalla were known. Amazon Beauty and Yelp2018 were added afterward,
+and their test items were read once, after the design was fixed. The comparison re-rankers, the two controls,
+the runs of the variants on the test item and the three closed-form baselines were added after the first test
+results of LST were known. Before any of the re-rankers or variants was run on a test item, the condition for
+the claim about the design was written down. That condition, the rules of the searches (the closed-form
+baselines, the continued search for DEQL, the extension of the grids of the trained recommenders) and the
+protocol of the transfer experiment are in [NOTES.md](NOTES.md) with their dates. They were not registered with
+a third party.
 
 ## License
 
-The code is under the MIT license (`LICENSE`). The datasets remain under their original terms. See the note
-at the end of `LICENSE`.
+The code is under the MIT license (`LICENSE`). The datasets remain under their original terms. See the note at
+the end of `LICENSE`.

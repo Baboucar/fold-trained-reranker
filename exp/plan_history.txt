@@ -3,3 +3,5 @@
 2026-12-07 06:27:19 finished_runs=18 plan=3ac97a88e35f
 2026-12-07 06:34:15 finished_runs=18 plan=0342c00ece05
 2026-12-07 15:18:37 finished_runs=39 plan=6a6bd01852ce
+2026-12-17 09:23:06 finished_runs=140 plan=e56fd48b1ec0
+2026-12-18 11:30 waived bty_mf_reg0.0001_s1 (epoch cap; full-ranking validation peaked at 0.0728 at epoch 1340, flat at the cap, best grid point reg0.01 at 0.0973); no plan change

@@ -1,6 +1,16 @@
 # Notes: the files, the commands, and where each result comes from
 
-This file holds the details that the short [README](README.md) leaves out.
+This file holds the details that the short [README](README.md) leaves out. It has three parts.
+
+**Part 1. The study of the Link-Set Transformer (LST).**
+
+- [Files of the LST study](#files-of-the-lst-study)
+- [Requirements and machines](#requirements-and-machines)
+- [The five datasets](#the-five-datasets)
+- [Commands of the LST study](#commands-of-the-lst-study)
+- [Where each result of the LST study comes from](#where-each-result-of-the-lst-study-comes-from)
+
+**Part 2. The first phase**: the six-feature re-ranker on three datasets, and the trained baselines on them.
 
 - [The files](#layout)
 - [Requirements](#requirements)
@@ -8,6 +18,246 @@ This file holds the details that the short [README](README.md) leaves out.
 - [How to repeat the runs](#how-to-repeat-the-runs)
 - [Where each result comes from](#where-each-result-comes-from)
 - [Notes on code versions, development runs and logs](#notes)
+
+**Part 3. [The log of the LST study](#link-set-re-ranker-added-on-17-december-2026)**: its rules, decisions and
+results in the order in which they were written, with their dates. The paper refers to this log for the rules
+that were fixed before the runs they govern.
+
+The names of the code differ from the names of the paper. The table "Names in the code" of the README lists
+them. In short: `lsr` is LST, and `ftr`, FTR-MLP or "head" is Feature-MLP, the six-feature re-ranker.
+
+# Part 1. The study of the Link-Set Transformer
+
+## Files of the LST study
+
+```
+exp/link_lists.py           Shortlists of EASE with the link tokens. It caches one file per "world": the validation
+                            item ("eval"), the test item, and the folds that give the training lists.
+exp/lsr.py                  LST (class LSR) and its variants nolinks, nocc, nolist and plain. It trains on the fold
+                            lists and scores the validation and the test item. It also trains Feature-MLP on the same
+                            lists, with the code of exp/fold_head.py.
+exp/lsr_final.sh            Final runs with the frozen settings: lists, training and scoring for fold seeds 0 to 4.
+exp/lsr_report.py           Summary of the final runs of one dataset.
+exp/rerank_baselines.py     The comparison re-rankers on the same lists (agg, prm, din, mir, lgbm) and the control
+                            smooth, which has no training.
+exp/lsr_compare.sh          The four variants and the comparison re-rankers with fold seed 0.
+exp/lsr_compare_report.py   Table of the comparison runs of one dataset.
+exp/lsr_bar_check.py        Judges the decision rule of 17 December 2026 on the test item (Part 3).
+exp/diag_history.py         Diagnostic on development data: the DIN-style and MIR-style models with a shuffled history.
+exp/lst_transfer.py         Transfer across datasets: trains on the lists of some datasets, re-ranks those of another.
+exp/lst_transfer.sh         Runs the whole transfer experiment. exp/lst_transfer_report.py prints its summary.
+exp/recent_baselines.py     EDLAE, DEQL and Turbo-CF in closed form: search on the validation item, test with --test.
+exp/recent_deql_more.py     The continued search for DEQL (Part 3, 18 December 2026).
+exp/recent_run.sh           Runs exp/recent_baselines.py for a list of dataset:model jobs.
+exp/recent_compare.py       LST against the closed-form recommenders.
+exp/sasrec.py               SASRec, the sequential reference on the two datasets with time stamps.
+exp/plan.py                 Grids, seeds and selection rule of the trained recommenders, now for five datasets
+                            (exp/worker.sh and run_exp.py run them, as in Part 2).
+exp/grid_extension.py       Extension of these grids where the selected value lay at an edge (rule in Part 3).
+exp/grid_extension.sh       Starts it as one low-priority job.
+exp/check_extension_runs.py Checks every run of the extension against the selected run of its grid.
+exp/trained_runs.py         Lists the runs of the trained recommenders that the comparisons read: the selection on
+                            the grid of exp/plan.py, and the selection after the extension.
+exp/trained_compare.py      LST against the trained recommenders.
+exp/clean_paths.py          Shortens the folder names of the machines in logs and in the text fields of result files.
+make_loo_split_time.py      Builds the leave-one-out split of Amazon Beauty by time.
+lst_tables.py               Every number of the paper, computed from the saved result files (tables/lst/numbers.txt).
+lst_params.py               Number of parameters of every re-ranker (tables/lst/params.txt).
+
+results/lsr/final/          Final runs: lsr_final_<name>_s<seed>.npz and .log, lists_<name>_s<seed>.log (the lists of
+                            each fold), selfcheck_<name>.log, summary_<name>.log.
+results/lsr/compare/        Fold seed 0: lsr_<variant>_<name>.npz and baselines_<name>.npz, with their logs.
+results/lsr/transfer/       apply_<target>.npz, logs and report_test.txt. The trained networks (models_*.pt) are
+                            not published; exp/lst_transfer.sh trains them again.
+results/lsr/recent/         <model>_<name>.json (every setting of the search) and .npz (ranks of the test item);
+                            deql_cont_* is the continued search; logs/; compare_report.txt.
+results/lsr/sasrec/         sasrec_<name>.json, .npz and .log.
+results/lsr/trained/        compare_report.txt, the output of exp/trained_compare.py.
+results/lsr/development/    Logs of the runs on development data. No test item was read in them.
+results/lsr/ease_val_grid_<name>.log   The lambda grid of EASE on Amazon Beauty and Yelp2018.
+exp/results/, exp/logs/     One .json, one .npz and one log per run of the trained recommenders (all five datasets).
+exp_ext/                    The runs of the grid extension: results/, logs/, the rule (RULE.md) and summary.json.
+tables/lst/                 numbers.txt and params.txt, written by lst_tables.py and lst_params.py.
+```
+
+**What the result files hold.** A rank is counted from zero, among all items that the user has not interacted
+with in the training or validation data, with the mid-rank rule for ties. The hit at 10 is 1 if the rank is
+below 10, and the gain is 1 / log2(rank + 2) for such a rank.
+
+| File | Arrays |
+|------|--------|
+| `results/lsr/final/lsr_final_<name>_s<seed>.npz` | `test_users`, and the rank of the test item under EASE (`test_ease`), Feature-MLP (`test_ftr`) and LST (`test_lsr`); the same with `eval_` for the validation item; with `_samp`, the rank among the 99 sampled negatives; `args` |
+| `results/lsr/compare/lsr_<variant>_<name>.npz` | As above; `test_lsr` is the variant |
+| `results/lsr/compare/baselines_<name>.npz` | `test_EASE`, `test_FTR`, `test_smooth`, `test_agg`, `test_prm`, `test_din`, `test_mir`, `test_lgbm`, and the same with `eval_` |
+| `results/lsr/transfer/apply_<target>.npz` | One array of ranks per model set, named `test\|LST from <source>` or `test\|FTR-MLP from <source>` |
+| `results/lsr/recent/<model>_<name>.npz` | `test_users`, `test_ranks` |
+| `results/lsr/sasrec/sasrec_<name>.npz` | `test_s<seed>` and `val_s<seed>` for each seed |
+| `exp/results/<tag>.npz`, `exp_ext/results/<tag>.npz` | `users` and `rank_full`, the rank of the test item |
+
+## Requirements and machines
+
+Python 3.10 or later with `numpy`, `scipy` and `torch`. `lightgbm` is needed only for the model `lgbm` of
+`exp/rerank_baselines.py`. The runs were made on two laptops, which Part 3 calls by these names:
+
+- "the Mac": Apple M3 with 16 GB of memory, Python 3.11, numpy 2.4.2, scipy 1.17.1, PyTorch 2.11.0 (CPU and MPS),
+  lightgbm 4.7.0.
+- "the Dell": Linux, 15 GB of memory and a GPU with 6 GB (Quadro RTX 3000), Python 3.10, numpy 2.0.1, scipy 1.15.3,
+  PyTorch 2.5.1 (CUDA), lightgbm 4.7.0. All runs of the trained recommenders were made on it.
+
+LST depends on the device and on the library version through its random numbers: a second training of LST on
+the other machine moved HR@10 by up to 0.20 points (Part 3, "Transfer result"). The `args` of every result
+file name the device. LightGBM and PyTorch crashed when loaded in the same process on the Mac, so the comparison
+runs were made on the Dell (Part 3, "Where the comparison runs are made").
+
+## The five datasets
+
+| Files | Source and split |
+|-------|------------------|
+| `data/ml-1m.*`, `data/pinterest-20.*` | Leave-one-out files released with NCF (He et al., 2017). On MovieLens-1M the test item is the latest interaction of the user and the training file has time stamps. The Pinterest-20 files have no time stamps. |
+| `data/gowalla.*` | Interaction lists released with LightGCN (`data/gowalla_raw/`). One interaction per user, drawn at random, is the test item (`make_loo_split.py`, seed 2026). |
+| `data/yelp2018.*` | Interaction lists released with LightGCN, split like Gowalla. |
+| `data/amazon-beauty.*` | The 5-core review file of the category Beauty of the Amazon product data (McAuley et al., 2015). The test item is the latest review of the user (`make_loo_split_time.py`), and the training file keeps the time of every pair. |
+| `data/<name>.val2026.npz` | Validation split: one training item per user with 99 negatives, drawn with seed 2026 by `run_exp.py`. |
+
+Each dataset has `train.rating`, `test.rating` and `test.negative`. The raw files of Yelp2018 and Amazon Beauty
+are not part of the repository; the Amazon file holds the names of reviewers and the text of their reviews. They
+were downloaded on 17 December 2026 from
+
+```
+https://raw.githubusercontent.com/kuandeng/LightGCN/master/Data/yelp2018/train.txt   (and test.txt)
+https://snap.stanford.edu/data/amazon/productGraph/categoryFiles/reviews_Beauty_5.json.gz
+```
+
+and the three splits that this repository makes are rebuilt, byte for byte, by
+
+```
+python make_loo_split.py --train data/gowalla_raw/train.txt --test data/gowalla_raw/test.txt --out data/gowalla
+python make_loo_split.py --train data/yelp2018_raw/train.txt --test data/yelp2018_raw/test.txt --out data/yelp2018
+python make_loo_split_time.py --reviews data/amazon-beauty_raw/reviews_Beauty_5.json.gz --out data/amazon-beauty
+```
+
+(checked on 18 December 2026). The SHA-256 of the three raw files starts with `1e956872` (Yelp2018 train.txt),
+`9cd9b379` (Yelp2018 test.txt) and `e5925ec9` (Amazon Beauty). On Amazon Beauty 9,719 of the 22,363 users have
+more than one interaction at their latest time; the script then draws the test item among them at random.
+
+## Commands of the LST study
+
+All commands are started from the repository folder. `PY=/path/to/python` in front of a shell script chooses
+the interpreter. `<name>` is `ml-1m`, `amazon-beauty`, `pinterest-20`, `gowalla` or `yelp2018`. Lambda of EASE
+is 1000, 100, 300, 30 and 300 for these five, chosen on the validation item, and `--recent` is given for
+`ml-1m` and `amazon-beauty` only (folds from the most recent training items).
+
+The shell scripts write into `results/lsr/` and skip a run whose result file exists. To repeat a run, work in
+a copy of the repository and delete the files that you want to build again.
+
+**Numbers from the saved files (no training).**
+
+```
+python lst_tables.py                                      # tables/lst/numbers.txt, under a minute
+python lst_params.py                                      # tables/lst/params.txt
+python exp/lsr_report.py results/lsr/final <name>
+python exp/lsr_compare_report.py results/lsr <name>
+python exp/lsr_bar_check.py results/lsr
+python exp/trained_compare.py
+python exp/recent_compare.py
+python exp/lst_transfer_report.py results/lsr/transfer
+```
+
+`lst_tables.py` and `lst_params.py` also write the rows of the tables as `.tex` files, which are not kept in the
+repository.
+
+**Lambda of EASE on the validation item.**
+
+```
+python exp/ease.py data/<name>
+```
+
+**Final runs of EASE, Feature-MLP and LST (validation and test item, five fold seeds).** The third argument is
+a folder for the cached lists; the script empties it of each fold seed's files when that seed is done.
+
+```
+bash exp/lsr_final.sh data/<name> <lambda> <cache dir> [--recent]
+```
+
+It first runs the self-check of `exp/link_lists.py`, which confirms that the test item cannot reach the
+shortlists or the features, and stops if the check fails (`results/lsr/final/selfcheck_<name>.log`).
+
+**Variants and comparison re-rankers (fold seed 0), and the decision rule.**
+
+```
+bash exp/lsr_compare.sh data/<name> <lambda> <cache dir> [--recent]
+python exp/lsr_bar_check.py results/lsr
+```
+
+**Transfer across datasets.** Needs the final runs of all five datasets.
+
+```
+bash exp/lst_transfer.sh <cache dir>
+```
+
+**Closed-form recommenders.** The job `deql` runs the search of EDLAE first and then that of DEQL around the
+selected setting of EDLAE, and writes the files of both.
+
+```
+bash exp/recent_run.sh <name>:deql <name>:turbocf
+python exp/recent_deql_more.py data/<name>
+```
+
+**SASRec.**
+
+```
+python exp/sasrec.py data/ml-1m --out results/lsr/sasrec/sasrec_ml-1m.json --test
+python exp/sasrec.py data/amazon-beauty --out results/lsr/sasrec/sasrec_amazon-beauty.json --maxlen 50 --test
+```
+
+**Trained recommenders (GPU, Linux).** The grid runs are described in Part 2 ("Trained baselines"). The plan
+now covers five datasets. `exp/queue.txt` has 182 job lines: 141 runs of the six baselines (41 on MovieLens-1M
+and 25 on each of the other four datasets) and 41 of the 49 development runs that Part 2 describes. All 190
+finished runs are in `exp/results/`.
+
+```
+python exp/plan.py --report                               # what was run and what was selected
+bash exp/worker.sh                                        # runs the jobs of exp/queue.txt that have no result yet
+python exp/grid_extension.py --plan                       # the edge cases, the added values and their results
+bash exp/grid_extension.sh                                # runs what the rule of the extension asks for
+python exp/check_extension_runs.py                        # checks every run of the extension against its grid
+python exp/trained_runs.py                                # the selected setting of every model and its runs
+```
+
+## Where each result of the LST study comes from
+
+`tables/lst/numbers.txt` is the ledger of the paper: every number of its text, tables and supplement is in it,
+and `lst_tables.py` writes it from the files below. Its sections:
+
+| Section of `tables/lst/numbers.txt` | Content | Files |
+|-------------------------------------|---------|-------|
+| A | Datasets: users, items, interactions, density | `data/` |
+| B | EASE, Feature-MLP and LST on the test and the validation item: both cutoffs, every fold seed, the randomization test, the sampled protocol | `results/lsr/final/lsr_final_<name>_s<seed>.npz` |
+| C | Recommenders that rank the whole catalog, against LST: the trained recommenders, the closed-form recommenders, SASRec | `exp/results/`, `exp_ext/results/` (runs listed by `exp/trained_runs.py`), `results/lsr/recent/`, `results/lsr/sasrec/` |
+| D | Re-rankers and controls on the same shortlists | `results/lsr/compare/baselines_<name>.npz` |
+| E | Ablation: the four variants | `results/lsr/compare/lsr_<variant>_<name>.npz` |
+| F | Gain by the popularity of the test item | `results/lsr/final/`, `data/` |
+| G | Transfer | `results/lsr/transfer/apply_<target>.npz` |
+| H | Run times | logs in `results/lsr/final/` |
+| I | Lambda grid of EASE | `results/selection/ease_val_grid_<name>.log`, `results/lsr/ease_val_grid_<name>.log` |
+| J | Search of the closed-form recommenders | `results/lsr/recent/<model>_<name>.json` |
+| K | Counts of wins, ties and losses | computed from the sections above |
+| L | Runs on development data | `results/lsr/development/` |
+| M | Other facts of the text | named on each line |
+| N | Every grid point of the trained recommenders on the validation item | `exp/results/<tag>_s1.json` |
+| O | The extension of the grids at their edges: every added value, and both selections on the test item where one changed | `exp_ext/results/<tag>.json` and `.npz` |
+
+The figures of the paper are drawn from the same result files by scripts that are kept with the manuscript; a
+check compares every plotted number with the ledger.
+
+# Part 2. The first phase: the six-feature re-ranker on three datasets
+
+Part 2 was written for the first release of this repository (10 and 11 December 2026) and is kept as it was.
+It describes the first phase of the work: EASE with the six-feature re-ranker (FTR, the Feature-MLP of the LST
+study) on MovieLens-1M, Pinterest-20 and Gowalla, and the trained baselines on these three datasets. In Part 2,
+"the paper" means the report of that phase alone, which was not published, and statements such as "the model of
+the paper is EASE + FTR" and the numbers of runs describe the state at that time. LST was designed after the
+test results of this phase were known (Part 3).
 
 ## Layout
 
@@ -324,3 +574,552 @@ few logs have no header line. Their dataset and split seed are in the file name.
 
 **Random numbers.** The EASE and GF-CF results are deterministic. The re-ranker depends on its fold seed
 and on the library version, so a repeated run can differ in the last digit.
+
+# Part 3. The log of the LST study
+
+## Link-set re-ranker (added on 17 December 2026)
+
+The link-set re-ranker (LSR, `exp/link_lists.py` and `exp/lsr.py`) is a second re-ranker for the EASE shortlist.
+It was designed after the test results of the six-feature re-ranker on MovieLens-1M, Pinterest-20 and Gowalla
+were known. The paper says so.
+
+**Development.** Only these data were used: on Pinterest-20 and Gowalla the validation item with random folds,
+and on MovieLens-1M the training data only (each user's latest training item is removed and predicted, with
+folds from the most recent of the remaining items). The logs are in `results/lsr/development`. One first run
+with a larger network (48 units, 32 link tokens, 20 epochs) was stopped because it was too slow on the laptop. It
+printed no result (`lsr_ml-1m_try1.log`). The settings below were then chosen for speed, before any result
+was seen, and were not changed afterwards.
+
+**Frozen settings (17 December 2026, before any test item was read for this model and before any run on
+Yelp2018 or Amazon Beauty).** Shortlist of 50; for each candidate 16 link tokens (the 12 strongest and the 4
+weakest links by EASE weight); 32 units; 4 attention heads; 2 blocks; dropout 0.1; 15 epochs of AdamW with a
+one-cycle learning rate of at most 0.002, weight decay 0.01 and batches of 256 lists; the epoch with the
+lowest loss on a tenth of the fold users is kept; 3 networks with seeds 0, 1 and 2 are averaged; 5 folds; fold
+seeds 0 to 4. Lambda and the fold rule follow the rules of the six-feature re-ranker: lambda by full-ranking
+HR@10 on validation, folds from the most recent items where the test item is the user's latest interaction
+(MovieLens-1M, Amazon Beauty) and random folds elsewhere. The metrics are full-ranking HR@10, NDCG@10, HR@20
+and NDCG@20.
+
+**New datasets.** Yelp2018 comes from the LightGCN release and is split by `make_loo_split.py`, like Gowalla.
+Amazon Beauty (5-core reviews) is split by `make_loo_split_time.py`: the test item is the user's latest
+review. The raw downloads are not part of this repository.
+
+**Names.** From here on, the six-feature re-ranker is called FTR-MLP and the link-set re-ranker is called LST
+(Link-Set Transformer). The scripts keep their names (`ease_head*.py`, `lsr.py`).
+
+**Comparison re-rankers and ablation (added on 17 December 2026, after the test results of LST on
+MovieLens-1M, Amazon Beauty and the first fold seed of Gowalla were known).** `exp/rerank_baselines.py` trains
+re-rankers in the style of PRM, DIN and MIR, an MLP on fixed statistics of the link tokens, and LightGBM
+LambdaMART on the same lists, with the training recipe of LST and no tuning. `exp/lsr_compare.sh` runs them
+and the LST variants with fold seed 0 on validation and test. LST itself is not changed.
+
+**Transfer across datasets (planned on 17 December 2026, before any transfer run).** LST reads no item or
+user identities, so a network trained on one dataset can re-rank another without retraining and without
+refitting EASE on folds of the target. Protocol, fixed before the first run:
+- Sources: the fold lists of fold seed 0 of each of the five datasets, built as in the final runs (same
+  lambda and fold rule as each dataset's own model). Two kinds of source: each single other dataset, and
+  the four other datasets pooled (leave one dataset out), each source scaled by its own statistics.
+- Training: the frozen recipe of LST (3 networks, seeds 0 to 2), and the FTR-MLP heads (3 seeds) on the
+  same lists, for comparison. Nothing is tuned on the target. To fit the memory of the machine, each source
+  gives at most 40,000 fold lists, drawn at random with seed 0 (this affects Pinterest-20, Gowalla and
+  Yelp2018); the same cap applies to the single-source models, so every model of the experiment sees the
+  same lists of a source.
+- Target: EASE of the target with its own lambda (chosen on validation as before) gives the shortlists. All
+  input statistics (means and standard deviations of the inputs) come from the target lists that are re-ranked,
+  which uses no labels. The validation lists and the test lists are scaled separately in this way.
+- Outcomes: full-ranking HR@10, NDCG@10, HR@20 and NDCG@20 on the test item and the validation item. Primary
+  outcome: test HR@10 of the leave-one-dataset-out LST minus EASE on each of the five targets, with the
+  Holm correction over the five. Secondary outcomes: the leave-one-dataset-out LST minus the target's own
+  FTR-MLP (which needs the five fold refits on the target) and minus the target's own LST (the price of not
+  training on the target). All source and target pairs are reported, also those that lose.
+- References on each target: EASE, the target's own LST and FTR-MLP (fold seed 0), and the target's own LST
+  scaled with target-list statistics, which separates the effect of the scaling from the effect of the source.
+
+**Controls added after an internal review of the novelty of the design (17 December 2026, before any test run of
+these controls).**
+`exp/rerank_baselines.py` gained `smooth`, a control with no training (one step of smoothing of the EASE scores
+over the EASE weights between the candidates, one weight chosen on the fold lists), and LambdaMART now gets the
+same information as LST in hand-made form (55 inputs per candidate: sums, the three strongest weights and the
+number of negative weights of the link tokens, and sums, extremes, negative counts and score-weighted sums of
+the weights between the candidates). On the MovieLens-1M development data `smooth` chose alpha -0.20 and gave
+HR@10 10.02 against 9.98 for EASE (+0.03, SE 0.16), while LST gave 11.64.
+
+**Sequential reference (added on 17 December 2026).** The same internal review pointed out that on MovieLens-1M with
+the latest-item split, SASRec trained with cross-entropy over all items reaches full-ranking HR@10 0.3152
+(Klenitskiy and Vasilev, RecSys 2023, Table 2, their own preprocessing with 3,416 items). None of the models of
+this study reads the order of the interactions. `exp/sasrec.py` runs that model on our two datasets whose test
+item is the user's latest interaction (checked: 100% of users on MovieLens-1M and Amazon Beauty), with the
+usual protocol of sequential models: validation item = each user's latest training interaction, epoch and
+dropout (0.1, 0.3, 0.5) chosen on it by full-ranking HR@10 with seed 1, then seeds 2 and 3; 64 dimensions,
+2 blocks, 1 head, maximum length 200 (MovieLens-1M) or 50 (Amazon Beauty), Adam 0.001, batches of 128 users,
+at most 200 epochs, stop after 10 epochs without gain. Ranking as in `run_exp.eval_fullrank`. Results:
+`results/lsr/sasrec/`. It is a reference, not a baseline the paper claims to beat.
+
+**Where the comparison runs are made.** LightGBM crashes in the same process as PyTorch on the Mac (exit 139,
+two OpenMP runtimes), so every comparison and ablation run (`exp/lsr_compare.sh`) and the transfer experiment
+(`exp/lst_transfer.sh`) run on the Dell, with the lists of fold seed 0 rebuilt there. The full model's row of
+each comparison is read from the final run of fold seed 0.
+
+**Run log, 17 December 2026 (morning).** Fold seed 4 of the Gowalla final ran out of GPU memory because the
+SASRec reference had been started on the same 6 GB card; `exp/lsr_final.sh` then removed that seed's lists and
+wrote a summary over seeds 0 to 3. SASRec was stopped on the Dell and moved to the Mac. The Dell queue
+(`~/dev_v4/run_queue.sh`, replacing `run_after.sh` and `run_after2.sh`) re-runs Gowalla fold seed 4 after the
+Yelp2018 final, then the comparisons and ablation on all five datasets, then the transfer experiment
+(comparisons first, because they decide whether the claim about the network holds). Nothing in the protocol
+changed. To check later: the comparison lists of MovieLens-1M, Amazon Beauty and Pinterest-20 are built on the
+Dell while their final runs were made on the Mac; confirm that the shortlists are identical on both machines.
+
+**Prior work on transfer (checked on 17 December 2026).** Transfer between datasets without item IDs or item
+text is not new on its own: a 2023 paper on pre-trained neural recommenders (arXiv 2309.01188) pre-trains on
+implicit feedback with dataset-agnostic features and applies the model to new datasets without retraining, and
+OpenGraph (Xia, Kao and Huang, Findings of EMNLP 2024) aims at zero-shot prediction on unseen graphs, including
+recommendation. The transfer result can support the paper but cannot be its main claim of novelty.
+
+**Decision rule for the claim about the network (written on 17 December 2026, before any comparison result on
+the test item existed).** The paper claims that the design of LST (the link tokens and the EASE bias) does better
+than known re-rankers only if both conditions hold on the test item with fold seed 0:
+1. LST's HR@10 is higher than that of each comparison re-ranker (the DIN-style, MIR-style and PRM-style models
+   and LambdaMART) on at least three of the five datasets, and on each of the three datasets whose files carry
+   no time information (Pinterest-20, Gowalla, Yelp2018).
+2. Removing the link tokens or the EASE bias (variants nolinks and nocc) lowers HR@10 on at least three of the
+   five datasets, and the plain list transformer (variant plain) is below LST on at least three.
+In the text, a difference is called a win only when the paired difference is at least twice its standard error;
+smaller differences are reported as ties. If condition 1 or 2 fails, the network is not presented as better
+than these re-rankers, and work goes back to design on development data before any writing.
+
+**Diagnostic on development data (17 December 2026, after the first test results; no test item read).** Why do
+the DIN-style and MIR-style re-rankers keep up with LST on the MovieLens-1M development target? `exp/diag_history.py`
+gives them 32 random history items instead of the 32 most recent ones (CPU, three network seeds each; LST from
+`dev_v4/logs/lsr_ml-1m_full_b.npz`). HR@10 / NDCG@10: LST 11.64 / 5.62; DIN 11.79 / 6.19 with recent history and
+11.90 / 6.16 with random history; MIR 12.52 / 6.52 and 12.09 / 6.22. The order of the history is not their
+advantage; their learned item vectors are. Split by the training popularity of the target item (fifths of the
+users), MIR minus LST in HR@10 is +0.00 (SE 0.31) on the rarest fifth (1 to 217 interactions), +1.08, +1.17 and
++2.30 on the middle fifths, and -0.17 (SE 0.96) on the most popular fifth, where EASE alone is best (29.94 against
+26.14 for LST). Item vectors help where items have hundreds of interactions; on rare items LST ties MIR and beats
+DIN. Noise: the same MIR configuration gave 11.97 on the Mac GPU and 12.52 on the CPU, so on MovieLens-1M
+differences of about half a point between single runs are within training noise. Logs:
+`results/lsr/development/diag_history_{recent,random}_ml-1m_devlatest.log`.
+SASRec runs: both datasets on the Mac GPU (MPS). The first MovieLens-1M attempt stopped at the first ranking
+because MPS has no float64; the counts of better and tied items are now cast on the CPU (`exp/sasrec.py`,
+`ranks`), which changes no number. A CPU run started in its place was stopped because it would have taken
+more than half a day.
+
+**SASRec on Amazon Beauty (test item, full ranking, 22,363 users).** Dropout 0.3 chosen on SASRec's own
+validation item (each user's latest training interaction), three seeds: HR@10 8.02 (sd 0.08), NDCG@10 4.52,
+HR@20 11.33, NDCG@20 5.35. Against the final runs (five fold seeds): EASE 7.85 / 4.55 / 10.76 / 5.28, FTR-MLP
+8.25 / 4.76 / 11.22 / 5.51, LST 8.46 / 4.98 / 11.48 / 5.74. Paired over users: LST minus SASRec HR@10 +0.44
+(SE 0.17), NDCG@10 +0.45 (SE 0.11), HR@20 +0.14 (SE 0.19), NDCG@20 +0.38 (SE 0.11); SASRec minus EASE HR@10
++0.17 (SE 0.18). The comparison leans toward SASRec: it reads every training interaction, including the one
+item per user that EASE, FTR-MLP and LST hold out for validation and never see; the items ranked are the same
+for all models (every item outside the user's training file). Beauty histories are short (median 5 items).
+For MovieLens-1M, MPS ran out of memory twice because the loss selected the non-padding positions (a new array
+size in every batch). The loss now ignores the padding positions instead, and the ranking mask is built on the
+CPU; on the same inputs both give exactly the same ranks and the same loss as before (checked on the CPU). The
+Beauty run used the earlier form.
+
+**Yelp2018 final, five fold seeds (test, 31,668 users).** EASE 7.26 / 3.80 / 11.45 / 4.85; FTR-MLP 7.70 / 4.05 /
+11.99 / 5.13; LST 7.99 / 4.19 / 12.46 / 5.32 (HR@10 / NDCG@10 / HR@20 / NDCG@20). Paired: LST minus EASE HR@10
++0.73 (SE 0.10), LST minus FTR-MLP +0.28 (SE 0.07). Copied from the Dell with the four Gowalla seeds done so far.
+
+**MovieLens-1M test item is each user's latest interaction** (checked: for 100% of users it is at or after the
+last training timestamp). That is the next-item task a sequence model is built for. SASRec's own validation
+HR@10 on MovieLens-1M is about 30 (dropout 0.1, seed 1: 30.40), against LST's test HR@10 of 12.36; its test run
+was still going when this was written. If the test number confirms it, the paper must say plainly that LST does
+not read the order of the history and that, where the target is the latest item and order is strong (MovieLens),
+a sequence model is far better; LST's scope is top-k recommendation without order, which covers three of the
+five datasets (their files have no time information).
+
+**Figures.** The figures of the paper are drawn by scripts that are kept with the manuscript, outside this
+repository: the diagram of the network (every label follows exp/link_lists.py, exp/lsr.py and exp/fold_head.py) and
+the chart of the main results (gain over EASE, +-2 SE, same calculation as exp/lsr_report.py). Rebuild the second
+one after Gowalla fold seed 4.
+
+**SASRec on MovieLens-1M (test item = latest interaction, full ranking, 6,040 users).** Dropout chosen on
+SASRec's own validation item at seed 1: 0.1 gave 30.40, 0.3 gave 28.56, 0.5 gave 24.93. Dropout 0.1, three seeds:
+validation HR@10 30.46 (sd 0.22); test HR@10 28.71 (sd 0.12), NDCG@10 16.08, HR@20 40.14, NDCG@20 18.96. Paired over
+users against LST (five fold seeds averaged per user): LST minus SASRec HR@10 -16.36 (SE 0.57), NDCG@10 -9.58
+(SE 0.36), HR@20 -20.87 (SE 0.63), NDCG@20 -10.72 (SE 0.35); SASRec minus EASE HR@10 +17.99 (SE 0.59). This agrees
+with the published SASRec with cross-entropy on a MovieLens-1M latest-item split (HR@10 0.3152, Klenitskiy and
+Vasilev, RecSys 2023; their preprocessing differs). On MovieLens the order of the ratings carries most of the
+signal, and neither EASE nor LST reads order. The paper keeps MovieLens-1M (dropping it after this result would be
+choosing datasets by outcome) and states the result in its scope and limitations: LST is for top-k recommendation
+without order; where the target is the latest item and order is strong, a sequence model is far better; on Amazon
+Beauty LST is better than SASRec (HR@10 +0.44, SE 0.17; NDCG@10 +0.45, SE 0.11); three of the five datasets have no
+time information, so a sequence model cannot be used there.
+
+**Gowalla final, five fold seeds (test, 29,858 users).** EASE 18.37 / 10.92; FTR-MLP 19.47 / 11.51; LST 20.66 / 12.47
+(HR@10 / NDCG@10). Paired: LST minus EASE HR@10 +2.29 (SE 0.13), LST minus FTR-MLP +1.19 (SE 0.11). All five
+datasets now have five fold seeds.
+
+**Where the gains come from, by the popularity of the test item (an analysis made after the test runs; it
+changes nothing in the models or the protocol).** Definitions fixed before any number was looked at: popularity of
+an item = distinct users with it in the training file; test users sorted by the popularity of their test item and
+cut into five equal groups, rarest first; per group, the seed-averaged hit minus EASE's, with its standard error;
+reach = share of the group whose test item is in EASE's top 50. The numbers are section F of
+`tables/lst/numbers.txt` (`lst_tables.py`).
+LST minus EASE, HR@10 by group 1 to 5 (SE):
+  MovieLens-1M   +1.59 (0.35)  +3.34 (0.55)  +3.51 (0.64)  +0.18 (0.85)  -0.48 (0.94)
+  Amazon Beauty  +0.65 (0.12)  +0.85 (0.15)  +0.67 (0.16)  +0.56 (0.20)  +0.33 (0.28)
+  Pinterest      +1.02 (0.12)  +0.61 (0.12)  +0.84 (0.12)  +0.19 (0.14)  -1.18 (0.20)
+  Gowalla        +3.86 (0.25)  +3.03 (0.25)  +1.46 (0.26)  +1.82 (0.31)  +1.30 (0.39)
+  Yelp2018       +0.57 (0.09)  +1.75 (0.16)  +2.22 (0.20)  +1.54 (0.23)  -2.44 (0.31)
+Most popular group, FTR-MLP minus EASE: -2.60 (0.90), -0.06 (0.26), -1.64 (0.15), -0.56 (0.33), -3.16 (0.28);
+LST minus FTR-MLP: +2.12 (0.77), +0.39 (0.23), +0.46 (0.16), +1.86 (0.33), +0.73 (0.24) (same dataset order).
+Reading, by the 2 SE rule: LST beats EASE in all 15 cells of groups 1 to 3. On the most popular group LST loses
+to EASE on Pinterest and Yelp2018, ties on MovieLens-1M and Amazon Beauty, and wins on Gowalla; FTR-MLP gives up
+more there, and LST is above FTR-MLP on that group on every dataset (by 2 SE on four, not Beauty). On four
+datasets (not Beauty) the two most popular groups give 60 to 82 percent of LST's overall edge over FTR-MLP.
+Example of the ceiling: on MovieLens-1M's rarest group only 3.6 percent of test items are in EASE's top 50;
+EASE hits 0.83 percent, LST 2.42. The groups' shares add up to each dataset's overall gain (checked). The paper
+words this as a description; the design was not made for it.
+
+**Comparison on Gowalla (test item, fold seed 0, 29,858 users; first dataset of the queue, 17 Dec 14:15).**
+HR@10: EASE 18.37, FTR-MLP 19.48, smoothing 18.42, MLP on link statistics 19.82, LambdaMART 20.26, PRM-style 19.38,
+DIN-style 19.03, MIR-style 19.15, plain list transformer 19.56, LST without link tokens 19.88, without attention
+across the list 20.17, without the EASE bias 20.44, LST 20.57. LST minus each (SE): LambdaMART +0.31 (0.12), PRM
++1.19 (0.12), DIN +1.54 (0.13), MIR +1.42 (0.13), plain +1.01 (0.12), nolinks +0.69 (0.11), nolist +0.40 (0.10),
+nocc +0.12 (0.09). Against the decision rule: condition 1 holds on Gowalla (each of the four is a win, at least
+2 SE); for condition 2, removing the link tokens lowers HR@10 clearly, removing the EASE bias lowers it by 0.12,
+which the text must call a tie. EASE rows of all runs equal the final run (check printed +0.00).
+
+**Names in the paper (17 December 2026).** The paper presents LST as its method and stands on its own. The
+six-feature head (`ftr` in the code, FTR-MLP in the notes above) is one of its baselines and is called
+Feature-MLP there: a fold-trained MLP on six hand-made features of each candidate (EASE score, rank, popularity,
+strongest link, share of positive links, strongest link over their sum). The code keeps its names (`lsr`, `ftr`).
+The paper keeps one sentence on the order of work, because a reader needs it to judge the test results: LST was
+designed on development data after the test results of Feature-MLP on MovieLens-1M, Pinterest-20 and Gowalla were
+known; Amazon Beauty and Yelp2018 were added afterwards, and their test items were read once, after the design of
+LST was fixed.
+
+**Comparison on all five datasets, and the decision rule (test item, fold seed 0; judged 17 December 2026,
+17:40).** The queue finished at 17:09 (Yelp2018 15:11, Pinterest-20 16:41, MovieLens-1M 16:55, Amazon Beauty
+17:09). Strict check of the shortlists: every run's EASE rank of the test item equals the final run's for every
+user (0 users differ, in every run on every dataset), so the Dell built the same lists as the Mac.
+`exp/lsr_bar_check.py` judges the rule as written; it prints each model minus LST with its SE and their ratio.
+HR@10 minus LST (SE), in the order LambdaMART, PRM-style, DIN-style, MIR-style:
+- MovieLens-1M: -0.28 (0.31), -1.89 (0.28), +0.70 (0.33), +1.01 (0.32).
+- Amazon Beauty: +0.27 (0.09), -0.37 (0.08), -0.03 (0.10), -0.03 (0.08).
+- Pinterest-20: -0.30 (0.07), -0.20 (0.06), -0.30 (0.06), -0.26 (0.06).
+- Gowalla: -0.31 (0.12), -1.19 (0.12), -1.54 (0.13), -1.42 (0.13).
+- Yelp2018: -0.25 (0.09), -0.39 (0.09), -0.36 (0.09), -0.44 (0.09).
+Ablation, variant minus LST in HR@10 (SE), in the order MovieLens-1M, Beauty, Pinterest-20, Gowalla, Yelp2018:
+- nolinks: -0.68 (0.24), -0.13 (0.07), -0.18 (0.05), -0.69 (0.11), -0.21 (0.08).
+- nocc: -0.50 (0.19), -0.04 (0.05), -0.10 (0.05), -0.12 (0.09), -0.14 (0.06).
+- plain: -1.08 (0.26), -0.19 (0.07), -0.18 (0.06), -1.01 (0.12), -0.26 (0.08).
+- nolist: -0.89 (0.23), -0.05 (0.06), -0.14 (0.05), -0.40 (0.10), -0.13 (0.06).
+Verdict. Condition 1 holds on three of five datasets, Pinterest-20, Gowalla and Yelp2018 (LST above all four,
+each by at least 2 SE), which are the three without time information. It does not hold on MovieLens-1M (DIN-style
+and MIR-style are above LST, by 2.1 and 3.2 SE) or on Amazon Beauty (LambdaMART is above LST by 3.2 SE; DIN-style
+and MIR-style are ties). Condition 2 holds on the strict reading: nolinks, nocc and plain are each below LST on all
+five datasets, by at least 2 SE on four, three and five datasets. So both conditions hold, at the minimum for
+condition 1. The paper may claim that LST beats these re-rankers on the three datasets without time information,
+and must report the losses on MovieLens-1M and Amazon Beauty in the same place. NDCG@10 gives the same picture;
+removing the EASE bias lowers NDCG@10 by at least 2 SE on all five datasets (ratios 4.1, 2.3, 2.3, 3.8, 3.5).
+Trained baselines against LST (full ranking, HR@10, test; Yelp2018 baselines still running): MovieLens-1M best
+SGL 9.33 against LST 12.36; Pinterest-20 best XSimGCL 7.91 (one seed) against 8.09, a margin still to be tested per
+user; Gowalla best XSimGCL 15.82 against 20.66; Amazon Beauty best SimGCL 7.21 against 8.46. Every pipeline
+(baselines, EASE, Feature-MLP, LST) trains without the same random validation item per user (one split file), so
+the training data are the same; only SASRec saw one item more.
+
+**Recent baselines, decided before any result (17 December 2026, about 18:00).** The newest trained baseline so
+far is XSimGCL (2023). Three closed-form baselines are added: DEQL (Guo, Li, Zhou, Zhou and Jin, ICLR 2026,
+"Generalizing Linear Autoencoder Recommenders with Decoupled Expected Quadratic Loss"), EDLAE (Steck, NeurIPS 2020,
+the special case DEQL generalizes) and Turbo-CF (Park et al., SIGIR 2024, training-free graph filtering). The
+author decided, before any run, that the paper reports all three with their results on every dataset, whether or
+not they beat LST, and that the claims are limited to what holds. They are fit on the same training data as every
+other model (training file minus the same validation item per user), their hyperparameters are chosen on the
+validation item like EASE's, and they are evaluated with the same full ranking of the test item.
+Search rules for the three, fixed before any run (selection by full-ranking validation HR@10, as for EASE; a grid
+value at the edge is extended by one more step in that direction, at most twice):
+- EDLAE (Steck 2020, zero diagonal): B = I - P diag(1 / diag P), P = (X^T X + diag(p / (1 - p) g + lam))^-1, g the
+  item counts. Grid p in {0.1, 0.2, 0.33, 0.5, 0.8} times lam in {10, 30, 100, 300, 1000, 3000} (30 settings).
+- DEQL (b > 0, a = 1 as in its paper; versions "L2" and "L2 + zero diagonal"). Its official code inverts
+  H0 = c1 (X^T X + diag(p / (1 - p) g + L / c1)) with c1 = (1 - p)^2 p + (1 - p)^3 b^2, so the search uses
+  lam = L / c1 on the same grid as EDLAE. Stage 1: at EDLAE's selected (p, lam), b in {0.25, 0.5, 0.75, 1, 1.5, 2}
+  times the two versions (12 settings). Stage 2: at the selected (b, version), the neighbouring grid values of p and
+  of lam (up to 8 more settings).
+- Turbo-CF (official code: R normalised by user degree^-alpha and item degree^(alpha - 1), P = R^T R raised
+  elementwise to the power s; filter 1: R P, filter 2: R (2P - P^2), filter 3: R (P + 0.01 (-P^3 + 10 P^2 - 29 P))).
+  Grid alpha in {0.4, 0.5, 0.6, 0.7} times s in {0.6, 0.8, 1.0, 1.2, 1.4} times the three filters (60 settings).
+  One change from the official code: an item or user without training interactions gets weight 0 instead of the
+  infinite value the official code would produce.
+
+Checks of exp/recent_baselines.py, made before any run of the grids (17 December 2026, about 20:35), on MovieLens-1M:
+- DEQL: the item weights equal those of the official classes (models/model.py at commit 7d4a990ebc5b, run with
+  stand-ins for world.py, sparsesvd and utils.compute_helper, which the file imports but these classes do not use)
+  to within 1.3e-13 of the largest weight, for five settings that cover both versions (p 0.1 to 0.5, b 0 to 2,
+  L2const 10 to 300).
+- EDLAE: with b = 0 and a zero diagonal, the official DEQL code gives 1 / (1 - p) times the EDLAE closed form
+  (difference 8.5e-15 of the largest weight after that rescaling). A constant factor leaves every ranking unchanged.
+- Turbo-CF: the scores of the three filters equal those of the official normalisation (utils.py at commit
+  233f7f4d62c3) and filters (main.py) to within 6.4e-6 of the largest score (float32), on the 3702 of 3706 items
+  that have a training interaction. With the other 4 items included, the official code gives not-a-number for every
+  score (it raises a zero item count to a negative power), which is why those items get weight 0 here.
+- Ranking: the batched ranking of the runner equals graph_filter.full_ranks on the validation item, and EASE run
+  through it (lambda 1000) gives the final runs' test rank for all 6040 users (HR@10 10.73).
+
+**Transfer result (test item, fold seed 0; run on the Dell, report `results/lsr/transfer/report_test.txt`, made by
+`exp/lst_transfer_report.py` on 17 December 2026, about 20:45).** Primary outcome, LST trained on the four other
+datasets pooled minus EASE, HR@10 (SE; Holm-adjusted p over the five targets): MovieLens-1M -0.75 (0.38; 0.14),
+Amazon Beauty -0.13 (0.10; 0.43), Pinterest-20 -0.10 (0.08; 0.43), Gowalla +0.85 (0.13; 1.3e-9), Yelp2018 +0.46
+(0.10; 3.3e-5). So LST trained without any data of the target beats EASE on Gowalla and Yelp2018 and does not
+differ from it after the correction on the other three (MovieLens-1M is lower, unadjusted p 0.048). Secondary:
+the pooled LST is below the target's own LST on all five (-2.32, -0.76, -0.32, -1.33, -0.27; SE 0.07 to 0.37),
+so training on the target always pays. Pooled LST minus the target's own FTR-MLP: -1.69 (0.35), -0.51 (0.11),
+-0.19 (0.07), -0.20 (0.13), +0.01 (0.10). Pooled LST minus pooled FTR-MLP: -0.93 (0.29), +0.50 (0.09),
+-0.09 (0.06), +0.34 (0.12), +0.16 (0.09). Single sources vary: Pinterest-20 to Yelp2018 gives +0.63 (0.10)
+over EASE, close to Yelp2018's own LST (+0.71); MovieLens-1M is the weakest source on every target.
+Correction to the protocol text above: the cap of 40,000 fold lists binds on Pinterest-20 and Gowalla (52,251
+lists) but not on Yelp2018 (30,109 lists).
+Two checks from the same files: Yelp2018's own LST, trained again in this experiment on the same machine and the
+same lists, gives exactly the ranks of its final run (difference 0.00, SE 0.00). MovieLens-1M and Amazon Beauty,
+whose final runs were made on the Mac, give -0.20 (0.11) and +0.03 (0.03) when trained again on the Dell, which
+is the size of the machine-to-machine change.
+
+**Recent baselines, first results (17 December 2026, 20:45 to 20:55).** Runs: Mac (`exp/recent_run.sh`, CPU)
+MovieLens-1M, Pinterest-20, Amazon Beauty; Dell (CPU, nice 15, 5 threads) Gowalla then Yelp2018 for EDLAE and
+DEQL, then Turbo-CF for both (`~/dev_v4/run_recent_turbo.sh` waits for the first chain). Report:
+`exp/recent_compare.py` (paired per user against LST of fold seed 0, 2-SE rule, and per fold seed of LST).
+- One property seen in the search and then checked: with a zero diagonal, DEQL's weights equal EDLAE's times
+  1 / (1 - p) for every b (MovieLens-1M, p 0.5, lam 100, b 0.25, 1 and 2: ratio 2.000000000000 on every
+  off-diagonal weight), when the L2 weight is held as lam = L2const / c1, as in this search. So the
+  zero-diagonal DEQL ranks exactly like EDLAE, and b matters only in the version without the zero diagonal. (In
+  the DEQL paper's own grid, L2const is fixed while b changes c1, so there b acts through the effective L2 weight.)
+- MovieLens-1M (test item, HR@10 / NDCG@10): EDLAE 10.78 / 5.38 (p 0.5, lam 100), DEQL 10.79 / 5.40 (p 0.5,
+  lam 100, b 0.25, no zero diagonal), Turbo-CF 8.31 / 4.29 (alpha 0.7, s 1.0, filter 2), EASE 10.73 / 5.36.
+  LST minus each, HR@10: EDLAE +1.72 (SE 0.33), DEQL +1.71 (0.33), Turbo-CF +4.19 (0.39), all wins, also on
+  NDCG@10 and for every fold seed of LST (+1.47 to +1.77 against DEQL).
+
+**Continuation of the DEQL search (written on 18 December 2026, about 11:13, AFTER the test results of the
+search above had been read; the paper labels it as a change made after the test runs).** The search fixed in
+advance ended with DEQL's selected (p, lam) at a corner of the stage-2 neighbourhood on Pinterest-20 (p 0.33,
+lam 300) and on Yelp2018 (lam 300), so DEQL's best setting may lie outside what was tried, and a reader could fairly
+say it was under-tuned. EDLAE and Turbo-CF ended inside their grids on all five datasets. Rule, applied to all five
+datasets in the same way: from DEQL's selected setting, repeat (a) b over the grid of b (with the edge rule) times
+the two versions at the selected (p, lam), then (b) the neighbouring values of p and of lam, on the grids widened by
+the edge values, at the selected (b, version); stop when a round does not change the selection, after at most
+three rounds. Selection by validation HR@10 as before; the test item is read once for the final selection (or the
+earlier result is kept if the selection does not change). Both results are kept: the search fixed in advance and
+this continuation. Script `exp/recent_deql_more.py`; files `deql_cont_<name>`.
+
+**Outcome of the continuation (runs ended 18 December 2026, 12:02; logs
+`results/lsr/recent/logs/deql_cont_<name>.log`).** The selection did not change on any dataset, and the rule stopped
+after its first round everywhere. Settings added: MovieLens-1M 0, Amazon Beauty 0, Pinterest-20 16, Gowalla 0,
+Yelp2018 14; on the three datasets with 0, every setting of the round had already been tried in the search fixed
+in advance. The test results of DEQL are therefore those of the search fixed in advance (the test item was not
+read again), and the paper reports one result for DEQL and says that the search was continued after the test runs.
+
+**Recent baselines, search fixed in advance: all five datasets (runs ended 18 December 2026, 08:04; report
+`results/lsr/recent/compare_report.txt` by `exp/recent_compare.py`).** Test item, full ranking; LST of fold seed 0
+minus each model, HR@10 (SE), in the order MovieLens-1M, Amazon Beauty, Pinterest-20, Gowalla, Yelp2018:
+- EDLAE: +1.72 (0.33), +0.52 (0.09), +0.29 (0.07), +1.83 (0.14), +0.67 (0.10).
+- DEQL: +1.71 (0.33), +0.52 (0.09), +0.28 (0.07), +1.66 (0.14), +0.33 (0.09).
+- Turbo-CF: +4.19 (0.39), +1.62 (0.13), +0.59 (0.08), +3.87 (0.18), +0.72 (0.12).
+Every difference is a win at 2 SE (the smallest is DEQL on Yelp2018, 3.7 SE), on NDCG@10 as well, and LST of every
+fold seed is above each model on every dataset. Test HR@10 of the baselines: EDLAE 10.78, 7.93, 7.80, 18.74, 7.31;
+DEQL 10.79, 7.93, 7.81, 18.91, 7.65; Turbo-CF 8.31, 6.83, 7.50, 16.70, 7.26 (EASE 10.73, 7.85, 7.80, 18.37, 7.26).
+DEQL improves on EDLAE clearly only on Yelp2018 (+0.34); on Amazon Beauty its selected version is the zero-diagonal
+one, which ranks exactly like EDLAE (see above). Turbo-CF is below EASE on four datasets and equal on Yelp2018 (same
+number of hits, 2,298, but 1,380 users differ). Every selected setting of EDLAE and Turbo-CF lies inside the values
+tried; for DEQL see the continuation above.
+
+**Trained baselines, all runs finished (worker queue empty on 18 December 2026, 10:04), compared per user
+(`exp/trained_compare.py`, report `results/lsr/trained/compare_report.txt`).** The trained baselines' result files
+hold each test user's full-ranking rank (`rank_full`, from `run_exp.eval_fullrank`: training and validation items
+masked, the target never masked, mid-rank ties, the same rules as `graph_filter.full_ranks`), for the configuration
+`exp/plan.py` selects on validation (copied with the selection list to `results/lsr/trained/`). One selection was
+blocked: MF on Amazon Beauty with L2 weight 1e-4 had stopped at the epoch cap. Its full-ranking validation HR@10, the
+selection metric, peaked at 7.28 at epoch 1340 and was flat or falling at the cap, far below the best grid point
+(L2 weight 0.01, 9.73), so it was waived on 18 December 2026 (`exp/results/bty_mf_reg0.0001_s1.waived`,
+reason inside, logged in `exp/plan_history.txt`); no run was added. LST of fold seed 0 minus each (per-user outcome
+averaged over the method's seeds), HR@10 (SE), in the order MovieLens-1M, Amazon Beauty, Pinterest-20, Gowalla,
+Yelp2018:
+- MF: +3.39 (0.39), +1.86 (0.16), +1.92 (0.12), +8.41 (0.22), +2.66 (0.15).
+- NeuMF: +4.06 (0.38), +3.92 (0.17), +2.95 (0.12), +11.17 (0.23), +4.14 (0.16).
+- LightGCN: +3.52 (0.40), +1.66 (0.15), +0.92 (0.10), +5.85 (0.19), +1.43 (0.13).
+- SGL: +3.17 (0.39), +1.56 (0.16), +0.95 (0.11), +5.77 (0.21), +1.63 (0.15).
+- SimGCL: +5.15 (0.42), +1.24 (0.16), +0.26 (0.10), +4.79 (0.20), +0.57 (0.14).
+- XSimGCL: +3.33 (0.39), +1.31 (0.15), +0.17 (0.10), +4.75 (0.20), +0.43 (0.14).
+All wins at 2 SE except XSimGCL on Pinterest-20: +0.17 (1.8 SE), a tie, also on NDCG@10 (+0.09, SE 0.05) and with
+LST averaged over its five fold seeds (+0.18, SE 0.10). The paper must call it a tie. Yelp2018 test HR@10: MF 5.32,
+NeuMF 3.84, LightGCN 6.55 (3 seeds), SGL 6.35, SimGCL 7.41, XSimGCL 7.55, against LST 7.98 (fold seed 0).
+
+**Trained baselines: extension of the grids at their edges (rule written on 18 December 2026 at 14:08 GMT, before any
+of these runs; the test results of every model of the study were known at that time).** A check of the finished
+draft found that the grids of the trained baselines (`exp/plan.py`) were not extended where the selected value is
+the smallest or the largest value tried, unlike those of the closed-form baselines. The validation results of all
+119 grid runs are in `results/lsr/trained/grid/`. The cases:
+- SGL: the weight of the contrastive term is at its smallest value (0.005) on all five datasets.
+- SimGCL: smallest value (0.05) on MovieLens-1M and Amazon Beauty; largest value (0.5) on Pinterest-20 and on
+  Yelp2018 (there in the two-layer setting).
+- XSimGCL: the larger of its two values (0.2) on all five datasets.
+- LightGCN: smallest L2 weight (1e-5) on Gowalla.
+- NeuMF: larger of its two weight decays (1e-5) on Pinterest-20 and Yelp2018.
+
+Not cases: MF (every selection inside its grid), LightGCN on the other four datasets, SimGCL on Gowalla, NeuMF on
+MovieLens-1M, and NeuMF with weight decay 0 on Amazon Beauty and Gowalla (zero is the end of the range, nothing
+lies beyond it). The one case where the validation results are clearly not flat at the edge is SimGCL on
+MovieLens-1M (19.65 at weight 0.05 against 9.39 to 9.97 at the other settings).
+
+The rule:
+1. One hyperparameter per model is extended, the one its grid varies in order: the L2 weight (MF, LightGCN), the
+   weight decay (NeuMF), the weight of the contrastive term (SGL, SimGCL, XSimGCL). Everything else stays as in
+   the selected setting: the number of layers, the noise size and the temperature (which were set by two released
+   settings, not searched), and the L2 weight that SGL, SimGCL and XSimGCL take from LightGCN.
+2. Values are added beyond the edge one at a time, on the scale of the grid. L2 weight and weight decay: factors
+   of ten (1e-6, 1e-7, 1e-8 below 1e-5; 1e-4, 1e-3, 1e-2 above 1e-5). Contrastive weight: the values 1, 2, 5 of
+   each decade (0.002, 0.001, 0.0005 below 0.005; 0.02, 0.01, 0.005 below 0.05; 1, 2, 5 above 0.5; 0.5, 1, 2
+   above 0.2).
+3. Each added value is trained once with seed 1 by the unchanged runner (`run_exp.py`) on the same machine, with
+   exactly the arguments that `exp/plan.py` gives a grid point of that model and dataset (data arguments, caps,
+   early stopping). The files go to `exp_ext/` on the Dell, so the files of the original grid stay as they are.
+4. A case continues while the newest value has a higher full-ranking validation HR@10 than every value tried
+   before for that model and dataset (original grid and added values). It stops at the first value that does
+   not (the maximum then lies inside the values tried), or after three added values. A run that diverges, ends
+   with an error, or fails twice counts as not higher. A run that ends at its epoch cap or time limit counts with
+   the validation result it reached and is named in the report.
+5. Selection: the highest validation HR@10 over the original grid and the added values; a tie keeps the earlier
+   setting, as in `exp/plan.py`. The test item plays no part in any step.
+6. If a selection changes, the new setting is trained with the remaining seeds of the original design (three
+   seeds for a baseline on MovieLens-1M and one elsewhere; LightGCN five and three), and the paper compares LST
+   with the new selection. The result of the original selection is reported next to it. If a selection does not
+   change, the reported result stays and the paper says that the extension changed nothing for that case.
+7. SGL, SimGCL and XSimGCL keep the L2 weight of LightGCN's original selection in all runs of this extension. If
+   the extension selects another L2 weight for LightGCN on Gowalla and its validation HR@10 is above that of the
+   original selection by more than two standard errors of a validation hit rate (about 0.44 points there), the
+   grids of the three models on Gowalla are run again with the new weight; otherwise the weight stays and the
+   paper says so.
+8. The paper reports every added value with its validation result, the selections that changed, both test
+   results where one changed, and that the extension was made after the test runs. All counts of wins, ties and
+   losses against the trained baselines are computed again with the new selections, whatever the outcome. LST
+   and Feature-MLP are not touched.
+9. Order (one run at a time on the Dell's GPU): SimGCL on MovieLens-1M; XSimGCL on the five datasets; the other
+   three cases of SimGCL; LightGCN; NeuMF; SGL; then the seeds of changed selections.
+
+Script `exp/grid_extension.py` (it takes the arguments and tags from `exp/plan.py` and checks that the cases it
+derives from the grid files are the ones listed above). Expectation, written down before the runs: SimGCL on
+MovieLens-1M should improve, because LightGCN, which SimGCL becomes at weight zero, reaches 22.85 on validation
+there; in the other cases the validation results near the edge differ by about one standard error or less, so
+few selections should change. Smallest margins that the outcome could change (LST of fold seed 0 minus the
+baseline, test HR@10): XSimGCL on Pinterest-20 +0.17 (SE 0.10, a tie already), SimGCL on Pinterest-20 +0.26 (0.10),
+XSimGCL on Yelp2018 +0.43 (0.14), SimGCL on Yelp2018 +0.57 (0.14).
+
+**Preparation of the files of the LST study for this repository (18 December 2026, while the runs of the
+extension were going on; no model was run for it).**
+1. The logs, and the `args` field of some result files, held the folder names of the two machines. They were
+   shortened with `exp/clean_paths.py` (71 logs and 50 `.npz` files). The script checks that every numeric array
+   of a result file is unchanged before it replaces the file, and the ledger of the paper's numbers was identical
+   before and after.
+2. The run files of the trained recommenders on Amazon Beauty and Yelp2018 were copied from the Dell into
+   `exp/results/` and `exp/logs/`, next to those of the first three datasets. Working copies of the selected runs
+   and of the grid runs, kept until then under `results/lsr/trained/`, were byte-identical to these files (223
+   files) and were removed. The scripts now find the runs through `exp/trained_runs.py`.
+3. `exp/plan.py` of this repository was brought in line with the plan file on the Dell, which had the two
+   added datasets. Its fingerprint, e56fd48b1ec0, equals the last plan line of `exp/plan_history.txt`, and it
+   writes the same 182 job lines as `exp/queue.txt`.
+4. The script that computes the numbers of the paper was moved into the repository as `lst_tables.py`. Its
+   output, `tables/lst/numbers.txt`, did not change, apart from two lines that name where files are.
+
+**Extension of the grids: the first case is closed (18 December 2026, 15:40 GMT).** SimGCL on MovieLens-1M with the
+added weight 0.02 reached a validation HR@10 of 18.13 (best epoch 190, 270 epochs, early stop, 84 minutes), below
+the 19.65 of the grid's smallest weight, 0.05. By point 4 of the rule the case is closed after this one value and
+the selection stays at 0.05. The expectation written with the rule, that SimGCL on MovieLens-1M would improve, was
+wrong. No further value is tried in this case, because the rule fixed the stopping point before the runs. The run
+was checked against the selected run of the grid: its arguments differ only in the weight, the output folder and
+the tag, and the machine, the versions of the code and of PyTorch, the graph product and the data (with the
+checksum of the validation items) are the same.
+
+**Extension of the grids: the first added value that does better (19 December 2026, 01:00 GMT).** Thirteen of the
+17 cases are closed, each after one added value, and no selection has changed in them (the values are in
+`exp_ext/logs/driver.out`). The fourteenth, SGL on Pinterest-20, is the first where an added value did better: the
+weight 0.002 reached a validation HR@10 of 10.60 against the 10.46 of the grid's smallest weight, 0.005 (best
+epoch 210, 260 epochs, early stop, 125 minutes). By point 4 of the rule the case continues with 0.001, which is
+running, so the selection for SGL on Pinterest-20 will change to 0.002 or to a smaller weight. The run was checked
+against the selected run of the grid in the same way as the first one: its arguments differ only in the weight,
+the output folder and the tag, and the machine, the versions of the code and of PyTorch, the graph product and the
+data are the same. I also read its result on the test item before the case was closed: HR@10 7.23 against 7.14
+for the selected run of the grid. This reading cannot change the selection, which the rule fixes by the validation
+item alone. The difference of LST from SGL on Pinterest-20, +0.95 with a standard error of 0.10 in the ledger,
+would shrink by about 0.09 points with this weight. The design has one seed for SGL on Pinterest-20, so no run
+with further seeds follows for this case. Runs with the smaller weights take longer than the runs of the grid
+(125 minutes against 82 on Pinterest-20), so the queue will end later than first estimated.
+
+**Extension of the grids: the outcome (19 December 2026; the queue ended at 08:24 GMT).** All 17 cases are closed
+(`python exp/grid_extension.py --plan`, `exp_ext/summary.json`, section O of `tables/lst/numbers.txt`). The
+extension took 18 runs and 18.1 hours on the graphics card of the Dell, from 18 December 14:16 to 19 December
+08:24 GMT. Every run ended by early stopping. No run crashed or diverged, and the driver did not halt. The driver
+made every decision of the rule by itself from the validation results; no value was chosen by hand.
+
+| Model | Dataset | Selected on the grid (validation HR@10) | Added values (validation HR@10) | Selection |
+|-------|---------|------------------------------------------|----------------------------------|-----------|
+| SimGCL | MovieLens-1M | 0.05 (19.65) | 0.02 (18.13) | unchanged |
+| XSimGCL | MovieLens-1M | 0.2 (23.87) | 0.5 (10.91) | unchanged |
+| XSimGCL | Amazon Beauty | 0.2 (10.42) | 0.5 (9.79) | unchanged |
+| XSimGCL | Pinterest-20 | 0.2 (11.77) | 0.5 (11.50) | unchanged |
+| XSimGCL | Gowalla | 0.2 (16.08) | 0.5 (15.61) | unchanged |
+| XSimGCL | Yelp2018 | 0.2 (7.25) | 0.5 (7.14) | unchanged |
+| SimGCL | Amazon Beauty | 0.05 (10.49) | 0.02 (10.31) | unchanged |
+| SimGCL | Pinterest-20 | 0.5 (11.69) | 1 (11.24) | unchanged |
+| SimGCL | Yelp2018 | 0.5 (7.12) | 1 (6.85) | unchanged |
+| LightGCN | Gowalla | 1e-5 (14.93) | 1e-6 (14.85) | unchanged |
+| NeuMF | Pinterest-20 | 1e-5 (7.38) | 1e-4 (5.76) | unchanged |
+| NeuMF | Yelp2018 | 1e-5 (3.96) | 1e-4 (2.77) | unchanged |
+| SGL | Amazon Beauty | 0.005 (10.23) | 0.002 (10.20) | unchanged |
+| SGL | Pinterest-20 | 0.005 (10.46) | 0.002 (10.60), 0.001 (10.59) | changed to 0.002 |
+| SGL | Gowalla | 0.005 (15.05) | 0.002 (15.03) | unchanged |
+| SGL | Yelp2018 | 0.005 (6.32) | 0.002 (6.26) | unchanged |
+| SGL | MovieLens-1M | 0.005 (23.89) | 0.002 (23.41) | unchanged |
+
+1. Sixteen cases closed after one added value, with the selection unchanged. In the seventeenth, SGL on
+   Pinterest-20, the weight 0.002 was higher than the grid's best by 0.14 points, which is about one standard
+   error of a validation HR@10 there (0.13). The next weight, 0.001, was not higher, so the case closed with the
+   selection changed to 0.002. The design has one seed for SGL on Pinterest-20, so no run with further seeds
+   followed (point 6).
+2. Point 7 does not apply: the L2 weight of LightGCN on Gowalla stays at 1e-5, so SGL, SimGCL and XSimGCL keep
+   the L2 weight they took from LightGCN on every dataset.
+3. Test item. SGL on Pinterest-20 goes from HR@10 7.14 and NDCG@10 3.58 (weight 0.005) to 7.23 and 3.64 (weight
+   0.002). LST of fold seed 0 minus SGL goes from +0.95 to +0.86 points of HR@10 (standard error 0.11 both), and
+   SGL minus EASE from -0.66 to -0.57. All three stay a win for LST and a loss for SGL against EASE. The counts of
+   LST against the six trained recommenders are 29 wins, 1 tie and 0 losses in HR@10, in NDCG@10 and with LST of
+   five fold seeds, the same with the selections of the grids alone and with the selections after the extension.
+   No verdict changed. The four smallest margins named with the rule belong to SimGCL and XSimGCL, whose
+   selections did not change. The paper compares LST with the new selection of SGL on Pinterest-20 and reports
+   the result of the grid's selection next to it (point 6).
+4. The expectations written with the rule. That SimGCL on MovieLens-1M would improve was wrong (entry of 15:40
+   GMT above). That few selections would change held: one did. One phrase of that paragraph was not exact,
+   "LightGCN, which SimGCL becomes at weight zero". The read-out of SimGCL and XSimGCL in `run_exp.py` (class
+   `NoiseGCL`, as in the authors' SELFRec code) averages the layers 1 to L and leaves out the embeddings before
+   the first layer, while LightGCN averages all of them. SimGCL without its contrastive term is therefore LightGCN
+   with another read-out. The supplement of the paper had the same phrase and now states the difference. It also
+   says that the result of SimGCL on MovieLens-1M may still be too low: the validation result is 9.97 at weight
+   0.1, 19.65 at 0.05 and 18.13 at 0.02, LightGCN reaches 22.85, and the rule ended the search after one value.
+5. Checks of the files.
+   - The 57 files of the extension (18 `.json`, 18 `.npz`, 18 run logs, `driver.out`, `RULE.md`, `summary.json`)
+     were copied from the Dell into `exp_ext/`. The SHA-256 of every file was the same on both machines. The text
+     of `RULE.md`, written on the Dell before the runs, is the rule entry above.
+   - `exp/clean_paths.py` then shortened the folder names of the Dell in 14 logs: the first line of 13 run logs
+     (a warning of PyTorch that names the folder of the script) and the first line of `driver.out`. The 36 result
+     files, `RULE.md` and `summary.json` still have the checksums of the Dell.
+   - `python exp/check_extension_runs.py` passes for 18 of 18 runs. For each run it checks: the tag is an added
+     value of the rule; the stored arguments are those `exp/plan.py` gives for that value; machine, device,
+     PyTorch and graph product equal those of the selected run of the grid, and the code is a checked version;
+     the data (with the checksum of the validation items) and the protocol are the same; the arguments differ
+     from the selected run of the grid only in the extended hyperparameter, the tag and the output folder; no
+     batch was non-finite and the result did not change when the stored network was loaded again; the file with
+     the results per user holds the same users, and its ranks give the HR@10 and NDCG@10 of the `.json` file.
+   - Two runs pass with a note, both on Gowalla, and they are the two lines "arguments that differ" in
+     `exp_ext/logs/driver.out`. The selected run of the grid for LightGCN, `gow_lgn_reg1e-05_s1`, was made with
+     the first version of the code and with limits of 1,000 epochs and 600 minutes ("Epoch limits" in Part 2).
+     The added run `gow_lgn_reg1e-06_s1` has the limits `exp/plan.py` gives now (2,000 epochs, 900 minutes) and
+     the two options that later versions of the code added, at their defaults (`--cl_sep 0`, no `--dev`). Both
+     runs ended by early stopping after 385 epochs and 42 minutes, so no limit played a part. The selected run of
+     the grid for XSimGCL on Gowalla was made before the option `--dev` existed; the added run has it at its
+     default. The three versions of the code are the ones `exp/plan.py` lists as checked to give the same outputs.
+   - `python exp/grid_extension.py --summary` in this repository gives the content of `exp_ext/summary.json`,
+     which the driver wrote on the Dell, apart from the time of writing. `exp/grid_extension.py` here has the same
+     SHA-256 as the copy that ran on the Dell.
+6. The ledger. `lst_tables.py` reads the selections after the extension through `exp/trained_runs.py`. Against the
+   ledger before the extension, two lines changed (SGL on Pinterest-20 in section C, and the line of SGL minus
+   EASE in section K) and the rest was added: the line "selection on the grid alone" under SGL on Pinterest-20,
+   the counts with the selections of the grids alone, and section O. Every other line is identical. Section N
+   still marks the selection on the grid.
