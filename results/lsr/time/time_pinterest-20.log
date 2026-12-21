@@ -1,0 +1,23 @@
+pinterest-20_lam300_random_s0: LambdaMART trained on 82017 lists, 55 inputs per candidate, trees per model [96, 144, 207]; 149s
+pinterest-20: 55187 users, 9916 items; EASE fitted; 170s
+pinterest-20: 1000 test users, one at a time; items in the history: median 22, 95th percentile 39
+  check against the cached test lists of fold seed 0: the same shortlist for 1000 of 1000 users, the same shortlist and inputs for 1000
+  one network of LST: 22170 parameters; milliseconds per user, median (95th percentile)
+    step shortlist     0.195 (   0.239)
+    step features      0.066 (   0.077)
+    step design        0.187 (   0.195)
+    step ftr           0.379 (   0.391)
+    step tokens        1.275 (   1.571)
+    step lst1_cpu      1.263 (   1.309)
+    step lst23_cpu     2.635 (   2.700)
+    step lst1_gpu      1.779 (   1.820)
+    step lst23_gpu     3.640 (   3.718)
+    step lgbm          2.077 (   2.182)
+    EASE                                  0.195 (   0.239)
+    EASE + Feature-MLP                    0.830 (   0.888)
+    EASE + LambdaMART                     3.601 (   4.043)
+    EASE + LST, one network, CPU          2.802 (   3.147)
+    EASE + LST, three networks, CPU       5.447 (   5.815)
+    EASE + LST, one network, GPU          3.317 (   3.681)
+    EASE + LST, three networks, GPU       6.965 (   7.372)
+done 185s
