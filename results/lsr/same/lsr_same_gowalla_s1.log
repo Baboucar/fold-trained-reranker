@@ -1,0 +1,22 @@
+branch tokens: nothing is exchanged; this run must give the frozen model
+gowalla_lam30_random_s1: 51782 training lists (5169 held out to choose the epoch); variant full; d 32; layers 2; 12s
+  network seed 0: best epoch 14/15, held-out loss 3.3938; 214s
+  network seed 1: best epoch 13/15, held-out loss 3.4020; 259s
+  network seed 2: best epoch 14/15, held-out loss 3.3971; 305s
+DEVELOPMENT target, full ranking (29858 users)
+  EASE                                     HR@10  18.47 NDCG@10  10.78 HR@20  25.49 NDCG@20  12.55
+  EASE + six-feature head (FTR)            HR@10  19.32 NDCG@10  11.38 HR@20  26.44 NDCG@20  13.18
+  EASE + LSR (full, mean of 3)             HR@10  20.57 NDCG@10  12.30 HR@20  27.60 NDCG@20  14.07
+  each network alone, HR@10: 20.58 20.44 20.53
+  FTR - EASE: HR@10 +0.85 (paired SE 0.12, z = +7.2)
+  LSR - EASE: HR@10 +2.11 (paired SE 0.14, z = +14.6)
+  LSR - FTR : HR@10 +1.26 (paired SE 0.12, z = +10.1)
+TEST target, full ranking (29858 users)
+  EASE                                     HR@10  18.37 NDCG@10  10.92 HR@20  25.19 NDCG@20  12.64
+  EASE + six-feature head (FTR)            HR@10  19.43 NDCG@10  11.50 HR@20  26.59 NDCG@20  13.31
+  EASE + LSR (full, mean of 3)             HR@10  20.64 NDCG@10  12.48 HR@20  27.80 NDCG@20  14.28
+  each network alone, HR@10: 20.59 20.62 20.55
+  FTR - EASE: HR@10 +1.06 (paired SE 0.12, z = +8.9)
+  LSR - EASE: HR@10 +2.27 (paired SE 0.14, z = +16.0)
+  LSR - FTR : HR@10 +1.22 (paired SE 0.13, z = +9.7)
+done 325s
