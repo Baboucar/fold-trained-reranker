@@ -1,0 +1,23 @@
+branch summary: the set encoder and the pooling of the link tokens are replaced by a perceptron on fixed statistics of the tokens
+ml-1m_lam1000_recent_s2: 11059 training lists (1090 held out to choose the epoch); variant summary; d 32; layers 2; 3s
+  network: 25 statistics of the link tokens -> 76 units (ReLU) -> 32; parameters of this branch 4440 (the set encoder and pooling that it replaces: 4417); parameters of one network 22193 (frozen model: 22170); blocks 2, attention bias from the weights between the candidates: yes
+  network seed 0: best epoch 12/15, held-out loss 3.7150; 45s
+  network seed 1: best epoch 10/15, held-out loss 3.7094; 51s
+  network seed 2: best epoch 11/15, held-out loss 3.7150; 57s
+DEVELOPMENT target, full ranking (6040 users)
+  EASE                                     HR@10  25.71 NDCG@10  15.00 HR@20  35.53 NDCG@20  17.49
+  EASE + six-feature head (FTR)            HR@10  23.64 NDCG@10  12.92 HR@20  34.67 NDCG@20  15.70
+  EASE + LSR (summary, mean of 3)          HR@10  23.28 NDCG@10  12.51 HR@20  34.21 NDCG@20  15.25
+  each network alone, HR@10: 22.88 23.10 22.86
+  FTR - EASE: HR@10 -2.07 (paired SE 0.41, z = -5.0)
+  LSR - EASE: HR@10 -2.43 (paired SE 0.45, z = -5.4)
+  LSR - FTR : HR@10 -0.36 (paired SE 0.36, z = -1.0)
+TEST target, full ranking (6040 users)
+  EASE                                     HR@10  10.73 NDCG@10   5.36 HR@20  17.96 NDCG@20   7.18
+  EASE + six-feature head (FTR)            HR@10  11.56 NDCG@10   5.91 HR@20  18.51 NDCG@20   7.66
+  EASE + LSR (summary, mean of 3)          HR@10  12.05 NDCG@10   6.30 HR@20  19.32 NDCG@20   8.13
+  each network alone, HR@10: 12.10 11.87 11.97
+  FTR - EASE: HR@10 +0.83 (paired SE 0.31, z = +2.6)
+  LSR - EASE: HR@10 +1.32 (paired SE 0.33, z = +4.1)
+  LSR - FTR : HR@10 +0.50 (paired SE 0.26, z = +1.9)
+done 61s
