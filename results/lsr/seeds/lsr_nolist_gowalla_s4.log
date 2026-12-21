@@ -1,0 +1,21 @@
+gowalla_lam30_random_s4: 51818 training lists (5207 held out to choose the epoch); variant nolist; d 32; layers 2; 9s
+  network seed 0: best epoch 15/15, held-out loss 3.4529; 192s
+  network seed 1: best epoch 13/15, held-out loss 3.4500; 219s
+  network seed 2: best epoch 12/15, held-out loss 3.4597; 247s
+DEVELOPMENT target, full ranking (29858 users)
+  EASE                                     HR@10  18.47 NDCG@10  10.78 HR@20  25.49 NDCG@20  12.55
+  EASE + six-feature head (FTR)            HR@10  19.32 NDCG@10  11.40 HR@20  26.40 NDCG@20  13.18
+  EASE + LSR (nolist, mean of 3)           HR@10  20.01 NDCG@10  11.92 HR@20  27.17 NDCG@20  13.73
+  each network alone, HR@10: 19.95 19.91 19.97
+  FTR - EASE: HR@10 +0.86 (paired SE 0.12, z = +7.1)
+  LSR - EASE: HR@10 +1.54 (paired SE 0.14, z = +11.4)
+  LSR - FTR : HR@10 +0.68 (paired SE 0.11, z = +6.0)
+TEST target, full ranking (29858 users)
+  EASE                                     HR@10  18.37 NDCG@10  10.92 HR@20  25.19 NDCG@20  12.64
+  EASE + six-feature head (FTR)            HR@10  19.52 NDCG@10  11.53 HR@20  26.69 NDCG@20  13.33
+  EASE + LSR (nolist, mean of 3)           HR@10  20.17 NDCG@10  12.12 HR@20  27.15 NDCG@20  13.88
+  each network alone, HR@10: 20.18 20.20 20.09
+  FTR - EASE: HR@10 +1.15 (paired SE 0.12, z = +9.6)
+  LSR - EASE: HR@10 +1.80 (paired SE 0.13, z = +13.5)
+  LSR - FTR : HR@10 +0.65 (paired SE 0.11, z = +5.7)
+done 260s

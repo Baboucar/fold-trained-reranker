@@ -1,0 +1,8 @@
+gowalla: 29858 users, 40981 items, 967654 training pairs; EASE lam 30; folds random; seed 2; dev target: val
+evaluation world ready: target in the shortlist of 50: 36.3%; EASE HR@10 18.47; 212s
+fold 0: 10305 lists; fold EASE HR@10 of the removed item 17.07; 613s
+fold 1: 10306 lists; fold EASE HR@10 of the removed item 17.27; 803s
+fold 2: 10374 lists; fold EASE HR@10 of the removed item 17.06; 994s
+fold 3: 10371 lists; fold EASE HR@10 of the removed item 17.21; 1185s
+fold 4: 10410 lists; fold EASE HR@10 of the removed item 17.42; 1375s
+done 1375s
