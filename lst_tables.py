@@ -1,13 +1,16 @@
 #!/usr/bin/env python
 """Tables and numbers of the study of the link-set transformer (LST), computed from the saved result files only.
 
-    python lst_tables.py [--out DIR] [--seeds DIR] [--time DIR]
+    python lst_tables.py [--out DIR] [--seeds DIR] [--time DIR] [--summary DIR] [--same DIR]
                                          writes DIR/numbers.txt (every number that the text, the tables and the
                                          supplement of the paper quote, with the file it comes from) and
                                          DIR/tab_*.tex (the rows of the tables). DIR is tables/lst by default.
                                          --seeds and --time name the folders with the comparison runs of fold seeds
                                          1 to 4 and with the measured times (results/lsr/seeds and results/lsr/time
                                          by default; blocks U and V are written when these files are there).
+                                         --summary and --same name the folders with the runs of the network with
+                                         fixed summaries and with the runs of the frozen model on the graphics card
+                                         (results/lsr/summary and results/lsr/same by default; blocks AA and AB).
 
 No model is trained (under a minute on a laptop). Nothing is typed by hand: every value is read from the
 per-user ranks in results/lsr, from the result files of the trained recommenders in exp/results, or from the
@@ -1099,7 +1102,9 @@ if any(DONE5.values()):
         say(f"    interaction: HR@10 verdicts {[verdict(*d[0]) for d in dd]}, range {min(d[0][0] for d in dd):+.2f} to {max(d[0][0] for d in dd):+.2f}; NDCG@10 verdicts {[verdict(*d[1]) for d in dd]}")
     # ---- rows of tables (each written when the models it needs are complete)
     if all(DONE5[m] for m, _ in four):                 # Table 3 and its copy at cutoff 20, with the re-rankers as means over the five fold seeds
-        MAIN5 = (MAIN[0], MAIN[1], [("lgbm@5", "LambdaMART"), ("prm@5", "PRM-style"), ("din@5", "DIN-style"), ("mir@5", "MIR-style"), ("ftr5", "Feature-MLP"), ("lst5", "LST (ours)")])
+        MAIN5 = (MAIN[0], MAIN[1], [("lgbm@5", "LambdaMART"), ("prm@5", "PRM-style"), ("din@5", "DIN-style"), ("mir@5", "MIR-style")]
+                 + ([("smooth@5", "Score smoothing$^{a}$"), ("agg@5", "MLP on link statistics$^{a}$")] if DONE5["smooth"] and DONE5["agg"] else [])   # the two controls, added on 21 December 2026
+                 + [("ftr5", "Feature-MLP"), ("lst5", "LST (ours)")])
         for tab, cols in (("tab_main_s5", (0, 1)), ("tab_main20_s5", (2, 3))):
             allm = [m for blk in MAIN5 for m, _ in blk]; col = {}
             for name, _, _ in DATA:
@@ -1318,6 +1323,370 @@ if all(os.path.exists(sens_file(v, n, s)) for v, _, _, _ in SENS for n, _, _ in 
         if i in (2, 4): rows.append("\\addlinespace")
         rows.append(lab + " & " + " & ".join(f"{sg(min(d for d, _ in X5[(n, v)]['each']))} to {sg(max(d for d, _ in X5[(n, v)]['each']))}" for n, _, _ in DATA) + "\\\\")
     write("tab_sens_each", rows)
+
+# ------------------------------------------------------------------ Y. exact randomization tests with the Holm adjustment (after the test runs)
+# Added on 21 December 2026. A second reading of the saved rankings of block U; the plan is in NOTES.md ("Exact tests
+# with an adjustment for multiple comparisons"). For each user: the number of the five fold seeds with the test item
+# among the first ten, for LST and for the other model; the difference is a whole number from -5 to 5. The two-sided
+# paired randomization test is computed exactly: the users are grouped by the size of their difference, the number of
+# positive signs in a group is binomial, and the distribution of the sum is the convolution of the groups. The Holm
+# adjustment is made within each of three families. The rule of the study (two standard errors) is not changed.
+import math
+
+
+def exact_sign_p(d):
+    """Exact two-sided p-value of the paired randomization test for whole-number differences."""
+    d = np.rint(np.asarray(d, float)).astype(np.int64); d = d[d != 0]
+    if len(d) == 0: return 1.0
+    obs = abs(int(d.sum())); mag = np.abs(d); tot = int(mag.sum()); pmf = np.ones(1)
+    for k in np.unique(mag):
+        n = int((mag == k).sum())
+        logb = np.array([math.lgamma(n + 1) - math.lgamma(i + 1) - math.lgamma(n - i + 1) for i in range(n + 1)]) - n * math.log(2.0)
+        g = np.zeros(int(k) * n + 1); g[::int(k)] = np.exp(logb); pmf = np.convolve(pmf, g)
+    sums = 2 * np.arange(len(pmf)) - tot               # the sum of the signed differences for each number of positive units
+    return float(min(1.0, pmf[np.abs(sums) >= obs].sum()))
+
+
+if all(DONE5[m] for m, _ in ALL10):
+    def hits5(rs): return np.sum([hit(r) for r in rs], 0)          # fold seeds with the test item among the first ten, per user
+    def p3(p): return "<0.001" if p < 0.001 else f"{p:.3f}"
+    FAM = [("a", "LST minus each of the four re-rankers", four),
+           ("b", "LST minus each of the two controls", [(m, lab) for m, lab in RERANK if m in ("smooth", "agg")]),
+           ("c", "LST minus each of the four ablation variants", VARIANTS)]
+    say("\nY. EXACT RANDOMIZATION TESTS WITH THE HOLM ADJUSTMENT, HR@10, test item, five fold seeds (the differences of block U). Per user: the number of the five fold seeds "
+        "with the test item among the first ten, LST minus the other model, a whole number from -5 to 5. Two-sided paired randomization test, computed exactly (no random draws). "
+        "Holm adjustment within each family. A second reading of the saved rankings, made after the test runs; the rule of the study (two standard errors) is not changed.")
+    PY = {}
+    for fk, flab, models in FAM:
+        keys = [(n, m) for m, _ in models for n, _, _ in DATA]
+        ps = [exact_sign_p(hits5(F[n]["lst"]) - hits5(S5[(n, m)])) for n, m in keys]; adj = holm(ps)
+        for k_, p_, a_ in zip(keys, ps, adj): PY[k_] = (p_, float(a_))
+        say(f"  family ({fk}): {flab}, {len(keys)} comparisons")
+        for m, lab in models:
+            say(f"    {lab:36s} " + "; ".join(f"{l} {C5[(n, m)]['HR'][0]:+.2f} ({un(C5[(n, m)]['HR']):+.2f} SE, {verdict(*C5[(n, m)]['HR'])}), p {p3(PY[(n, m)][0])}, adjusted {p3(PY[(n, m)][1])}"
+                                               for n, _, l in DATA))
+        rule = [verdict(*C5[k_]["HR"]) for k_ in keys]; sig = [PY[k_][1] < 0.05 for k_ in keys]; pos = [C5[k_]["HR"][0] > 0 for k_ in keys]
+        say(f"    by the rule of two standard errors: {rule.count('win')} wins, {rule.count('tie')} ties, {rule.count('loss')} losses of {len(keys)}; with an adjusted p below 0.05: "
+            f"{sum(s_ and q for s_, q in zip(sig, pos))} in favor of LST, {sum(s_ and not q for s_, q in zip(sig, pos))} in favor of the other model, {sig.count(False)} neither")
+        lab_of = dict(models); name_of = {n: l for n, _, l in DATA}
+        odd = [f"{lab_of[m]}, {name_of[n]}: {C5[(n, m)]['HR'][0]:+.2f}, {abs(un(C5[(n, m)]['HR'])):.2f} standard errors, p {PY[(n, m)][0]:.3f}, adjusted {PY[(n, m)][1]:.3f} ({PY[(n, m)][1]:.2f})"
+               for (n, m), r, s_ in zip(keys, rule, sig) if r != "tie" and not s_]
+        odd2 = [f"{lab_of[m]}, {name_of[n]}: {C5[(n, m)]['HR'][0]:+.2f}, adjusted {PY[(n, m)][1]:.3f}" for (n, m), r, s_ in zip(keys, rule, sig) if r == "tie" and s_]
+        say("    differences that the rule counts and whose adjusted p is 0.05 or more: " + ("; ".join(odd) or "none"))
+        say("    ties by the rule with an adjusted p below 0.05: " + ("; ".join(odd2) or "none"))
+        big = max(PY[k_][1] for k_, s_ in zip(keys, sig) if s_) if any(sig) else float("nan")
+        say(f"    largest adjusted p among those below 0.05: {big:.3f}; smallest adjusted p among the others: " + (f"{min(PY[k_][1] for k_, s_ in zip(keys, sig) if not s_):.3f}" if not all(sig) else "none"))
+    allk = [k_ for _, _, models in FAM for k_ in [(n, m) for m, _ in models for n, _, _ in DATA]]
+    nr = sum(verdict(*C5[k_]["HR"]) != "tie" for k_ in allk); ns = sum(verdict(*C5[k_]["HR"]) != "tie" and PY[k_][1] < 0.05 for k_ in allk)
+    say(f"  all three families, {len(allk)} comparisons: the rule counts a difference in {nr}; {ns} of these have an adjusted p below 0.05")
+    # ---- row file: a model per row, a dataset per column; the adjusted p, with a dagger where the rule gives a tie
+    rows = []
+    for i, (fk, flab, models) in enumerate(FAM):
+        if i: rows.append("\\addlinespace")
+        for m, lab in models:
+            name = {"agg": "MLP on link statistics", "nolinks": "Without link tokens", "nocc": "Without the attention bias", "nolist": "Without attention across the list",
+                    "plain": "Plain list transformer"}.get(m, lab)
+            rows.append(name + " & " + " & ".join(pfmt(PY[(n, m)][1]) + ("$^{\\dagger}$" if verdict(*C5[(n, m)]["HR"]) == "tie" else "") for n, _, _ in DATA) + "\\\\")
+    write("tab_exactp", rows)
+    # ---- family (d): the variant without the attention bias minus the MLP on link statistics (added to the plan in NOTES.md before it was computed here)
+    dd = {n: mse(avg(S5[(n, "nocc")], hit) - avg(S5[(n, "agg")], hit)) for n, _, _ in DATA}
+    pd_ = [exact_sign_p(hits5(S5[(n, "nocc")]) - hits5(S5[(n, "agg")])) for n, _, _ in DATA]; ad_ = holm(pd_)
+    say("  family (d): LST without the attention bias (it reads the link tokens) minus the MLP on link statistics (fixed summaries of the tokens, no attention), 5 comparisons, HR@10, five fold seeds")
+    say("    " + "; ".join(f"{l} {dd[n][0]:+.2f} (SE {dd[n][1]:.2f}, {un(dd[n]):+.2f} SE, {verdict(*dd[n])}), p {p3(p_)}, adjusted {p3(a_)}" for (n, _, l), p_, a_ in zip(DATA, pd_, ad_)))
+    vd = [verdict(*dd[n]) for n, _, _ in DATA]; ties = [dd[n][0] for n, _, _ in DATA if verdict(*dd[n]) == "tie"]
+    say(f"    by the rule of two standard errors: {vd.count('win')} wins, {vd.count('tie')} ties, {vd.count('loss')} losses of 5; with an adjusted p below 0.05: {sum(a_ < 0.05 for a_ in ad_)}; "
+        + (f"the ties: {min(ties):+.2f} to {max(ties):+.2f}" if ties else "no tie"))
+    write("tab_exactp_d", ["Difference (SE) & " + " & ".join(cell(dd[n]) for n, _, _ in DATA) + "\\\\",
+                           "Adjusted $p$ & " + " & ".join(pfmt(a_) for a_ in ad_) + "\\\\"])
+
+# ------------------------------------------------------------------ Z. sampled protocol, user by user (added on 21 December 2026)
+# Block B gives the sampled HR@10 of fold seed 0 for each method. This block compares the methods user by user, for all
+# five fold seeds: a re-ranker of the top 50 can change the sampled hit of a user only if ten or more of the 99 sampled
+# items are in the shortlist.
+say("\nZ. SAMPLED PROTOCOL, USER BY USER, all five fold seeds (the files of block B). Users whose hit among the first ten of the 100 items differs between EASE and a re-ranker, "
+    "and users whose rank among the 100 items differs.")
+zh = []
+for name, key, label in DATA:
+    f = F[name]; e = np.asarray(f["s_ease"])
+    hl = [int((hit(e) != hit(r)).sum()) for r in f["s_lst"]]; hf = [int((hit(e) != hit(r)).sum()) for r in f["s_ftr"]]
+    rl = [int((e != np.asarray(r)).sum()) for r in f["s_lst"]]; rf = [int((e != np.asarray(r)).sum()) for r in f["s_ftr"]]; zh += hl + hf
+    say(f"  {label}: users with another sampled hit at 10, fold seeds 0 to 4: LST {' '.join(str(x) for x in hl)}; Feature-MLP {' '.join(str(x) for x in hf)}; "
+        f"users with another sampled rank: LST {' '.join(str(x) for x in rl)}; Feature-MLP {' '.join(str(x) for x in rf)}; of {len(f['users'])} users")
+say(f"  the sampled hit at 10 differs from that of EASE for {sum(zh)} users in the {len(zh)} runs of a re-ranker (five datasets, five fold seeds, LST and Feature-MLP)")
+
+# ------------------------------------------------------------------ AA. fixed summaries in place of the set of tokens (after the test runs)
+# Added on 21 December 2026. The plan and the rule for reading the result were written into NOTES.md ("Fixed summaries
+# in place of the set of tokens") before the runs. The variant is the frozen network with one part exchanged: the branch
+# that encodes and pools the link tokens of a candidate is replaced by a perceptron on 25 fixed statistics of the same
+# tokens (exp/lsr_summary.py; results/lsr/summary, exp/lsr_summary.sh, five fold seeds). The reference is LST of the
+# final runs (block B). Per user, the outcome is the mean over the five fold seeds; a difference is LST minus the
+# variant unless stated, and its standard error is taken over the users. Nothing is written until all 25 runs exist.
+SUMMDIR = os.path.abspath(sys.argv[sys.argv.index("--summary") + 1]) if "--summary" in sys.argv else os.path.join(RES, "summary")
+def summ_file(name, s): return os.path.join(SUMMDIR, f"lsr_summary_{name}_s{s}.npz")
+def summ_params(d=32, hid=76, fl=6):
+    """Parameters of the branch on the statistics (exp/lsr_summary.py) and of the branch of exp/lsr.py that it replaces."""
+    return ((4 * fl + 1) * hid + hid) + (hid * d + d), (fl * d + d) + (d * d + d) + (d + 1) + (3 * d * d + d)
+assert summ_params() == (4440, 4417)
+if all(os.path.exists(summ_file(n, s)) for n, _, _ in DATA for s in range(5)) and all(DONE5[m] for m, _ in ALL10):
+    nb, ob = summ_params(); NSUM = lst_params(32, 2) - ob + nb
+    say("\nAA. FIXED SUMMARIES IN PLACE OF THE SET OF TOKENS, five fold seeds (results/lsr/summary/lsr_summary_<name>_s<seed>.npz; exp/lsr_summary.sh, which calls exp/lsr_summary.py). "
+        "The variant is the frozen network with one part exchanged: the branch that encodes and pools the link tokens of a candidate is replaced by a perceptron (76 hidden units) on 25 "
+        "fixed statistics of the same tokens, those of the MLP on link statistics. The attention across the list, its bias, the list features and the training are those of LST. "
+        "Reference: LST of the final runs (block B). Per user, the outcome is the mean over the five fold seeds; a difference is LST minus the variant unless stated. LST or the variant is "
+        "called above the other only if the difference is at least two standard errors. Runs and analysis made after the test runs; the rule for reading them was written down before the runs.")
+    say(f"  parameters: the branch on the statistics {nb:,}; the set encoder and pooling that it replaces {ob:,}; one network of the variant {NSUM:,}; one network of the frozen LST {lst_params(32, 2):,}")
+    OTH = [("agg", "the MLP on link statistics"), ("nolinks", "LST without link tokens"), ("plain", "the plain list transformer")]
+    A5 = {}
+    for name, key, label in DATA:
+        f = F[name]; rule = "recent" if RECENT[name] else "random"; rs, vs, fr = [], [], []
+        for s in range(5):
+            z = np.load(summ_file(name, s)); a = ast.literal_eval(str(z["args"]))
+            assert a["tag"] == f"{name}_lam{LAM[name]}_{rule}_s{s}" and a["variant"] == "summary", (name, s, a["tag"], a["variant"])
+            assert (a["seeds"], a["epochs"], a["d"], a["layers"], a["L"]) == (3, 15, 32, 2, 16), (name, s, a)
+            assert np.array_equal(z["test_users"], f["users"]) and np.array_equal(z["test_ease"], f["ease"]) and np.array_equal(z["eval_ease"], f["v_ease"]), (name, s)
+            rs.append(z["test_lsr"]); vs.append(z["eval_lsr"]); fr.append(z["test_ftr"])
+        hs = [lev(hit(r)) for r in rs]
+        c = dict(seeds=hs, sd=float(np.std(hs, ddof=1)), each=[mse(hit(a_) - hit(b_)) for a_, b_ in zip(f["lst"], rs)],          # LST minus the variant, each fold seed
+                 lev=tuple(float(np.mean([lev(fn(r, k)) for r in rs])) for k in (10, 20) for fn in (hit, gain)),
+                 p=exact_sign_p(hits5(f["lst"]) - hits5(rs)), ftr=[int((np.asarray(a_) != np.asarray(b_)).sum()) for a_, b_ in zip(fr, f["ftr"])])
+        for nm, fn in (("HR", hit), ("NDCG", gain)):
+            c[nm] = mse(avg(f["lst"], fn) - avg(rs, fn)); c["v" + nm] = mse(avg(f["v_lst"], fn) - avg(vs, fn))
+            c[nm + "_lst"] = lev(avg(f["lst"], fn)); c["v" + nm + "_lev"] = lev(avg(vs, fn))
+            c[nm + "_ease"] = mse(avg(rs, fn) - fn(f["ease"])); c[nm + "_ftr"] = mse(avg(rs, fn) - avg(f["ftr"], fn))
+            for m, _ in OTH: c[nm + "_" + m] = mse(avg(rs, fn) - avg(S5[(name, m)], fn))                                       # the variant minus another model
+        c["share"] = 100 * c["HR_ease"][0] / GAIN[(name, "HR", 10)]["le"][0]
+        A5[name] = c
+    adj = holm([A5[n]["p"] for n, _, _ in DATA])
+    for (name, key, label), a_ in zip(DATA, adj):
+        c = A5[name]; c["adj"] = float(a_); L = c["lev"]
+        say(f"  {label}: LST, five fold seeds: HR@10 {c['HR_lst']:.2f} NDCG@10 {c['NDCG_lst']:.2f}; the variant: HR@10 {L[0]:.2f} (sd over the fold seeds {c['sd']:.2f}; seeds {' '.join(f2(x) for x in c['seeds'])}) "
+            f"NDCG@10 {L[1]:.2f} HR@20 {L[2]:.2f} NDCG@20 {L[3]:.2f}; LST minus it: HR@10 {dse(c['HR'])}, NDCG@10 {dse(c['NDCG'])}; exact test of HR@10: p {p3(c['p'])}, adjusted over the five datasets "
+            f"{p3(c['adj'])}; each fold seed alone, HR@10: " + " ".join(f"{d:+.2f} ({un((d, s_)):+.1f} SE)" for d, s_ in c["each"])
+            + f"; validation item: HR@10 {c['vHR_lev']:.2f}, LST minus it HR@10 {dse(c['vHR'])}, NDCG@10 {dse(c['vNDCG'])}")
+        say("    the variant minus " + "; minus ".join(f"{lab}: HR@10 {dse(c['HR_' + m])}, NDCG@10 {dse(c['NDCG_' + m])}" for m, lab in OTH + [("ftr", "Feature-MLP"), ("ease", "EASE")])
+            + f"; share of the gain of LST over EASE in HR@10 that the variant reaches: {c['share']:.0f}%")
+        say(f"    Feature-MLP trained in these runs against Feature-MLP of the final run of the same fold seed, fold seeds 0 to 4: users with another rank {' '.join(str(x) for x in c['ftr'])} of {len(F[name]['users'])}")
+    # ---- summaries over the datasets
+    dd = [A5[n] for n, _, _ in DATA]; ea = [x for d in dd for x in d["each"]]; vh = [verdict(*d["HR"]) for d in dd]
+    say(f"  LST against the network with fixed summaries: HR@10 {vh}, range {min(d['HR'][0] for d in dd):+.2f} to {max(d['HR'][0] for d in dd):+.2f}; NDCG@10 {[verdict(*d['NDCG']) for d in dd]}, "
+        f"range {min(d['NDCG'][0] for d in dd):+.2f} to {max(d['NDCG'][0] for d in dd):+.2f}; validation item HR@10 {[verdict(*d['vHR']) for d in dd]}, range {min(d['vHR'][0] for d in dd):+.2f} to "
+        f"{max(d['vHR'][0] for d in dd):+.2f}, NDCG@10 {[verdict(*d['vNDCG']) for d in dd]}; of the {len(ea)} single fold seeds (five datasets), LST is higher in HR@10 in {sum(d > 0 for d, _ in ea)}, "
+        f"by at least 2 SE in {sum(d >= 2 * s_ for d, s_ in ea)}, lower by at least 2 SE in {sum(d <= -2 * s_ for d, s_ in ea)}")
+    nw, nl = vh.count("win"), vh.count("loss"); case = "a" if nw >= 3 and nl == 0 else ("c" if nw == 0 else "b")
+    say(f"  the rule of the plan (HR@10): LST is above the variant on {nw} of the five datasets ({', '.join(l for (_, _, l), v_ in zip(DATA, vh) if v_ == 'win') or 'none'}), the variant is above LST on {nl} "
+        f"({', '.join(l for (_, _, l), v_ in zip(DATA, vh) if v_ == 'loss') or 'none'}), no difference detected on {vh.count('tie')} ({', '.join(l for (_, _, l), v_ in zip(DATA, vh) if v_ == 'tie') or 'none'}): case ({case}) of the plan")
+    sig = [(l, d) for (_, _, l), d in zip(DATA, dd) if d["adj"] < 0.05]
+    say(f"  exact test of HR@10, adjusted over the five datasets: below 0.05 on {len(sig)} ({', '.join(l + (' for LST' if d['HR'][0] > 0 else ' for the variant') for l, d in sig) or 'none'})")
+    for m, lab in OTH + [("ftr", "Feature-MLP"), ("ease", "EASE")]:
+        say(f"  the variant minus {lab}: HR@10 {[verdict(*d['HR_' + m]) for d in dd]}, range {min(d['HR_' + m][0] for d in dd):+.2f} to {max(d['HR_' + m][0] for d in dd):+.2f}; "
+            f"NDCG@10 {[verdict(*d['NDCG_' + m]) for d in dd]}, range {min(d['NDCG_' + m][0] for d in dd):+.2f} to {max(d['NDCG_' + m][0] for d in dd):+.2f}")
+    say(f"  share of the gain of LST over EASE in HR@10 that the variant reaches: {min(d['share'] for d in dd):.0f}% to {max(d['share'] for d in dd):.0f}%")
+    # Added on 21 December 2026 after the first reading of block AA. The share above has EASE as its base, so it includes what
+    # the network reaches without any link token. This line has the network without link tokens as its base: the part of
+    # what the link tokens add to that network (block U) that the fixed statistics reach.
+    tok = [mse(avg(F[n]["lst"], hit) - avg(S5[(n, "nolinks")], hit))[0] for n, _, _ in DATA]
+    sh2 = [100 * d["HR_nolinks"][0] / t for d, t in zip(dd, tok)]
+    say("  what the link tokens add to the network without them, LST minus LST without link tokens, HR@10 (block U): " + ", ".join(f"{t:+.2f}" for t in tok)
+        + "; share of it that the variant reaches (the variant minus LST without link tokens, divided by it): " + ", ".join(f"{x:.0f}%" for x in sh2)
+        + f"; smallest and largest: {min(sh2):.0f}% to {max(sh2):.0f}%")
+    # ---- row files: a dataset per column
+    write("tab_summ_lev", ["LST & " + " & ".join(f"{d['HR_lst']:.2f}" for d in dd) + "\\\\",
+                           "Fixed summaries in the network (sd) & " + " & ".join(f"{d['lev'][0]:.2f} ({d['sd']:.2f})" for d in dd) + "\\\\"])
+    write("tab_summ_d", ["HR@10 (SE) & " + " & ".join(cell(d["HR"]) for d in dd) + "\\\\", "NDCG@10 (SE) & " + " & ".join(cell(d["NDCG"]) for d in dd) + "\\\\",
+                         "Adjusted $p$, HR@10 & " + " & ".join(pfmt(d["adj"]) for d in dd) + "\\\\",
+                         "Single fold seeds, HR@10 & " + " & ".join(f"{sg(min(x for x, _ in d['each']))} to {sg(max(x for x, _ in d['each']))}" for d in dd) + "\\\\",
+                         "Validation item, HR@10 (SE) & " + " & ".join(cell(d["vHR"]) for d in dd) + "\\\\", "Validation item, NDCG@10 (SE) & " + " & ".join(cell(d["vNDCG"]) for d in dd) + "\\\\"])
+    write("tab_summ_desc", [lab + " & " + " & ".join(cell(d["HR_" + m]) for d in dd) + "\\\\" for m, lab in
+                            (("agg", "MLP on link statistics"), ("nolinks", "LST without link tokens"), ("plain", "Plain list transformer"), ("ftr", "Feature-MLP"), ("ease", "EASE"))])
+
+# ------------------------------------------------------------------ AB. LST trained again on the device of the comparison runs (after the test runs)
+# Added on 21 December 2026. The plan and the rule for reading the result were written into NOTES.md ("LST trained again
+# on the device of the comparison runs") before the runs. The final runs of LST on three datasets were made on another
+# machine (device mps) and those of Gowalla with fold seeds 0 and 1 on the processor (device cpu), while every run that
+# is compared with LST on the same shortlists was made on the graphics card (device cuda). The frozen model was trained
+# again on CUDA for these fold seeds (exp/lsr_summary.sh with BRANCH=tokens, which exchanges nothing; results/lsr/same).
+# The CUDA reference of a fold seed is the new run where the final run was made elsewhere, and the final run itself where
+# it was made on CUDA. Every number of the other blocks stays computed with the final runs; this block is a second
+# reading of the comparisons that were made across machines or devices. Nothing is written until all 17 runs exist.
+SAMEDIR = os.path.abspath(sys.argv[sys.argv.index("--same") + 1]) if "--same" in sys.argv else os.path.join(RES, "same")
+def same_file(name, s): return os.path.join(SAMEDIR, f"lsr_same_{name}_s{s}.npz")
+def final_device(name, s): return ast.literal_eval(str(np.load(os.path.join(RES, "final", f"lsr_final_{name}_s{s}.npz"))["args"]))["device"]
+NEWRUN = [(n, s) for n, _, _ in DATA for s in range(5) if final_device(n, s) != "cuda"]        # fold seeds whose final run was not made on CUDA
+assert NEWRUN == [(n, s) for n in ("ml-1m", "amazon-beauty", "pinterest-20") for s in range(5)] + [("gowalla", 0), ("gowalla", 1)], NEWRUN
+if all(os.path.exists(same_file(n, s)) for n, s in NEWRUN) and all(DONE5[m] for m, _ in ALL10) and "A5" in globals() and "X5" in globals():
+    SD = [(n, k, l) for n, k, l in DATA if any(n == a_ for a_, _ in NEWRUN)]; sdn = [n for n, _, _ in SD]            # the four datasets with a new run
+    say("\nAB. LST TRAINED AGAIN ON THE DEVICE OF THE COMPARISON RUNS, five fold seeds (results/lsr/same/lsr_same_<name>_s<seed>.npz; exp/lsr_summary.sh with BRANCH=tokens, which exchanges "
+        "nothing and trains the frozen model). The final runs of LST on MovieLens-1M, Amazon Beauty and Pinterest-20 were made on another machine (device mps) and those of Gowalla with fold "
+        "seeds 0 and 1 on the processor (device cpu); every run that is compared with LST on the same shortlists was made on the graphics card (device cuda). The CUDA reference of a fold seed "
+        "is the frozen model trained on CUDA: the new run where the final run was made elsewhere, the final run itself otherwise. Per user, its outcome is the mean over the five fold seeds. "
+        "Every number of the other blocks stays computed with the final runs; this block is a second reading. In a cell, 'win' means that the first of the two is above the second by at least "
+        "two standard errors, 'loss' that it is below, 'tie' neither. Runs and analysis made after the test runs; the rule for reading them was written down before the runs.")
+    say("  device of the final run of each fold seed (0 to 4): " + "; ".join(f"{l} {' '.join(final_device(n, s) for s in range(5))}" for n, _, l in DATA) + f"; new runs on CUDA: {len(NEWRUN)}")
+    REF = {}
+    for name, key, label in DATA:
+        f = F[name]; rule = "recent" if RECENT[name] else "random"; lst, vl, nd, each = list(f["lst"]), list(f["v_lst"]), {}, {}
+        for s in range(5):
+            if (name, s) not in NEWRUN: continue
+            z = np.load(same_file(name, s)); a = ast.literal_eval(str(z["args"]))
+            assert a["tag"] == f"{name}_lam{LAM[name]}_{rule}_s{s}" and a["variant"] == "full" and a["device"] == "cuda", (name, s, a["tag"], a["variant"], a["device"])
+            assert (a["seeds"], a["epochs"], a["d"], a["layers"], a["L"]) == (3, 15, 32, 2, 16), (name, s, a)
+            assert np.array_equal(z["test_users"], f["users"]) and np.array_equal(z["test_ease"], f["ease"]) and np.array_equal(z["eval_ease"], f["v_ease"]), (name, s)
+            nd[s] = int((np.asarray(z["test_lsr"]) != np.asarray(f["lst"][s])).sum()); each[s] = mse(hit(z["test_lsr"]) - hit(f["lst"][s]))
+            lst[s] = z["test_lsr"]; vl[s] = z["eval_lsr"]
+        REF[name] = dict(lst=lst, v_lst=vl, nd=nd, each=each)
+    # ---- (a) the change itself
+    say("  (a) the CUDA reference minus LST of the final runs")
+    CH = {}
+    for name, key, label in SD:
+        f, r = F[name], REF[name]; hs = [lev(hit(x)) for x in r["lst"]]; ks = sorted(r["nd"])
+        c = dict(HR=mse(avg(r["lst"], hit) - avg(f["lst"], hit)), NDCG=mse(avg(r["lst"], gain) - avg(f["lst"], gain)),
+                 vHR=mse(avg(r["v_lst"], hit) - avg(f["v_lst"], hit)), vNDCG=mse(avg(r["v_lst"], gain) - avg(f["v_lst"], gain)),
+                 lev=tuple(float(np.mean([lev(fn(x, k)) for x in r["lst"]])) for k in (10, 20) for fn in (hit, gain)), sd=float(np.std(hs, ddof=1)), seeds=hs)
+        tk = np.load(os.path.join(RES, "tokens", f"lsr_tok-full_{name}.npz")); assert np.array_equal(tk["test_users"], f["users"]), name
+        c["ntok"] = int((np.asarray(tk["test_lsr"]) != np.asarray(r["lst"][0])).sum()); CH[name] = c; L = c["lev"]
+        say(f"    {label}: CUDA reference HR@10 {L[0]:.2f} (sd over the fold seeds {c['sd']:.2f}; seeds {' '.join(f2(x) for x in hs)}) NDCG@10 {L[1]:.2f} HR@20 {L[2]:.2f} NDCG@20 {L[3]:.2f}; "
+            f"LST of the final runs HR@10 {lev(avg(f['lst'], hit)):.2f} NDCG@10 {lev(avg(f['lst'], gain)):.2f}; the CUDA reference minus it: HR@10 {dse(c['HR'])}, NDCG@10 {dse(c['NDCG'])}; "
+            f"validation item: HR@10 {dse(c['vHR'])}, NDCG@10 {dse(c['vNDCG'])}; new runs, fold seeds {' '.join(str(s) for s in ks)}: users with another rank of the test item "
+            f"{' '.join(str(r['nd'][s]) for s in ks)} of {len(f['users'])}; each of these fold seeds alone, the new run minus the final run, HR@10: "
+            + " ".join(f"{r['each'][s][0]:+.2f} ({un(r['each'][s]):+.1f} SE)" for s in ks)
+            + f"; fold seed 0 against the frozen model trained on CUDA for block S (results/lsr/tokens/lsr_tok-full_<name>.npz): users with another rank {c['ntok']}")
+    dd = [CH[n] for n in sdn]
+    say(f"    the CUDA reference minus LST of the final runs, four datasets: HR@10 {[verdict(*d['HR']) for d in dd]}, range {min(d['HR'][0] for d in dd):+.2f} to {max(d['HR'][0] for d in dd):+.2f}; "
+        f"NDCG@10 {[verdict(*d['NDCG']) for d in dd]}, range {min(d['NDCG'][0] for d in dd):+.2f} to {max(d['NDCG'][0] for d in dd):+.2f}; validation item HR@10 {[verdict(*d['vHR']) for d in dd]}, "
+        f"range {min(d['vHR'][0] for d in dd):+.2f} to {max(d['vHR'][0] for d in dd):+.2f}, NDCG@10 {[verdict(*d['vNDCG']) for d in dd]}, range {min(d['vNDCG'][0] for d in dd):+.2f} to {max(d['vNDCG'][0] for d in dd):+.2f}")
+    DIFFS, NCMP = [], 0                                    # every verdict that differs between the two references in (b) and (d)
+    def track(what, d1, d2, word=verdict):
+        """d1: with the final runs; d2: with the CUDA reference. Counts the comparison and records it if the two verdicts differ."""
+        global NCMP
+        NCMP += 1; w1, w2 = (word(d1), word(d2)) if word is not verdict else (verdict(*d1), verdict(*d2))
+        if w1 != w2: DIFFS.append(f"{what}: {w1} with the final runs ({d1[0]:+.2f}, SE {d1[1]:.2f}), {w2} with the CUDA reference ({d2[0]:+.2f}, SE {d2[1]:.2f})")
+    # ---- (b) the main result
+    say("  (b) the main result with each reference: LST minus EASE and LST minus Feature-MLP of the final runs")
+    for name, key, label in SD:
+        f, r, c = F[name], REF[name], CH[name]
+        for nm, fn in (("HR", hit), ("NDCG", gain)):
+            c[nm + "_ease"] = mse(avg(r["lst"], fn) - fn(f["ease"])); c[nm + "_ftr"] = mse(avg(r["lst"], fn) - avg(f["ftr"], fn))
+            track(f"LST against EASE, {label}, {nm}@10", GAIN[(name, nm, 10)]["le"], c[nm + "_ease"]); track(f"LST against Feature-MLP, {label}, {nm}@10", GAIN[(name, nm, 10)]["lf"], c[nm + "_ftr"])
+        say(f"    {label}: LST minus EASE: final runs HR@10 {dse(GAIN[(name, 'HR', 10)]['le'])}, NDCG@10 {dse(GAIN[(name, 'NDCG', 10)]['le'])}; CUDA reference HR@10 {dse(c['HR_ease'])}, "
+            f"NDCG@10 {dse(c['NDCG_ease'])}; LST minus Feature-MLP: final runs HR@10 {dse(GAIN[(name, 'HR', 10)]['lf'])}, NDCG@10 {dse(GAIN[(name, 'NDCG', 10)]['lf'])}; "
+            f"CUDA reference HR@10 {dse(c['HR_ftr'])}, NDCG@10 {dse(c['NDCG_ftr'])}")
+    ge = [CH[n]["HR_ease"] if n in sdn else GAIN[(n, "HR", 10)]["le"] for n, _, _ in DATA]; gf = [CH[n]["HR_ftr"] if n in sdn else GAIN[(n, "HR", 10)]["lf"] for n, _, _ in DATA]
+    say(f"    with the CUDA reference on all five datasets (Yelp2018: the final runs, which were made on CUDA): LST minus EASE in HR@10, range {min(d[0] for d in ge):+.2f} to {max(d[0] for d in ge):+.2f}, "
+        f"smallest ratio to its SE {min(d[0] / d[1] for d in ge):.1f}; LST minus Feature-MLP in HR@10, range {min(d[0] for d in gf):+.2f} to {max(d[0] for d in gf):+.2f}, "
+        f"smallest ratio to its SE {min(d[0] / d[1] for d in gf):.1f}")
+    # ---- (c) fixed summaries in place of the set of tokens
+    say("  (c) fixed summaries in place of the set of tokens (block AA) with each reference: LST minus the network with fixed summaries")
+    B2 = {}
+    for name, key, label in DATA:
+        a5 = A5[name]
+        if name in sdn:
+            r = REF[name]; rs = [np.load(summ_file(name, s))["test_lsr"] for s in range(5)]; vs = [np.load(summ_file(name, s))["eval_lsr"] for s in range(5)]
+            c = dict(HR=mse(avg(r["lst"], hit) - avg(rs, hit)), NDCG=mse(avg(r["lst"], gain) - avg(rs, gain)), vHR=mse(avg(r["v_lst"], hit) - avg(vs, hit)),
+                     vNDCG=mse(avg(r["v_lst"], gain) - avg(vs, gain)), each=[mse(hit(a_) - hit(b_)) for a_, b_ in zip(r["lst"], rs)], p=exact_sign_p(hits5(r["lst"]) - hits5(rs)))
+            c["share"] = 100 * mse(avg(rs, hit) - hit(F[name]["ease"]))[0] / CH[name]["HR_ease"][0]
+            c["share_tok"] = 100 * mse(avg(rs, hit) - avg(S5[(name, "nolinks")], hit))[0] / mse(avg(r["lst"], hit) - avg(S5[(name, "nolinks")], hit))[0]
+        else:
+            c = dict(HR=a5["HR"], NDCG=a5["NDCG"], vHR=a5["vHR"], vNDCG=a5["vNDCG"], each=a5["each"], p=a5["p"], share=a5["share"],
+                     share_tok=100 * a5["HR_nolinks"][0] / mse(avg(F[name]["lst"], hit) - avg(S5[(name, "nolinks")], hit))[0])
+        B2[name] = c
+    for (name, key, label), a_ in zip(DATA, holm([B2[n]["p"] for n, _, _ in DATA])):
+        a5, c = A5[name], B2[name]; c["adj"] = float(a_)
+        say(f"    {label}: final runs: HR@10 {dse(a5['HR'])}, NDCG@10 {dse(a5['NDCG'])}, validation item HR@10 {dse(a5['vHR'])}, NDCG@10 {dse(a5['vNDCG'])}; CUDA reference: HR@10 {dse(c['HR'])}, "
+            f"NDCG@10 {dse(c['NDCG'])}, validation item HR@10 {dse(c['vHR'])}, NDCG@10 {dse(c['vNDCG'])}; exact test of HR@10 with the CUDA reference: p {p3(c['p'])}, adjusted over the five datasets "
+            f"{p3(c['adj'])} (final runs: adjusted {p3(a5['adj'])}); each fold seed alone with the CUDA reference, HR@10: " + " ".join(f"{d:+.2f} ({un((d, s_)):+.1f} SE)" for d, s_ in c["each"])
+            + f"; share of the gain of the CUDA reference over EASE in HR@10 that the network reaches: {c['share']:.0f}%; share of what the link tokens add to the network without them: "
+            f"{c['share_tok']:.0f}%" + ("" if name in sdn else "; the two references are the same runs"))
+    v1 = {n: verdict(*A5[n]["HR"]) for n, _, _ in DATA}; v2 = {n: verdict(*B2[n]["HR"]) for n, _, _ in DATA}; lab_ = {n: l for n, _, l in DATA}
+    dd = [B2[n] for n, _, _ in DATA]; ea = [x for d in dd for x in d["each"]]
+    say(f"    HR@10: final runs {[v1[n] for n, _, _ in DATA]}, CUDA reference {[v2[n] for n, _, _ in DATA]}, range with the CUDA reference {min(d['HR'][0] for d in dd):+.2f} to {max(d['HR'][0] for d in dd):+.2f}; "
+        f"NDCG@10: final runs {[verdict(*A5[n]['NDCG']) for n, _, _ in DATA]}, CUDA reference {[verdict(*d['NDCG']) for d in dd]}, range with the CUDA reference {min(d['NDCG'][0] for d in dd):+.2f} to "
+        f"{max(d['NDCG'][0] for d in dd):+.2f}; validation item HR@10: final runs {[verdict(*A5[n]['vHR']) for n, _, _ in DATA]}, CUDA reference {[verdict(*d['vHR']) for d in dd]}; validation item NDCG@10: "
+        f"final runs {[verdict(*A5[n]['vNDCG']) for n, _, _ in DATA]}, CUDA reference {[verdict(*d['vNDCG']) for d in dd]}; of the {len(ea)} single fold seeds (five datasets) with the CUDA reference, "
+        f"LST is higher in HR@10 in {sum(d > 0 for d, _ in ea)}, by at least 2 SE in {sum(d >= 2 * s_ for d, s_ in ea)}, lower by at least 2 SE in {sum(d <= -2 * s_ for d, s_ in ea)}")
+    up = [n for n, _, _ in DATA if v1[n] == "win" and v2[n] == "win"]; dn = [n for n, _, _ in DATA if v1[n] == "loss" and v2[n] == "loss"]
+    one = [n for n, _, _ in DATA if v1[n] != v2[n]]; no = [n for n, _, _ in DATA if v1[n] == "tie" and v2[n] == "tie"]
+    case = "a" if len(up) >= 3 and not dn else ("c" if not up else "b")
+    say(f"    the rule of the plan (HR@10, a dataset counts only if the difference is at least two standard errors with both references): LST is above the network on {len(up)} of the five datasets "
+        f"({', '.join(lab_[n] for n in up) or 'none'}), the network is above LST on {len(dn)} ({', '.join(lab_[n] for n in dn) or 'none'}), the two references give different verdicts on {len(one)} "
+        f"({', '.join(lab_[n] + ': ' + v1[n] + ' with the final runs, ' + v2[n] + ' with the CUDA reference' for n in one) or 'none'}), no difference with either on {len(no)} "
+        f"({', '.join(lab_[n] for n in no) or 'none'}): case ({case}) of the plan with both references")
+    sig = [(lab_[n], B2[n]) for n, _, _ in DATA if B2[n]["adj"] < 0.05]
+    say(f"    exact test of HR@10 with the CUDA reference, adjusted over the five datasets: below 0.05 on {len(sig)} ({', '.join(l + (' for LST' if d['HR'][0] > 0 else ' for the network') for l, d in sig) or 'none'})")
+    say(f"    share of the gain of the CUDA reference over EASE in HR@10 that the network reaches: {min(d['share'] for d in dd):.0f}% to {max(d['share'] for d in dd):.0f}%; share of what the link tokens add "
+        f"to the network without them: {min(d['share_tok'] for d in dd):.0f}% to {max(d['share_tok'] for d in dd):.0f}%")
+    # ---- (d) every other comparison of LST on the four datasets
+    say("  (d) the other comparisons of LST on these four datasets with each reference; a cell is 'final runs | CUDA reference'")
+    say("    block U, LST minus the model, five fold seeds:")
+    U2 = {}
+    for name, key, label in SD:
+        r = REF[name]; parts = []
+        for m, lab in ALL10:
+            for nm, fn in (("HR", hit), ("NDCG", gain)):
+                U2[(name, m, nm)] = mse(avg(r["lst"], fn) - avg(S5[(name, m)], fn)); track(f"LST against {lab}, {label}, {nm}@10", C5[(name, m)][nm], U2[(name, m, nm)])
+            parts.append(f"{lab}: HR@10 {dse(C5[(name, m)]['HR'])} | {dse(U2[(name, m, 'HR')])}, NDCG@10 {dse(C5[(name, m)]['NDCG'])} | {dse(U2[(name, m, 'NDCG')])}")
+        say(f"      {label}: " + "; ".join(parts))
+    for m, lab in ALL10:
+        say(f"      LST against {lab} with the CUDA reference (Yelp2018: the final runs): HR@10 {[verdict(*(U2[(n, m, 'HR')] if n in sdn else C5[(n, m)]['HR'])) for n, _, _ in DATA]}, range "
+            f"{min((U2[(n, m, 'HR')] if n in sdn else C5[(n, m)]['HR'])[0] for n, _, _ in DATA):+.2f} to {max((U2[(n, m, 'HR')] if n in sdn else C5[(n, m)]['HR'])[0] for n, _, _ in DATA):+.2f}; "
+            f"NDCG@10 {[verdict(*(U2[(n, m, 'NDCG')] if n in sdn else C5[(n, m)]['NDCG'])) for n, _, _ in DATA]}")
+    say("    the two new inputs, five fold seeds: interaction, the gain from both minus the sum of the two single gains:")
+    for name, key, label in SD:
+        r = REF[name]; i1 = TW5[(name, "inter")]
+        i2 = tuple(mse((avg(r["lst"], fn) - avg(S5[(name, "nolinks")], fn)) - (avg(S5[(name, "nocc")], fn) - avg(S5[(name, "plain")], fn))) for fn in (hit, gain))
+        for q, nm in enumerate(("HR", "NDCG")): track(f"interaction of the two new inputs, {label}, {nm}@10", i1[q], i2[q])
+        say(f"      {label}: HR@10 {dse(i1[0])} | {dse(i2[0])}, NDCG@10 {dse(i1[1])} | {dse(i2[1])}")
+    say("    block X, the setting minus LST, five fold seeds:")
+    X2 = {}
+    for name, key, label in SD:
+        r = REF[name]; parts = []
+        for v, lab, _, _ in SENS:
+            zs = [np.load(sens_file(v, name, s)) for s in range(5)]; ts = [z["test_lsr"] for z in zs]; vs = [z["eval_lsr"] for z in zs]
+            c = dict(HR=mse(avg(ts, hit) - avg(r["lst"], hit)), NDCG=mse(avg(ts, gain) - avg(r["lst"], gain)), vHR=mse(avg(vs, hit) - avg(r["v_lst"], hit)), vNDCG=mse(avg(vs, gain) - avg(r["v_lst"], gain)))
+            X2[(name, v)] = c
+            for kk, nm in (("HR", "HR@10 on the test item"), ("NDCG", "NDCG@10 on the test item"), ("vHR", "HR@10 on the validation item"), ("vNDCG", "NDCG@10 on the validation item")):
+                track(f"{lab} against LST, {label}, {nm}", X5[(name, v)][kk], c[kk], word=sword)
+            parts.append(f"{lab}: HR@10 {xdse(X5[(name, v)]['HR'])} | {xdse(c['HR'])}, NDCG@10 {xdse(X5[(name, v)]['NDCG'])} | {xdse(c['NDCG'])}, validation item HR@10 {xdse(X5[(name, v)]['vHR'])} | "
+                         f"{xdse(c['vHR'])}, NDCG@10 {xdse(X5[(name, v)]['vNDCG'])} | {xdse(c['vNDCG'])}")
+        say(f"      {label}: " + "; ".join(parts))
+    for kk, nm in (("HR", "HR@10 on the test item"), ("NDCG", "NDCG@10 on the test item"), ("vHR", "HR@10 on the validation item"), ("vNDCG", "NDCG@10 on the validation item")):
+        w1 = [sword(X5[(n, v)][kk]) for v, _, _, _ in SENS for n, _, _ in DATA]; w2 = [sword(X2[(n, v)][kk] if n in sdn else X5[(n, v)][kk]) for v, _, _, _ in SENS for n, _, _ in DATA]
+        say(f"      the six settings on the five datasets, {nm}: final runs {w1.count('better')} better, {w1.count('worse')} worse, {w1.count('no difference')} with no difference detected; "
+            f"CUDA reference (Yelp2018: the final runs) {w2.count('better')} better, {w2.count('worse')} worse, {w2.count('no difference')} with no difference detected, of {len(w2)}")
+    b1 = [l for n, _, l in DATA if sword(X5[(n, "d64")]["HR"]) == "better"]; b2 = [l for n, _, l in DATA if sword(X2[(n, "d64")]["HR"] if n in sdn else X5[(n, "d64")]["HR"]) == "better"]
+    say(f"      64 hidden units better than LST in HR@10 on the test item: final runs on {len(b1)} ({', '.join(b1) or 'none'}); CUDA reference on {len(b2)} ({', '.join(b2) or 'none'})")
+    say("    blocks C and W, LST of five fold seeds minus the recommender that ranks the whole catalog (its mean over its seeds):")
+    W2 = {}
+    def full_models(name):
+        return ([(m, lab, TR[name][m]["ranks"]) for m, lab in TRAINED] + [(m + "_grid", lab + " (selection on the grid alone)", TR0[name][m]["ranks"]) for m, lab in TRAINED if m in TR0[name]]
+                + [(m, lab, [REC[name][m]["ranks"]]) for m, lab in CLOSED + [("deql_cont", "DEQL (continued search)")] if m in REC[name]] + ([("sasrec", "SASRec", SAS[name]["ranks"])] if name in SAS else []))
+    for name, key, label in SD:
+        r = REF[name]; parts = []
+        for m, lab, outs in full_models(name):
+            for nm, fn in (("HR", hit), ("NDCG", gain)):
+                W2[(name, m, nm)] = mse(avg(r["lst"], fn) - np.mean([fn(q) for q in outs], 0)); track(f"LST against {lab}, {label}, {nm}@10", CMP[(name, m)][nm + "_avg"], W2[(name, m, nm)])
+            parts.append(f"{lab}: HR@10 {dse(CMP[(name, m)]['HR_avg'])} | {dse(W2[(name, m, 'HR')])}, NDCG@10 {dse(CMP[(name, m)]['NDCG_avg'])} | {dse(W2[(name, m, 'NDCG')])}")
+        say(f"      {label}: " + "; ".join(parts))
+    for grp, glab in ((TRAINED, "the six trained recommenders"), (CLOSED, "the three closed-form recommenders")):
+        for nm in ("HR", "NDCG"):
+            w1 = [verdict(*CMP[(n, m)][nm + "_avg"]) for m, _ in grp for n, _, _ in DATA]; w2 = [verdict(*(W2[(n, m, nm)] if n in sdn else CMP[(n, m)][nm + "_avg"])) for m, _ in grp for n, _, _ in DATA]
+            say(f"      LST against {glab}, {nm}@10: final runs {w1.count('win')} wins, {w1.count('tie')} ties, {w1.count('loss')} losses; CUDA reference (Yelp2018: the final runs) {w2.count('win')} wins, "
+                f"{w2.count('tie')} ties, {w2.count('loss')} losses, of {len(w2)}")
+    say(f"  verdicts that differ between the two references in (b) and (d) ({len(DIFFS)} of {NCMP} comparisons): " + ("; ".join(DIFFS) or "none"))
+    # ---- row files: a dataset per column; a dash where the two references are the same runs
+    dash = "--"
+    write("tab_same_change", [lab + " & " + " & ".join(cell(CH[n][k]) if n in sdn else dash for n, _, _ in DATA) + "\\\\" for k, lab in
+                              (("HR", "HR@10 (SE)"), ("NDCG", "NDCG@10 (SE)"), ("vHR", "Validation item, HR@10 (SE)"), ("vNDCG", "Validation item, NDCG@10 (SE)"))]
+          + ["Users with another rank & " + " & ".join(f"{min(REF[n]['nd'].values()):,} to {max(REF[n]['nd'].values()):,}" if n in sdn else dash for n, _, _ in DATA) + "\\\\"])
+    write("tab_same_main", ["LST minus EASE, final runs & " + " & ".join(cell(GAIN[(n, "HR", 10)]["le"]) for n, _, _ in DATA) + "\\\\",
+                            "LST minus EASE, CUDA reference & " + " & ".join(cell(CH[n]["HR_ease"]) if n in sdn else dash for n, _, _ in DATA) + "\\\\",
+                            "LST minus Feature-MLP, final runs & " + " & ".join(cell(GAIN[(n, "HR", 10)]["lf"]) for n, _, _ in DATA) + "\\\\",
+                            "LST minus Feature-MLP, CUDA reference & " + " & ".join(cell(CH[n]["HR_ftr"]) if n in sdn else dash for n, _, _ in DATA) + "\\\\"])
+    write("tab_same_summ", ["HR@10 (SE), final runs & " + " & ".join(cell(A5[n]["HR"]) for n, _, _ in DATA) + "\\\\",
+                            "HR@10 (SE), CUDA reference & " + " & ".join(cell(B2[n]["HR"]) if n in sdn else dash for n, _, _ in DATA) + "\\\\",
+                            "NDCG@10 (SE), final runs & " + " & ".join(cell(A5[n]["NDCG"]) for n, _, _ in DATA) + "\\\\",
+                            "NDCG@10 (SE), CUDA reference & " + " & ".join(cell(B2[n]["NDCG"]) if n in sdn else dash for n, _, _ in DATA) + "\\\\",
+                            "Adjusted $p$, HR@10, final runs & " + " & ".join(pfmt(A5[n]["adj"]) for n, _, _ in DATA) + "\\\\",
+                            "Adjusted $p$, HR@10, CUDA reference & " + " & ".join(pfmt(B2[n]["adj"]) for n, _, _ in DATA) + "\\\\"])
 
 open(os.path.join(OUT, "numbers.txt"), "w").write("\n".join(LINES) + "\n")
 print("\nwrote", OUT)

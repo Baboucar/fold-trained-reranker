@@ -121,6 +121,39 @@ experiment use the run with fold seed 0. Most trained recommenders were trained 
 - **Time of one request** (measured after the test runs; research code in Python, not optimized, one user at a
   time on one processor thread). From the history of a user to the final order of the shortlist, the median is
   0.2 to 0.5 ms for EASE alone, 4.9 to 9.7 ms with LST (three networks) and 3.2 to 7.7 ms with LambdaMART.
+- **Tests adjusted for the number of comparisons** (a second reading of the saved rankings, made after the test
+  runs; `NOTES.md`, "Exact tests with an adjustment for multiple comparisons"). The verdicts above use one rule, a
+  difference of at least two standard errors. For the comparisons of LST with the four re-rankers, the two controls
+  and the four ablation variants (50 comparisons, HR@10, five fold seeds), an exact paired randomization test with
+  the Holm adjustment agrees with the rule in every case but one: without the attention bias on Amazon Beauty the
+  loss is 2.05 standard errors and its adjusted p is 0.13. The variant without the attention bias, which reads the
+  link tokens, is above a perceptron on fixed summaries of the same tokens by two standard errors on Gowalla only,
+  so these runs do not show how much the learned encoding of the tokens adds to such summaries. The next point
+  gives the run that was made to measure it.
+- **Fixed summaries in place of the set of tokens** (made after the test runs; five fold seeds; the plan and the
+  rule for reading the result are in `NOTES.md`, "Fixed summaries in place of the set of tokens"). The network of
+  LST was trained with one part exchanged: in place of the branch that encodes and pools the link tokens of a
+  candidate, a perceptron of about the same size reads 25 fixed statistics of the same tokens. This network
+  reaches 75% to 94% of the gain of LST over EASE in HR@10, and 49% to 78% of what the link tokens add to the
+  network without them. LST is above it by 0.04 to 0.29 points of HR@10. The result is mixed. The difference is at
+  least two standard errors on Gowalla and Yelp2018; on Pinterest-20 it is so only with the LST of the final runs,
+  which was trained on another machine, and not with LST trained on the device of this network (see the next
+  point); on MovieLens-1M and Amazon Beauty no difference was detected. The learned encoding of the set therefore
+  adds to fixed summaries of the same links on two of the five datasets, and this is not established on the other
+  three. On the validation item the difference reaches two standard errors on MovieLens-1M and Gowalla only, and
+  one size of the perceptron and one set of statistics were tried.
+- **The frozen model on the device of the comparison runs** (made after the test runs; `NOTES.md`, "LST trained
+  again on the device of the comparison runs"). The result files record the device of every run. The final runs of
+  LST on MovieLens-1M, Amazon Beauty and Pinterest-20 were made on another machine than the runs that are compared
+  with them, and two fold seeds of Gowalla on another device. The frozen model was therefore trained again on the
+  device of the comparison runs (a graphics card) for these 17 fold seeds, and every comparison of LST on the four
+  datasets was computed with both versions. Over five fold seeds the two versions differ by at most 0.03 points of
+  HR@10. No verdict of LST against EASE, Feature-MLP, the re-rankers, the controls, the ablation variants or the
+  recommenders that rank the whole catalog changes. In all, 286 comparisons were computed with both versions, and
+  15 of them change their verdict: three interaction terms of the two new inputs and twelve verdicts of the
+  sensitivity study, in both directions; the wider network is better on the same three datasets with both
+  versions. The verdict for the fixed summaries on Pinterest-20 changes as well (see the point above). Every
+  number of the paper stays computed with the final runs.
 
 `tables/lst/numbers.txt` holds every one of these numbers with the file it comes from, and `python lst_tables.py`
 writes it again from the saved result files.
@@ -137,6 +170,7 @@ The code and the file names keep the working names of the project.
 | variant `nocc` | LST without the attention bias |
 | variant `nolist` | LST without attention across the list |
 | variant `plain` | plain list transformer |
+| variant `summary` | the network with fixed summaries in place of the set of tokens |
 | `agg` | MLP on link statistics |
 | `smooth` | score smoothing (no training) |
 | `lgbm` | LambdaMART |
@@ -159,6 +193,12 @@ exp/check_seed_runs.py   Checks the runs of fold seeds 1 to 4 and computes their
 exp/rerank_time.py       Times one request step by step: EASE, the shortlist, the tokens, the networks, LambdaMART.
 exp/lsr_sens.sh          LST with one of three settings changed (hidden units, blocks, link tokens per candidate).
 exp/check_sens_runs.py   Checks these runs and computes their block of the ledger a second time.
+exp/lsr_summary.py       LST with a perceptron on 25 fixed statistics of the link tokens in place of the branch that
+                         encodes and pools the tokens (exp/lsr_summary.sh runs it on one dataset and one fold seed).
+exp/check_summary_runs.py
+                         Checks these runs and computes their block of the ledger a second time.
+exp/check_same_runs.py   Checks the runs of the frozen model on the device of the comparison runs (exp/lsr_summary.sh
+                         with BRANCH=tokens) and computes their block of the ledger a second time.
 exp/lsr_tokens.py        LST with part of the six numbers of a token left out (exp/lsr_tokens.sh runs the four
                          variants on one dataset, fold seed 0).
 exp/link_roles.py        For the same shortlists: links chosen by cosine or at random, and the cosine between the
@@ -176,7 +216,9 @@ exp/ease.py, exp/ease_head*.py, exp/fold_head.py
                          EASE and the six-feature re-ranker (Feature-MLP) of the first phase of the work.
 lst_tables.py            Every number of the paper, computed from the saved result files.
 results/lsr/             Result files of LST: final runs, comparisons (compare/ for fold seed 0, seeds/ for fold
-                         seeds 1 to 4), sensitivity to three settings (sens/), request times (time/), transfer,
+                         seeds 1 to 4), sensitivity to three settings (sens/), fixed summaries in place of the
+                         set of tokens (summary/), the frozen model trained again on the device of the
+                         comparison runs (same/), request times (time/), transfer,
                          closed-form baselines, SASRec, development logs. The .npz files hold the rank of the test
                          item of every user.
 exp/results/, exp/logs/  One result file and one log per run of the trained recommenders.

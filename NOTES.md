@@ -55,6 +55,11 @@ exp/lsr_roles.py            LST trained on these inputs (exp/lsr_roles.sh runs f
 exp/rerank_time.py          Time of one request, step by step and one user at a time. No accuracy is computed.
 exp/lsr_sens.sh             LST with one of three settings changed: hidden units, blocks, link tokens per candidate.
 exp/check_sens_runs.py      Checks the sensitivity runs and computes section X of the ledger again.
+exp/lsr_summary.py          LST with a perceptron on 25 fixed statistics of the link tokens in place of the branch that
+                            encodes and pools them (exp/lsr_summary.sh runs it for one dataset and one fold seed).
+exp/check_summary_runs.py   Checks these runs and computes section AA of the ledger again.
+exp/check_same_runs.py      Checks the runs of the frozen model on the graphics card (exp/lsr_summary.sh with
+                            BRANCH=tokens and OUT=results/lsr/same) and computes section AB of the ledger again.
 exp/diag_history.py         Diagnostic on development data: the DIN-style and MIR-style models with a shuffled history.
 exp/lst_transfer.py         Transfer across datasets: trains on the lists of some datasets, re-ranks those of another.
 exp/lst_transfer.sh         Runs the whole transfer experiment. exp/lst_transfer_report.py prints its summary.
@@ -237,6 +242,22 @@ bash exp/lsr_sens.sh data/<name> <lambda> <cache dir> <fold seed> [--recent]
 python exp/check_sens_runs.py --all [--runlog <file>]
 ```
 
+**Fixed summaries in place of the set of tokens (all five fold seeds).** Needs the cached lists of the fold seed.
+
+```
+bash exp/lsr_summary.sh data/<name> <lambda> <cache dir> <fold seed> [--recent]
+python exp/check_summary_runs.py --all [--runlog <file>]
+```
+
+**The frozen model on the device of the comparison runs.** The same script with two variables set trains the frozen
+model (nothing is exchanged) and writes `lsr_same_<name>_s<seed>`. It was run on a graphics card (CUDA) for the fold
+seeds whose final run was made on another device.
+
+```
+BRANCH=tokens OUT=results/lsr/same bash exp/lsr_summary.sh data/<name> <lambda> <cache dir> <fold seed> [--recent]
+python exp/check_same_runs.py --all [--runlog <file>]
+```
+
 **Time of one request.** Needs the cached lists of fold seed 0.
 
 ```
@@ -309,6 +330,10 @@ and `lst_tables.py` writes it from the files below. Its sections:
 | V | Time of one request | `results/lsr/time/time_<name>.json` |
 | W | Recommenders that rank the whole catalog against LST of five fold seeds | the files of section C |
 | X | Sensitivity of LST to three settings, five fold seeds | `results/lsr/sens/lsr_<setting>_<name>_s<seed>.npz`, `results/lsr/final/` |
+| Y | Exact randomization tests of HR@10 with the Holm adjustment, five fold seeds: LST against the re-rankers, the controls and the ablation variants | the files of section U |
+| Z | Sampled protocol, user by user: users whose sampled hit or rank differs between EASE and a re-ranker, five fold seeds | the files of section B |
+| AA | Fixed summaries in place of the set of tokens: LST against the same network with a perceptron on 25 fixed statistics of the link tokens, five fold seeds | `results/lsr/summary/lsr_summary_<name>_s<seed>.npz`, `results/lsr/final/`, the files of section U |
+| AB | LST trained again on the device of the comparison runs (17 fold seeds whose final run was made elsewhere), and every comparison of LST on these four datasets computed again with it | `results/lsr/same/lsr_same_<name>_s<seed>.npz`, `results/lsr/final/`, the files of sections C, U, X and AA |
 
 The figures of the paper are drawn from the same result files by scripts that are kept with the manuscript; a
 check compares every plotted number with the ledger.
@@ -1932,3 +1957,512 @@ five fold seeds) ended with exit code 0 and no run was repeated.
    repeated with it. The paper states this, with its size, and that the LST it reports is therefore not the most
    accurate version of its design that we found. Narrower or shallower networks lose on two or three datasets;
    neither a third block nor another number of link tokens changed HR@10 by two standard errors on any dataset.
+
+**Exact tests with an adjustment for multiple comparisons, on the saved rankings: the plan (21 December 2026, 09:21 GMT).**
+Why. A reader of a draft (a review that the first author obtained from ChatGPT on 21 December 2026) recomputed
+paired tests of HR@10 from the result files of this repository at commit bf383a9 and asked which results stay
+when the many comparisons are taken into account. The comparisons of LST with the other re-rankers, the controls
+and the ablation variants are read in the paper with one descriptive rule, fixed before those runs: a difference
+counts only from two standard errors. That rule makes no adjustment for the number of comparisons. The reader's
+values were seen before this entry was written: with the Holm adjustment over the 20 comparisons of the four
+ablation variants, the loss without the attention bias on Amazon Beauty (2.05 standard errors) has an adjusted
+p of 0.13, and every other difference that the rule counts stays below 0.05. This is therefore not a test planned
+before its outcome was known. It is a second reading of the same saved rankings, and it is reported as such.
+
+What is computed, by our own program (a new block Y of `lst_tables.py`; no training, no new run).
+1. Outcome, as in block U: for each user, the number of the five fold seeds in which the test item is among the
+   first ten, for LST and for the other model. The difference of a user is a whole number from -5 to 5.
+2. Test: the two-sided paired randomization test (random signs of the differences of the users), computed exactly.
+   The users are grouped by the size of their difference; the number of positive signs in a group is binomial, and
+   the distribution of the sum is the convolution of the groups. The p-value is the probability of a sum at least
+   as large in size as the observed one. No random draws are used.
+3. Families, fixed here before the block is written, each adjusted by Holm's method on its own: (a) LST minus each
+   of the four re-rankers on the five datasets, 20 comparisons; (b) LST minus each of the two controls, 10
+   comparisons; (c) LST minus each of the four ablation variants, 20 comparisons. HR@10 only: it is the primary
+   metric, and the exact computation needs whole numbers.
+4. Check: the reader's script, which is an independent program, was run on the same files; its values for the
+   families (a) and (c) and for the MLP on link statistics must agree with ours.
+
+Reading. The rule of the paper stays the two-standard-error rule, and no verdict of the paper is changed. The
+adjusted tests are reported next to it, for all 50 comparisons, and the paper names every case in which a
+difference that the rule counts has an adjusted p of 0.05 or more.
+
+**Exact tests: one more contrast, added to the plan before our program computed it (21 December 2026, 09:26 GMT).**
+The same reader also formed, from the saved rankings, the difference between the variant of LST without the
+attention bias, which reads the link tokens, and the MLP on link statistics, which reads fixed summaries of the same
+tokens and has no attention. The reader's values were seen before this entry: only Gowalla has a clear difference.
+Block Y gets this contrast as a fourth family, (d), of five comparisons, with the paired difference, its standard
+error over the users, the verdict by the rule of two standard errors, and the exact test adjusted by Holm's method
+over the five datasets. Reading: the two models differ in more than the encoding of the tokens (the perceptron has
+no attention across the list), so the contrast cannot show what the learned encoding of the set of tokens adds. It
+is reported because it bounds what the saved runs can say on that question, whichever way it goes.
+
+**Exact tests with an adjustment for multiple comparisons: the result (21 December 2026, 09:31 GMT).**
+1. The program. `lst_tables.py` was extended by blocks Y and Z, after block X; nothing before them was changed, and
+   no run was made. The ledger differs from that of 08:41 GMT only by the 39 added lines of blocks Y and Z. SHA-256
+   (first 16 characters) of `lst_tables.py`: `3e1e38f8350627fc` (before this change `e7a5833d93220bad`). `exp/check_seed_runs.py` and
+   `exp/check_sens_runs.py` are unchanged and pass on the new ledger (blocks U and X computed again, 0 values differ).
+2. The checks of block Y. (a) The function for the exact p-value was compared with the full enumeration of all sign
+   patterns on 300 small made-up cases: no disagreement. (b) The reader's script, an independent program, was run on
+   the same result files: for the 45 comparisons that both programs form with LST, the differences agree to six
+   decimals and the largest relative difference between the two p-values is 3.6e-10. (c) The 95 printed values of
+   block Y that the reader's program also gives (differences, p-values, and the adjustment formed again from its
+   unadjusted values) were compared: none differs. Score smoothing is not in the reader's program; its five p-values
+   are below 0.001 (the differences are 4.5 to 17 standard errors).
+3. The outcome (HR@10, five fold seeds, LST minus the other model; datasets in the order MovieLens-1M, Amazon Beauty,
+   Pinterest-20, Gowalla, Yelp2018; the adjusted p of the exact test).
+   - (a) Four re-rankers, 20 comparisons. LambdaMART 1.000, 0.021, <0.001, 0.005, 0.037; PRM-style <0.001 on all
+     five; DIN-style 0.029, 1.000, <0.001, <0.001, <0.001; MIR-style 0.002, 1.000, <0.001, <0.001, <0.001. The 14
+     wins and the 3 losses by the rule of two standard errors all have an adjusted p below 0.05; the 3 ties do not.
+   - (b) Two controls, 10 comparisons. Score smoothing <0.001 on all five; the MLP on link statistics 0.032, 0.071,
+     0.018, <0.001, 0.018. The 9 wins by the rule have an adjusted p below 0.05; the tie (Amazon Beauty) does not.
+   - (c) Four ablation variants, 20 comparisons. Without link tokens 0.019, 0.036, <0.001, <0.001, 0.005; without
+     the attention bias 0.042, 0.128, 0.042, 0.042, 0.131; without attention across the list <0.001, 0.142, 0.019,
+     <0.001, 0.042; plain list transformer 0.001, 0.007, 0.006, <0.001, 0.002. Of the 18 wins by the rule, 17 have
+     an adjusted p below 0.05. The exception is the variant without the attention bias on Amazon Beauty: +0.07
+     points, 2.05 standard errors, p 0.043 before the adjustment and 0.128 after it. The 2 ties do not.
+   - Over the three families: the rule counts a difference in 44 of the 50 comparisons, and 43 of these have an
+     adjusted p below 0.05; no tie by the rule has one.
+   - (d) The variant without the attention bias minus the MLP on link statistics: +0.09 (SE 0.18), +0.03 (0.05),
+     +0.02 (0.03), +0.62 (0.09), +0.09 (0.05); a difference of two standard errors on Gowalla only (adjusted p
+     <0.001; the others 1.000, 1.000, 1.000, 0.346).
+4. What follows. No verdict of the paper is changed: its rule stays the two-standard-error rule. The paper now
+   reports the adjusted tests next to it, names the one disagreement (the attention bias on Amazon Beauty), and says
+   that, with the adjustment, the loss without the bias is supported on three datasets. It also reports contrast (d)
+   and states what the runs do not show: how much the learned encoding of the set of tokens adds to fixed summaries
+   of the same links. A network with the attention and the bias of LST that reads the summaries in place of the
+   tokens has not been trained.
+5. Block Z, added with block Y. The paper said that the hit rate of the protocol with 99 sampled items is "blind" to
+   a re-ranker of the top 50. The same reader pointed out that this holds only as long as fewer than ten of the
+   sampled items are in the shortlist. Block Z therefore compares the methods user by user in all 25 final runs: the
+   sampled hit at 10 of EASE and of a re-ranker (LST or Feature-MLP) is the same for every user of every dataset
+   and fold seed (0 users differ in 50 runs), while the sampled rank differs for 137 to 945 users of a run of LST.
+   The paper now states the condition and this fact in place of the word "blind".
+6. The main table. The rows that `lst_tables.py` writes for the table of the accuracy over five fold seeds
+   (`tab_main_s5.tex` and its copy at cutoff 20) now include the two controls, score smoothing and the MLP on link
+   statistics, with the values that block U already holds. The reader had asked for the MLP on link statistics in
+   that table; both controls were added so that the table shows every model trained on the same shortlists. No
+   number of the ledger changed with this.
+
+**Fixed summaries in place of the set of tokens: the plan, written before any run (21 December 2026, 09:49 GMT).**
+The paper names the set of link tokens of a candidate as one of its two new inputs. The ablation shows that the
+network without the tokens is less accurate on all five datasets. It does not show that the learned encoding of the
+SET is what helps. The control "MLP on link statistics", a perceptron on 25 fixed statistics of the same tokens
+without any attention, reaches 57% to 84% of the gain of LST over EASE, and the variant of LST that reads the tokens
+without the attention bias is above that control by two standard errors on Gowalla only (block Y, family (d)). The
+reader's review of 21 December proposed the run that separates the two: the same network with the fixed statistics
+in place of the set encoder. The author decided on 21 December to make it. It is made after all test results of LST,
+of the comparison models and of the variants are known, it reads the test item again, and it is exploratory. The
+frozen model is not changed by it, whatever it shows, and no other number of the study changes.
+
+1. What is run. `exp/lsr.py` (SHA-256 `1e2d392e43f0369f`, the program of the final runs) and
+   `exp/rerank_baselines.py` are not changed. `exp/lsr_summary.py` (new) lets the training code of `exp/lsr.py` build
+   another class, `SummaryLSR`, a subclass of its class `LSR`. One part of the network is exchanged:
+   - Removed: the branch that encodes each link token and pools the tokens of a candidate (the layers `link`, `att`
+     and `pool`; 4,417 parameters).
+   - In its place: a perceptron on 25 fixed statistics of the same tokens, with one hidden layer of 76 units with
+     ReLU and 32 outputs (4,440 parameters). The statistics are those of the control "MLP on link statistics" and
+     come from its function (`link_stats` of `exp/rerank_baselines.py`): the mean, the maximum, the minimum and the
+     standard deviation of each of the six numbers of a token over the tokens of the candidate, and the logarithm of
+     their number. The output is added to the vector of the candidate where the frozen model adds the pooled tokens.
+   - The same as in the frozen model: the cached lists and shortlists of the fold seed, the 16 tokens that are kept
+     for a candidate and their scaling, the 11 list features, the 4 user numbers, the two blocks with attention
+     across the list, the attention bias from the EASE weights between the candidates, 32 hidden units, 4 heads,
+     the dropout, the loss, the optimizer, 15 epochs, the batch size, the choice of the epoch on the held-out tenth
+     of the fold users, network seeds 0 to 2, and the average of the three standardized scores. The layers that
+     both networks have are created first and in the order of the frozen class, so with the same network seed they
+     start from the same values as in the frozen model.
+   One network has 22,193 parameters (frozen model: 22,170). The 76 hidden units come from the reader's proposal:
+   they give the branch about as many parameters as the branch that it replaces. This size is set now, before any
+   run, and is not tuned; no other size and no other set of statistics will be tried in this study.
+   `exp/lsr_summary.sh` (new) calls the program for one dataset and one fold seed. Five datasets and five fold seeds
+   make 25 runs, on the CUDA machine, on the cached lists that the sensitivity runs used, fold seed 0 first.
+   Results: `results/lsr/summary/lsr_summary_<name>_s<seed>.npz` and `.log`.
+2. The reference is LST of the final runs with its five fold seeds (`results/lsr/final`). It is not trained again.
+   As in the comparison runs of fold seeds 1 to 4, the final runs of three datasets were made on another machine.
+3. The rule for reading the result, fixed now. Per user, the outcome of the variant is its mean over the five fold
+   seeds, as for LST. The difference is LST minus the variant; its mean over the users is reported in points with
+   the standard error over the users, for HR@10 and NDCG@10 on the test item. LST is called above the variant on a
+   dataset, or the variant above LST, only if the difference is at least two standard errors; otherwise we say that
+   no difference was detected, which is not a proof of equality. The exact randomization test of block Y is given
+   next to it for HR@10, adjusted over the five datasets, as a second reading. HR@10 decides the wording below.
+   What will be said.
+   (a) If LST is above the variant on at least three of the five datasets and the variant is above LST on none: the
+       learned encoding of the set of tokens adds to fixed statistics of the same tokens. The paper says so, with the
+       sizes and the datasets, and keeps its claim for the link tokens.
+   (b) If LST is above the variant on one or two datasets, or on three or more while the variant is above LST on at
+       least one: the result is mixed. Every dataset is reported. A gain of the set over the statistics is claimed
+       only where it was found, and for the other datasets the paper says that the fixed statistics served this
+       network as well as the set within the precision of the study.
+   (c) If LST is above the variant on no dataset: we detected no gain of the learned encoding of the set over the
+       fixed statistics. The paper then claims the gain of LST over the plain list transformer for the information
+       of the links, read as tokens or as statistics, together with the attention bias, and not for the set
+       encoder; the abstract, the list of contributions, the discussion and the conclusion are changed to say so.
+   In every case: if the variant is above LST on a dataset, this is stated with its size, and it is stated that the
+   frozen model was fixed before any result and is kept; the variant is not adopted and no comparison of the study
+   is repeated with it. All 25 runs are reported, whichever way they go, with the value of each fold seed, the
+   standard deviation over the fold seeds and the validation item.
+   Reported as descriptions, by the same rule, with no claim planned on them: the variant minus the MLP on link
+   statistics (what the attention across the list and its bias add to the same statistics), the variant minus the
+   variant without link tokens and minus the plain list transformer (what the statistics add to the network), and
+   the variant minus EASE and minus Feature-MLP.
+4. Checks before the runs. (i) The class was tried on made-up tensors, without any data: the branch has 4,440
+   parameters and the network 22,193; the removed layers have 4,417; with network seeds 0, 1 and 2 all 36 tensors
+   that both classes have start from the same values; the 25 statistics of a candidate equal their definition;
+   the gradient reaches the new branch, the bias and the blocks; a changed token changes the scores of its list
+   only. (ii) On the CUDA machine the launcher first trains the frozen model THROUGH the new program (its option
+   `--branch tokens`, which exchanges nothing) on the cached lists of Yelp2018, fold seed 0, whose final run was
+   made on that machine. The runs start only if every array of its result equals the saved file of the final run.
+5. Checks after the runs. All 25 result files exist; the variant stored in each file is "summary" and every other
+   setting is the frozen one; the users and the ranks of EASE in each file equal those of the final run of its fold
+   seed; each log reports the numbers of training lists of the final run and 22,193 parameters; the launcher log
+   shows exit code 0 for every step; the numbers of the tables are computed a second time by a separate program.
+6. A run that fails is repeated with the same command and noted. No run is stopped or repeated because of what it
+   shows. The launcher log and the watcher print no metric, and the table program writes nothing of this study
+   until all 25 result files exist.
+
+**Fixed summaries in place of the set of tokens: the check before the runs failed once, and why (21 December 2026, 09:58 GMT).**
+The launcher on the CUDA machine first trained the frozen model through the new program (`--branch tokens`) on the
+cached lists of Yelp2018, fold seed 0 (09:50:25 to 09:53:44 GMT). The check did not pass and, as the launcher is
+written, nothing else was run: no network of the variant was trained, and no result of the variant exists.
+
+1. What differed. Of the 14 arrays of the result, 10 were identical to the saved file of the final run: the users,
+   the ranks under EASE and the ranks under LST, for the validation and the test item, also among the sampled
+   items. The four arrays of Feature-MLP differed: another rank for 1,084 of the 31,668 users on the validation
+   item and for 1,134 on the test item (2 and 2 among the sampled items). So the new program gave the frozen LST
+   exactly, and another Feature-MLP.
+2. The cause. `exp/lsr.py` loads numpy before torch. The first version of `exp/lsr_summary.py` loaded torch first.
+   On that machine the order decides which threading layer the linear algebra library of the processor uses, and
+   the last digits of the matrix products on the processor change with it. The networks of LST are trained on the
+   graphics card and are not touched. Feature-MLP is trained on the processor by `exp/lsr.py`, in 200 steps, and
+   the small differences grow to other ranks for a few percent of the users. Shown with made-up numbers and no data
+   of the study (a copy of the training loop of the head, 30 steps, a hash of its output): numpy first gives one
+   hash, torch first another, each the same in two runs; loading the module of the comparison models after
+   `exp/lsr.py` changes nothing.
+3. The fix. `exp/lsr_summary.py` now imports `exp/lsr.py` before anything that loads torch, and says why in its
+   text. Nothing else in it changed: the class, the sizes and the options are as they were. With the same made-up
+   numbers, loading the new file gives the hash of the order of `exp/lsr.py`. SHA-256 (first 16 characters):
+   `exp/lsr_summary.py` `24346e29a8c7f5fb` (first version `3c3d20a57991e700`), `exp/lsr_summary.sh`
+   `b31d8ba87cbd7f4e`.
+4. What follows. The plan above is not changed. The launcher is started again; it repeats the check with the frozen
+   model, and the 25 runs start only if all 14 arrays are identical. The folder and the log of the failed check
+   are kept on that machine (`check_summary0_095025`, `check_summary0_try1.out`).
+
+**Fixed summaries in place of the set of tokens: the check passed, and the start (21 December 2026, 10:02 GMT).**
+The launcher was started again at 09:58:48 GMT. It trained the frozen model through the corrected program
+(`--branch tokens`) on the cached lists of Yelp2018, fold seed 0. All 14 arrays of the result were identical to the
+saved file of the final run of that fold seed (`results/lsr/final/lsr_final_yelp2018_s0.npz`): the users and the
+ranks of the validation and the test item under EASE, Feature-MLP and LST, also among the sampled items (10:01:57
+GMT). So the new program and the cached lists give the frozen model exactly, and a run of the study differs from it
+in the one part that the plan names. The 25 runs started at 10:01:57 GMT, fold seed 0 first, one at a time.
+Programs: `exp/lsr_summary.py` `24346e29a8c7f5fb`, `exp/lsr_summary.sh` `b31d8ba87cbd7f4e`, `exp/lsr.py`
+`1e2d392e43f0369f`, `exp/rerank_baselines.py` `7da6a78e357366d1` (SHA-256, first 16 characters).
+
+**The table program and a check program for the summary runs (21 December 2026, 10:02 GMT).** Written while the
+runs were going and before any of their results was read.
+
+1. `lst_tables.py` has one more block, AA. It writes nothing until all 25 result files of `results/lsr/summary`
+   exist. Then it prints, per dataset, the accuracy of the variant over five fold seeds, each fold seed, the
+   standard deviation over the fold seeds, LST minus the variant in HR@10 and NDCG@10 with the standard error and
+   the word of the rule, the exact test of block Y with the Holm adjustment over the five datasets, each fold seed
+   alone, the same differences on the validation item, the descriptions of item 3 of the plan (the variant minus
+   the MLP on link statistics, minus LST without link tokens, minus the plain list transformer, minus Feature-MLP
+   and minus EASE), the share of the gain of LST over EASE that the variant reaches, the Feature-MLP of these runs
+   against that of the final runs, the case of the plan (a, b or c) that the result falls under, the numbers of
+   parameters, and three row files (`tab_summ_lev`, `tab_summ_d`, `tab_summ_desc`). The option `--summary DIR`
+   exists for tests.
+2. The check of the change: with the new program and without the new runs, all 57 files that it wrote before are
+   identical byte for byte to those of the run of 09:31 GMT, so blocks A to Z are as they were.
+3. `exp/check_summary_runs.py` is new. It makes the checks of item 5 of the plan and computes the numbers of block
+   AA a second time from the result files, in another way (the exact test by multiplying the polynomials of the
+   users, where the table program uses binomial weights), and counts the parameters on the classes themselves.
+4. Both were tried on made-up result files in a scratch folder (the arrays of the final runs with the ranks of LST
+   moved for a few users). These files are not results and never were in a result folder. On them the check
+   program passed with 475 values and verdicts computed again, and it failed, as it must, when one number of the
+   ledger was altered and when one file was missing.
+5. SHA-256 (first 16 characters): `lst_tables.py` `4478a01cf324474d` (before this change `3e1e38f8350627fc`),
+   `exp/check_summary_runs.py` `1fd9618cfc7317fd`, `exp/check_sens_runs.py` and `exp/check_seed_runs.py` unchanged
+   (`de7f6751e096aba5`, `35ba1bcc93f959a4`).
+
+**Fixed summaries in place of the set of tokens: the result (21 December 2026, 11:31 GMT).**
+
+1. The runs. The 25 runs were made on the CUDA machine from 10:01:57 to 11:26:04 GMT, one at a time, fold seed 0
+   first; every step of the launcher ended with exit code 0, and no run was stopped or repeated. The 25 result files
+   and their logs were copied to this machine in one archive, and every file equals its SHA-256 on the CUDA
+   machine. No accuracy number of the variant was read before all 25 runs had ended and the checks of item 2 had
+   passed.
+2. The checks of item 5 of the plan (`exp/check_summary_runs.py --all`): all passed. All 25 result files exist;
+   each stores the variant "summary" and the frozen settings; the users and the ranks of EASE equal those of the
+   final run of the fold seed; each log reports the numbers of training lists of the final run, a branch of 4,440
+   parameters in a network of 22,193, and three trained networks; the launcher log shows the passed check with the
+   frozen model and 25 steps with exit code 0. Feature-MLP of these runs has the ranks of the final run for every
+   user on Gowalla and Yelp2018, and on the other three datasets, whose final runs were made on the other machine,
+   it differs for exactly the numbers of users that the comparison runs of fold seeds 0 to 4 report (block U). The
+   475 values and verdicts of block AA were computed a second time by the check program: 0 differ. The numbers of
+   parameters were counted on the classes themselves. The two older check programs still pass on the new ledger
+   (blocks U and X), and no line of blocks A to Z changed.
+3. The outcome (block AA of `tables/lst/numbers.txt`; LST of the final runs minus the network with fixed
+   summaries, five fold seeds, percentage points):
+
+   | Dataset | HR@10 (SE) | in SE | rule | adjusted p | NDCG@10 (SE) | rule | share of the gain of LST over EASE |
+   |---|---|---|---|---|---|---|---|
+   | MovieLens-1M | +0.28 (0.16) | 1.7 | no difference | 0.180 | +0.20 (0.08) | LST above | 83% |
+   | Amazon Beauty | +0.04 (0.04) | 0.9 | no difference | 0.377 | +0.00 (0.02) | no difference | 94% |
+   | Pinterest-20 | +0.08 (0.02) | 3.0 | LST above | 0.010 | +0.02 (0.01) | LST above | 75% |
+   | Gowalla | +0.29 (0.07) | 4.0 | LST above | <0.001 | +0.28 (0.04) | LST above | 87% |
+   | Yelp2018 | +0.11 (0.05) | 2.5 | LST above | 0.043 | +0.05 (0.02) | LST above | 84% |
+
+   LST is above the variant in HR@10 on three of the five datasets and the variant is above LST on none. This is
+   case (a) of the plan. The exact test, adjusted over the five datasets, is below 0.05 on the same three datasets
+   and on no other. Of the 25 single fold seeds, LST is the higher one in 24, by at least two standard errors in 9,
+   and lower by at least two standard errors in none.
+4. What limits the reading, stated with it. (i) The differences are small: 0.04 to 0.29 points of HR@10. The
+   network with the summaries reaches 75% to 94% of the gain of LST over EASE, so most of what the links give to
+   this network is already in 25 fixed statistics. (ii) On MovieLens-1M and Amazon Beauty no difference was
+   detected in HR@10, which is not a proof of equality; on MovieLens-1M the difference is 1.7 standard errors and
+   NDCG@10 is 2.6. (iii) On the validation item the pattern differs: LST is above the variant in HR@10 on
+   MovieLens-1M (+0.68, SE 0.21) and Gowalla (+0.28, SE 0.07), and no difference is detected on Amazon Beauty,
+   Pinterest-20 (-0.00) and Yelp2018 (+0.03). Gowalla is the only dataset with a difference of two standard errors
+   on both items in both metrics. (iv) One size of the perceptron and one set of statistics were tried, as planned;
+   another summary could come closer or fall further behind. (v) The three datasets whose final runs of LST were
+   made on the other machine are compared across machines, as in the comparison runs and the sensitivity study.
+5. The descriptions of item 3 of the plan. The variant minus the MLP on link statistics, HR@10: +0.23, +0.06,
+   +0.05, +0.51, +0.05; only Gowalla is at least two standard errors, so the attention across the list and its bias
+   add to the same statistics by this rule on one dataset in HR@10 (in NDCG@10 on three: MovieLens-1M, Amazon
+   Beauty and Gowalla). The variant minus LST without link tokens: +0.36 (1.9 SE), +0.13, +0.11, +0.53, +0.11; at
+   least two standard errors on four datasets, so the statistics add to the network without link information. The
+   variant is above the plain list transformer (+0.10 to +0.81), Feature-MLP (+0.14 to +0.90) and EASE (+0.22 to
+   +2.01) on all five datasets.
+6. What follows for the paper, by the plan. The paper states that the learned encoding of the set of tokens adds to
+   fixed statistics of the same tokens on three datasets, with the sizes, and that most of the gain of the links is
+   reached with the statistics. It keeps its claim for the link tokens as a part of the network and does not claim
+   that a summary could not serve on MovieLens-1M and Amazon Beauty. The frozen model is kept. The statements that
+   this comparison had not been made are replaced by the result.
+
+
+**Fixed summaries in place of the set of tokens: one more line in the ledger, and a corrected reading (21 December 2026, 11:46 GMT).**
+
+1. A correction to item 4 (i) of the result above. It says that the network with the summaries reaches 75% to 94% of
+   the gain of LST over EASE, "so most of what the links give to this network is already in 25 fixed statistics".
+   The second half does not follow from the first. That share has EASE as its base, and the network without any
+   link token already reaches a part of the gain over EASE. With the network without link tokens as the base, the
+   link tokens add +0.64, +0.16, +0.18, +0.81 and +0.23 points of HR@10 on the five datasets (block U), and the
+   network with the summaries reaches +0.36, +0.13, +0.11, +0.53 and +0.11 of them: 56%, 78%, 59%, 65% and 49%.
+   The fixed statistics therefore give the network about half to four fifths of what the link tokens give it, and
+   the learned encoding of the set gives the rest. The paper uses these numbers next to the share over EASE. No
+   verdict changes, and the outcome by the rule of the plan stays case (a).
+2. The programs. `lst_tables.py` writes one more line at the end of block AA: the five differences of block U, the
+   five shares, and the smallest and the largest share. `exp/check_summary_runs.py` computes them a second time. The
+   check passes on the new ledger (487 values and verdicts in place of 475, 0 differ) and fails, as it must, on a
+   copy of the ledger in which one share was altered. The ledger gained this one line and lost none, and every
+   other file that the table program writes is identical byte for byte to the file before the change.
+   `exp/check_seed_runs.py` and `exp/check_sens_runs.py` are unchanged and still pass. SHA-256 (first 16
+   characters): `lst_tables.py` `b72951eb89ed66ad` (before this change `4478a01cf324474d`),
+   `exp/check_summary_runs.py` `708f68489fa8fc84` (before this change `1fd9618cfc7317fd`).
+3. Item 4 (v) of the result above, in numbers. MovieLens-1M, Amazon Beauty and Pinterest-20 are the datasets on
+   which LST of the final runs and the network with the summaries were trained on two machines, and Pinterest-20 is
+   one of the three datasets on which LST is above the variant. With fold seed 0, the frozen model trained again on
+   the CUDA machine for the token variants (block S) was -0.20, +0.03 and -0.02 points of HR@10 from the final run
+   on these three datasets, each time less than two standard errors. On MovieLens-1M that change has the size of
+   the difference between the two networks (+0.28 in HR@10, +0.20 in NDCG@10), so the difference in NDCG@10 there,
+   2.6 standard errors, is to be read with care. On Gowalla and Yelp2018 both networks were trained on the same
+   machine. The paper states this next to the result. A run of the frozen model on the CUDA machine for all five
+   fold seeds of the three datasets would remove this limit; it was not part of the plan and has not been made.
+
+**LST trained again on the device of the comparison runs: the plan, written before any run (21 December 2026, 13:42 GMT).**
+Why. The result files record the device of every run. The final runs of LST on MovieLens-1M, Amazon Beauty and
+Pinterest-20 were made on the laptop (device `mps`), and the final runs of Gowalla with fold seeds 0 and 1 on the
+processor of the CUDA machine (device `cpu`). Every run that the paper compares with LST on the same shortlists was
+made on the graphics card of the CUDA machine (device `cuda`): the four re-rankers, the two controls and the four
+ablation variants with all five fold seeds, the six settings of the sensitivity study, and the network with fixed
+summaries. Each of these comparisons therefore carries the change from one machine or device to the other, which is
+not in the standard errors over the users. With fold seed 0, the frozen model trained again on CUDA for the token
+variants (block S) was -0.20, +0.03, -0.02 and +0.09 points of HR@10 from the final run on MovieLens-1M, Amazon
+Beauty, Pinterest-20 and Gowalla, and equal to it for every user on Yelp2018. The outcome of the fixed summaries
+(block AA) counts Pinterest-20, with a difference of +0.08 points, as one of its three datasets. The author decided
+on 21 December ("Run the check") to train the frozen model on the device of the comparison runs for the three
+smaller datasets. While this plan was written, the two fold seeds of Gowalla were found to be in the same position
+(device `cpu`), and they are added. The runs are made after all test results are known, read the test item again
+and are exploratory. Nothing of the frozen model is changed or tuned.
+
+1. What is run. `exp/lsr_summary.py` with `--branch tokens`, which exchanges nothing: it runs the training code of
+   `exp/lsr.py` (SHA-256 `1e2d392e43f0369f`) with the frozen class and the frozen settings. It is called through
+   `exp/lsr_summary.sh` with `BRANCH=tokens` and `OUT=results/lsr/same`. Neither file is changed (`24346e29a8c7f5fb`
+   and `b31d8ba87cbd7f4e`). Runs: MovieLens-1M, Amazon Beauty and Pinterest-20 with fold seeds 0 to 4, and Gowalla
+   with fold seeds 0 and 1; 17 runs, on the graphics card of the CUDA machine, on the cached lists that the
+   comparison runs used. Results: `results/lsr/same/lsr_same_<name>_s<seed>.npz` and `.log`.
+2. The CUDA reference. For a dataset and a fold seed it is the run of the frozen model that was made on CUDA: the
+   new run where the final run was made elsewhere (17 runs), and the final run itself where it was made on CUDA
+   (Gowalla with fold seeds 2 to 4, Yelp2018 with all five). Per user, its outcome is the mean over the five fold
+   seeds, as for LST everywhere in the study.
+3. What stays. Every number of the paper stays computed with the LST of the final runs: the levels, the
+   differences and the verdicts. No final run is replaced by a new run, whichever of the two is the more accurate.
+   The new runs give a second reading of the comparisons that were made across machines or devices.
+4. The rule for reading the result, fixed now. All differences are paired over the test users, in points of HR@10
+   and NDCG@10, with the standard error over the users; a difference counts only if it is at least two standard
+   errors.
+   (a) The change itself: the CUDA reference minus the LST of the final runs on the four datasets, on the test item
+       and on the validation item, and for each fold seed the number of users with another rank. A description.
+   (b) The main result: the CUDA reference minus EASE and minus Feature-MLP of the final runs, next to the same
+       differences of the final runs. LST of the final runs remains the model that the paper reports. If a verdict
+       differs between the two, the paper says so.
+   (c) The fixed summaries (block AA): LST minus the network with fixed summaries is computed again with the CUDA
+       reference on the four datasets; on Yelp2018 the two references are the same runs. The exact test of HR@10
+       is computed again and adjusted over the five datasets. From now on a dataset counts as one on which LST is
+       above that network, or that network above LST, only if the difference in HR@10 is at least two standard
+       errors with BOTH references. The cases of the plan of 09:49 GMT are read again with these counts. If LST is
+       above the network on at least three datasets and the network above LST on none, the statement of case (a)
+       stays, and the paper adds that it holds with both references. Otherwise the paper reports both readings,
+       claims a gain of the set over the summaries only for the datasets on which both readings give it, calls the
+       result mixed (or, with no such dataset, not detected), and the abstract, the contributions, the highlights,
+       the discussion and the conclusion are changed to say so. A dataset on which only one of the two references
+       gives a difference is reported as such and is not counted.
+   (d) Every other comparison of LST that the paper makes on these four datasets is computed again with the CUDA
+       reference in place of the LST of the final runs: LST against the ten models of block U (the four re-rankers,
+       the two controls, the four ablation variants), the interaction of the two new inputs (block R, five fold
+       seeds), the six settings of block X on the test item and on the validation item, and LST against the
+       recommenders that rank the whole catalog (blocks C and W, with SASRec). The verdicts of the paper remain
+       those with the final runs. Every verdict that differs between the two references is listed, whichever way
+       it goes; if a statement of the article rests on such a verdict, the article names it. For block X the
+       number of datasets on which the network with 64 hidden units is better is stated for both references if it
+       differs.
+   Not computed again: the exact tests of block Y; blocks S and T and the transfer experiment, whose reference is
+   the frozen model trained again in the same runs; the analyses that use the final runs alone (popularity,
+   sampled protocol, a single network, run times).
+5. Checks before the runs. The programs on the CUDA machine have the SHA-256 values of this repository. The
+   launcher first repeats the check of 10:01 GMT: the frozen model through the same program on the cached lists of
+   Yelp2018, fold seed 0, whose final run was made on CUDA; the runs start only if every array equals the saved
+   file of the final run.
+6. Checks after the runs. All 17 result files exist; each stores the variant "full", the device "cuda" and the
+   frozen settings; the users and the ranks of EASE equal those of the final run of the fold seed; each log reports
+   the number of training lists of the final run and 22,170 parameters; Feature-MLP of a new run has the ranks of
+   Feature-MLP in the run of the network with fixed summaries of the same dataset and fold seed (same machine,
+   same lists) for every user; the launcher log shows the passed check and exit code 0 for every step. Reported
+   with them, as a description: whether the new run of fold seed 0 has, for every user, the ranks of the frozen
+   model that was trained on CUDA for block S (`results/lsr/tokens/lsr_tok-full_<name>.npz`), that is, whether two
+   trainings on this device give the same ranks. The numbers of the new block of the ledger are computed a second
+   time by a separate program.
+7. A run that fails is repeated with the same command and noted. No run is stopped or repeated because of what it
+   shows. The launcher log and the watcher print no metric, the table program writes nothing of this analysis until
+   all 17 result files exist, and no accuracy number of a new run is read before all 17 runs have ended and the
+   checks of item 6 on the files have passed.
+
+**LST trained again on the device of the comparison runs: the check passed, the start, and the programs (21 December 2026, 14:02 GMT).**
+
+1. Before the start. The programs on the CUDA machine had the SHA-256 values of this repository (`exp/lsr_summary.py`
+   `24346e29a8c7f5fb`, `exp/lsr_summary.sh` `b31d8ba87cbd7f4e`, `exp/lsr.py` `1e2d392e43f0369f`,
+   `exp/rerank_baselines.py` `7da6a78e357366d1`, `exp/fold_head.py` `dbde5ad4788f033a`, `exp/ease_head.py`
+   `ec08d0cf0b9c3df5`). All 126 files of cached lists that the 17 runs and the check need were there. No other job
+   was running on the machine.
+2. The launcher (kept outside the repository, SHA-256 `2bc476cac7291eb8`) was started once at 13:46:51 GMT. It first
+   trained the frozen model through `exp/lsr_summary.py --branch tokens` on the cached lists of Yelp2018, fold seed
+   0, and compared the result with the saved file of the final run: "14 arrays compared: ALL IDENTICAL" at 13:50:13
+   GMT. The 17 runs follow one at a time, fold seed 0 first; within a fold seed MovieLens-1M, Amazon Beauty, Gowalla
+   (fold seeds 0 and 1 only) and Pinterest-20. The launcher log prints the exit code and the time of each step and
+   no metric.
+3. `lst_tables.py` has one more block, AB, for the rule of item 4 of the plan. It writes nothing until all 17 result
+   files of `results/lsr/same` exist: run without them, it wrote the 60 files of before the change, each identical
+   byte for byte, the ledger included. The block was tried on made-up files in a scratch folder (the ranks of the
+   final runs with a random part replaced; not results, not kept).
+4. `exp/check_same_runs.py` is new. It makes the checks of item 6 of the plan and computes the numbers of block AB a
+   second time in its own way (its own loading of every result file, the exact test by products of polynomials).
+   On the made-up files the two programs agree on all 4,094 values and verdicts of the block; the check fails, as
+   it must, when one value, one verdict or one count of the ledger is altered, when a result file is missing, and
+   when a step of the launcher log has another exit code than 0.
+5. One point of item 6 of the plan cannot be made as written: the log of the frozen class does not print its number
+   of parameters (only the class with fixed summaries prints one). The check program counts the parameters on the
+   class of `exp/lsr.py` instead: 22,170.
+6. SHA-256 (first 16 characters): `lst_tables.py` `79bd216643d8f7d9` (before this change `b72951eb89ed66ad`),
+   `exp/check_same_runs.py` `53b411f77646eaec`. `exp/check_summary_runs.py`, `exp/check_sens_runs.py` and
+   `exp/check_seed_runs.py` are unchanged.
+
+**LST trained again on the device of the comparison runs: the result (21 December 2026, 15:02 GMT).**
+
+1. The runs. The 17 runs were made on the graphics card of the CUDA machine from 13:50:13 to 14:55:55 GMT, one at a
+   time; every step of the launcher ended with exit code 0, and no run was stopped or repeated. The 17 result files
+   and their logs were copied to this machine in one archive, and every file equals its SHA-256 on the CUDA machine.
+   Before all runs had ended and the checks of item 2 had passed, only the launcher log was read, which prints no
+   metric.
+2. The checks of item 6 of the plan (`exp/check_same_runs.py --all`): all passed. The 17 fold seeds whose final run
+   was not made on CUDA are those of the plan; all 17 result files exist; each stores the variant "full", the device
+   "cuda" and the frozen settings; the users and the ranks of EASE equal those of the final run of the fold seed;
+   each log reports the numbers of training lists of the final run and three trained networks; Feature-MLP of every
+   new run has, for every user, the ranks of Feature-MLP in the run of the network with fixed summaries of the same
+   dataset and fold seed; the launcher log shows the passed check with the frozen model and 17 steps with exit code
+   0; the class of the frozen model has 22,170 parameters. The 2,946 values and verdicts of block AB were computed a
+   second time by the check program: 0 differ. The three older check programs still pass on the new ledger, which
+   gained the 66 lines of block AB and lost none; no other table file changed. SHA-256 of `lst_tables.py`:
+   `786b75f0e9e528c7` (the entry of 14:02 GMT gives `79bd216643d8f7d9`; one row label of a table file was shortened
+   after that entry and before the program read any new run).
+3. Two trainings on CUDA give the same ranks. The new run of fold seed 0 has, for every user of each of the four
+   datasets, the ranks of the frozen model that was trained on CUDA on 19 December for block S, by another program.
+   The CUDA reference is therefore repeatable on this machine, and its distance from the final runs is a property
+   of the device, not of the day.
+4. (a) The change itself, the CUDA reference minus LST of the final runs, five fold seeds, points (SE):
+
+   | Dataset | HR@10 | NDCG@10 | validation HR@10 | validation NDCG@10 | users with another rank, per new fold seed |
+   |---|---|---|---|---|---|
+   | MovieLens-1M | +0.03 (0.06) | -0.01 (0.03) | -0.23 (0.07) | -0.16 (0.03) | 979 to 1,155 of 6,040 |
+   | Amazon Beauty | +0.01 (0.01) | +0.01 (0.01) | +0.01 (0.01) | -0.00 (0.01) | 1,034 to 1,100 of 22,363 |
+   | Pinterest-20 | -0.03 (0.01) | -0.01 (0.00) | +0.01 (0.01) | +0.00 (0.00) | 5,366 to 5,748 of 55,187 |
+   | Gowalla | +0.03 (0.02) | +0.01 (0.01) | -0.00 (0.01) | -0.00 (0.01) | 4,418 and 4,470 of 29,858 |
+
+   On the test item the change is 0.03 points of HR@10 or less on every dataset. It is at least two standard errors
+   on Pinterest-20 (2.5 in HR@10, 3.1 in NDCG@10), where the model of the final runs is the more accurate one, and
+   on the validation item of MovieLens-1M (3.1 and 4.8), where it is also the more accurate one. A single fold seed
+   moves more: on MovieLens-1M the five differences are -0.20, +0.30, +0.03, +0.00 and +0.00 points.
+5. (b) The main result holds with both references. LST minus EASE in HR@10: +1.63, +0.61, +0.30 and +2.29 with the
+   final runs, +1.66, +0.62, +0.27 and +2.32 with the CUDA reference; over the five datasets the smallest ratio to
+   the standard error is 4.2 with the CUDA reference (4.7 with the final runs, on Pinterest-20 in both). LST minus
+   Feature-MLP: +0.86, +0.21, +0.21 and +1.19, against +0.89, +0.21, +0.18 and +1.22; smallest ratio 3.1. No verdict
+   differs.
+6. (c) The fixed summaries (block AA), LST minus the network with fixed summaries, HR@10 in points (SE):
+
+   | Dataset | final runs | rule | CUDA reference | rule | adjusted p, CUDA reference | counted |
+   |---|---|---|---|---|---|---|
+   | MovieLens-1M | +0.28 (0.16) | no difference | +0.31 (0.16) | no difference | 0.165 | no |
+   | Amazon Beauty | +0.04 (0.04) | no difference | +0.04 (0.04) | no difference | 0.283 | no |
+   | Pinterest-20 | +0.08 (0.02) | LST above | +0.05 (0.03) | no difference (1.9 SE) | 0.165 | no |
+   | Gowalla | +0.29 (0.07) | LST above | +0.32 (0.07) | LST above | <0.001 | yes |
+   | Yelp2018 | +0.11 (0.05) | LST above | the same runs | LST above | 0.057 | yes |
+
+   By the rule of item 4 (c) of the plan, LST is above the network on 2 datasets with both references (Gowalla and
+   Yelp2018), the network is above LST on none, the two references disagree on Pinterest-20, and no difference is
+   found with either on MovieLens-1M and Amazon Beauty. This is NOT the outcome of case (a) any more: with both
+   references the result is mixed, case (b). The verdict of 11:31 GMT rested on a comparison across two machines on
+   Pinterest-20, where the model of the final runs is 0.03 points above the same model trained on the device of the
+   network with fixed summaries. With the CUDA reference the exact test, adjusted over the five datasets, is below
+   0.05 on Gowalla only; Yelp2018, whose runs are the same in both readings, has 0.057 in this family (0.043 in the
+   family of the final runs), because the values of the other datasets changed. NDCG@10 with the CUDA reference:
+   LST above on MovieLens-1M, Gowalla and Yelp2018. Validation item with the CUDA reference: HR@10 on MovieLens-1M
+   and Gowalla, NDCG@10 on Gowalla and Yelp2018. With a single fold seed and the CUDA reference, LST is the higher
+   one in all 25 cases, by at least two standard errors in 9. The network reaches 81% to 93% of the gain of the
+   CUDA reference over EASE and 49% to 75% of what the link tokens add to the network without them.
+7. (d) The other comparisons on the four datasets: 15 of 286 verdicts differ between the two references.
+   - None of the 80 verdicts of LST against the four re-rankers, the two controls and the four ablation variants
+     (block U) differs, none of the 86 against the recommenders that rank the whole catalog, and none of the 16 of
+     the main result.
+   - The interaction of the two new inputs (3 of 8 differ): the three terms that reach two standard errors with the
+     final runs do not reach them with the CUDA reference: Pinterest-20, HR@10 +0.11 (SE 0.04) against +0.08 (SE
+     0.04) and NDCG@10 +0.04 against +0.03 (SE 0.02); Gowalla, NDCG@10 -0.08 against -0.07 (SE 0.04). With the CUDA
+     reference none of the ten terms of the five datasets reaches two standard errors.
+   - The sensitivity study (12 of 96 differ, in both directions). On the test item: 16 hidden units on Pinterest-20
+     is worse with the final runs only (HR@10 -0.05 against -0.02, NDCG@10 -0.03 against -0.01); 1 block on
+     Pinterest-20 is worse with the final runs only (HR@10 -0.06 against -0.03, NDCG@10 -0.02 against -0.01); 3
+     blocks on Pinterest-20 is worse in NDCG@10 with the final runs only; 16 hidden units on Amazon Beauty is worse
+     in NDCG@10 with the CUDA reference only (-0.03 in both, on either side of two standard errors); 8 link tokens on
+     Gowalla is worse in HR@10 with the CUDA reference only (-0.08 against -0.11, SE 0.05). On the validation item:
+     five verdicts, three of them on MovieLens-1M. The network with 64 hidden units is better than LST in HR@10 on
+     the same three datasets with both references (MovieLens-1M, Amazon Beauty, Gowalla). Counts of the 30 cases
+     on the test item, HR@10: 3 better, 5 worse, 22 without a difference with the final runs; 3, 4 and 23 with the
+     CUDA reference.
+8. What follows for the paper, by the plan. (i) The paper reports both readings of the fixed summaries, claims a
+   gain of the learned encoding of the set over the fixed summaries for Gowalla and Yelp2018 only, and calls the
+   result mixed; the abstract, the contributions, the highlights, the discussion and the conclusion are changed from
+   three datasets to two. For the other three datasets the paper says that no difference was established, which is
+   not a proof of equality; it does not say that the summaries serve as well as the set (the plan of 09:49 GMT had
+   that wording for case (b); the stricter wording is used). (ii) The statements of the article about the
+   interaction on Pinterest-20 and Gowalla, and about 16 hidden units, one block and three blocks on Pinterest-20 and
+   8 link tokens on Gowalla, name the second reading. (iii) Every number of the paper stays computed with the
+   final runs, and no final run is replaced. (iv) The limit "trained on two machines" is replaced in the paper by
+   this result.
