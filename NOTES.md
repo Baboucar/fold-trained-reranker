@@ -43,6 +43,18 @@ exp/rerank_baselines.py     The comparison re-rankers on the same lists (agg, pr
 exp/lsr_compare.sh          The four variants and the comparison re-rankers with fold seed 0.
 exp/lsr_compare_report.py   Table of the comparison runs of one dataset.
 exp/lsr_bar_check.py        Judges the decision rule of 17 December 2026 on the test item (Part 3).
+exp/lsr_seeds.sh            The variants, the comparison re-rankers and the controls for another fold seed, in parts:
+                            the commands of exp/lsr_compare.sh with the fold seed as an argument.
+exp/check_seed_runs.py      Checks the runs of fold seeds 1 to 4 and computes section U of the ledger again.
+exp/lsr_tokens.py           LST with part of the six numbers of a token left out (exp/lsr_tokens.sh runs four
+                            variants on one dataset, fold seed 0).
+exp/link_roles.py           For the same shortlists: links chosen by cosine or at random, and the cosine between the
+                            candidates in place of their EASE weights.
+exp/lsr_roles.py            LST trained on these inputs (exp/lsr_roles.sh runs four variants on one dataset, fold
+                            seed 0).
+exp/rerank_time.py          Time of one request, step by step and one user at a time. No accuracy is computed.
+exp/lsr_sens.sh             LST with one of three settings changed: hidden units, blocks, link tokens per candidate.
+exp/check_sens_runs.py      Checks the sensitivity runs and computes section X of the ledger again.
 exp/diag_history.py         Diagnostic on development data: the DIN-style and MIR-style models with a shuffled history.
 exp/lst_transfer.py         Transfer across datasets: trains on the lists of some datasets, re-ranks those of another.
 exp/lst_transfer.sh         Runs the whole transfer experiment. exp/lst_transfer_report.py prints its summary.
@@ -67,6 +79,15 @@ lst_params.py               Number of parameters of every re-ranker (tables/lst/
 results/lsr/final/          Final runs: lsr_final_<name>_s<seed>.npz and .log, lists_<name>_s<seed>.log (the lists of
                             each fold), selfcheck_<name>.log, summary_<name>.log.
 results/lsr/compare/        Fold seed 0: lsr_<variant>_<name>.npz and baselines_<name>.npz, with their logs.
+results/lsr/seeds/          Fold seeds 1 to 4: lsr_<variant>_<name>_s<seed>.npz, closest_<name>_s<seed>.npz (agg and
+                            lgbm), others_<name>_s<seed>.npz (smooth, prm, din and mir) and lists_<name>_s<seed>.log,
+                            with their logs.
+results/lsr/tokens/         Fold seed 0: lsr_tok-<variant>_<name>.npz and .log, the variants of the token.
+results/lsr/roles/          Fold seed 0: lsr_role-<variant>_<name>.npz and .log, the variants with another choice of
+                            the links or another source of the bias, and hist_<name>.npz.
+results/lsr/time/           time_<name>.json and .log: the time of every step of a request.
+results/lsr/sens/           lsr_<setting>_<name>_s<seed>.npz and .log for the settings d16, d64, b1, b3, t8 and t32
+                            (16 and 64 hidden units, 1 and 3 blocks, 8 and 32 link tokens), fold seeds 0 to 4.
 results/lsr/transfer/       apply_<target>.npz, logs and report_test.txt. The trained networks (models_*.pt) are
                             not published; exp/lst_transfer.sh trains them again.
 results/lsr/recent/         <model>_<name>.json (every setting of the search) and .npz (ranks of the test item);
@@ -89,6 +110,9 @@ below 10, and the gain is 1 / log2(rank + 2) for such a rank.
 | `results/lsr/final/lsr_final_<name>_s<seed>.npz` | `test_users`, and the rank of the test item under EASE (`test_ease`), Feature-MLP (`test_ftr`) and LST (`test_lsr`); the same with `eval_` for the validation item; with `_samp`, the rank among the 99 sampled negatives; `args` |
 | `results/lsr/compare/lsr_<variant>_<name>.npz` | As above; `test_lsr` is the variant |
 | `results/lsr/compare/baselines_<name>.npz` | `test_EASE`, `test_FTR`, `test_smooth`, `test_agg`, `test_prm`, `test_din`, `test_mir`, `test_lgbm`, and the same with `eval_` |
+| `results/lsr/seeds/lsr_<variant>_<name>_s<seed>.npz` | As the files of `results/lsr/compare/`; `test_lsr` is the variant |
+| `results/lsr/sens/lsr_<setting>_<name>_s<seed>.npz` | As the files of `results/lsr/final/`; `test_lsr` is LST with the setting of the name |
+| `results/lsr/seeds/closest_<name>_s<seed>.npz`, `others_<name>_s<seed>.npz` | `test_EASE`, `test_FTR` and the models of the file (`test_agg`, `test_lgbm`; `test_smooth`, `test_prm`, `test_din`, `test_mir`), and the same with `eval_` |
 | `results/lsr/transfer/apply_<target>.npz` | One array of ranks per model set, named `test\|LST from <source>` or `test\|FTR-MLP from <source>` |
 | `results/lsr/recent/<model>_<name>.npz` | `test_users`, `test_ranks` |
 | `results/lsr/sasrec/sasrec_<name>.npz` | `test_s<seed>` and `val_s<seed>` for each seed |
@@ -189,6 +213,36 @@ bash exp/lsr_compare.sh data/<name> <lambda> <cache dir> [--recent]
 python exp/lsr_bar_check.py results/lsr
 ```
 
+**The same models on another fold seed (fold seeds 1 to 4).** The part `lists` builds the lists of the fold seed;
+part 1 is the plain list transformer with `agg` and `lgbm`, part 2 the variants `nolinks`, `nolist` and `nocc`,
+part 3 `prm`, `din`, `mir` and `smooth`. The check takes `--runlog` once for each log of a launcher.
+
+```
+bash exp/lsr_seeds.sh data/<name> <lambda> <cache dir> <fold seed> <lists|1|2|3> [--recent]
+python exp/check_seed_runs.py --all [--runlog <file>] [--runlog <file>]
+```
+
+**Variants of the token, and other choices of the links and of the bias (fold seed 0).**
+
+```
+bash exp/lsr_tokens.sh data/<name> <lambda> <cache dir> [--recent]
+bash exp/lsr_roles.sh data/<name> <lambda> <cache dir> <dir for the new arrays> [--recent]
+```
+
+**Sensitivity to three settings (all five fold seeds).** Needs the cached lists of the fold seed. The check takes
+`--runlog` once for each log of a launcher.
+
+```
+bash exp/lsr_sens.sh data/<name> <lambda> <cache dir> <fold seed> [--recent]
+python exp/check_sens_runs.py --all [--runlog <file>]
+```
+
+**Time of one request.** Needs the cached lists of fold seed 0.
+
+```
+python exp/rerank_time.py data/<name> <lambda> <cache dir> [--recent]
+```
+
 **Transfer across datasets.** Needs the final runs of all five datasets.
 
 ```
@@ -246,6 +300,15 @@ and `lst_tables.py` writes it from the files below. Its sections:
 | M | Other facts of the text | named on each line |
 | N | Every grid point of the trained recommenders on the validation item | `exp/results/<tag>_s1.json` |
 | O | The extension of the grids at their edges: every added value, and both selections on the test item where one changed | `exp_ext/results/<tag>.json` and `.npz` |
+| P | One network of LST against the average of three | logs in `results/lsr/final/` |
+| Q | Sampled protocol: users whose test item is among its own sampled items | `data/<name>.test.negative` |
+| R | The two new inputs alone and together, fold seed 0 | `results/lsr/compare/`, `results/lsr/final/` |
+| S | Variants of the token, fold seed 0 | `results/lsr/tokens/lsr_tok-<variant>_<name>.npz` |
+| T | Other choices of the links and another source of the bias, fold seed 0 | `results/lsr/roles/lsr_role-<variant>_<name>.npz` |
+| U | Re-rankers, controls and ablation variants over five fold seeds | `results/lsr/compare/` (fold seed 0), `results/lsr/seeds/` (fold seeds 1 to 4), `results/lsr/final/` |
+| V | Time of one request | `results/lsr/time/time_<name>.json` |
+| W | Recommenders that rank the whole catalog against LST of five fold seeds | the files of section C |
+| X | Sensitivity of LST to three settings, five fold seeds | `results/lsr/sens/lsr_<setting>_<name>_s<seed>.npz`, `results/lsr/final/` |
 
 The figures of the paper are drawn from the same result files by scripts that are kept with the manuscript; a
 check compares every plotted number with the ledger.
@@ -1375,3 +1438,497 @@ already held, was added to the table of differences. `tables/lst/numbers.txt` di
 A note on the record: the plan above was saved in the working copy at 17:33 GMT, before the runs, but it was not
 committed then. Plan and result enter the repository together, in a commit made after the runs, so the history of
 the repository does not show their order.
+
+**Fold seeds 1 to 4 for the comparison runs: the plan, written before any run (19 December 2026, 22:36 GMT).** LST,
+Feature-MLP and EASE have five fold seeds, but the comparison re-rankers, the two controls and the variants of the
+ablation were run with fold seed 0 only. Several of their differences to LST are small (0.2 to 0.3 points of HR@10),
+and one fold seed is a thin base for them. A reader of the draft asked for the closest of these models on the fold
+seeds of LST, and for the time that re-ranking one list takes. Both are made after all test results of LST were
+known. LST is not changed, and no model is tuned.
+
+1. What is run. No model code is new. `exp/lsr_seeds.sh` gives the commands of `exp/lsr_compare.sh` with the fold
+   seed as an argument: the lists by `exp/link_lists.py`, the variants by `exp/lsr.py --variant`, the re-rankers by
+   `exp/rerank_baselines.py`, all three unchanged and with the arguments of fold seed 0. The one difference is that
+   the option `--lsr` is left out; it prints differences against a result file of LST and changes no result.
+   - The lists of fold seeds 1 to 4 were removed after the final runs (`exp/lsr_final.sh` removes them). They are
+     built again by the same program with the same arguments, on the Dell.
+   - Part 1, the three models closest to LST with fold seed 0: the plain list transformer (`plain`), the MLP on
+     link statistics (`agg`) and LambdaMART (`lgbm`). Fold seeds 1, 2, 3 and 4, all five datasets, validation item
+     and test item, on the Dell (CUDA). Results in `results/lsr/seeds/`.
+   - Parts 2 and 3, the rest of the ablation (`nolinks`, `nolist`, `nocc`) and the rest of the re-rankers (`prm`,
+     `din`, `mir`) with the control `smooth`: the script runs them in the same way. They were queued on the Dell at
+     22:54 GMT, before any result of part 1 was read, to start after part 1 and the timing run
+     (`~/dev_v4/run_seeds23.sh`, the variants first). Before them the script repeats fold seed 0 of MovieLens-1M
+     for both parts and goes on only if every array equals the published one. The author was told at the same
+     time and can stop them. The rule below holds for them as well.
+   - LST of a fold seed is the one of the final runs (`results/lsr/final/lsr_final_<name>_s<seed>.npz`), as for
+     fold seed 0. It is not trained again. Fold seed 0 of every model is the published run in
+     `results/lsr/compare/`.
+2. What this does not give. The models are still not tuned, like LST. A fold seed changes the folds and with them
+   the training lists; the EASE model that forms the shortlists of the validation item and the test item is the
+   same for every fold seed. As with fold seed 0, the final runs of LST on MovieLens-1M, Amazon Beauty and
+   Pinterest-20 were made on the Mac and the comparison runs are made on the Dell, with the lists built there.
+3. How the result will be read (fixed now).
+   - The measure. For a dataset with n test users, a model c and the fold seeds 0 to 4, let x(u) be the mean over
+     the five fold seeds of the hit of LST at 10 for the user u, minus the mean over the five fold seeds of the hit
+     of c. The difference is the mean of x over the users, and its standard error is the standard deviation of x
+     divided by the square root of n, as for LST against Feature-MLP in block B of `lst_tables.py`. LST wins if the
+     difference is at least two standard errors, loses if it is at most minus two, and ties otherwise. NDCG@10 is
+     read in the same way. The HR@10 of every fold seed, its standard deviation over the fold seeds, and the
+     differences of c to EASE and to Feature-MLP are reported with it.
+   - Which number carries a claim. Once the four new fold seeds of a model are complete, every statement of the
+     paper that LST is better than, equal to or worse than this model on a dataset rests on the five fold seeds,
+     whichever way it goes. A statement that the five fold seeds do not support is withdrawn or weakened in every
+     place where it stands. A win that only the five fold seeds show is reported as such, with the tie of fold
+     seed 0 beside it.
+   - The decision rule of 17 December was fixed for fold seed 0 and was judged on it. It is not judged again. The
+     values of fold seed 0 stay in the paper or its supplement, marked as such, and the paper says on how many
+     datasets each comparison holds with five fold seeds.
+   - Nothing is left out because of its result. A run that fails is made again with the same command, and this is
+     noted. If a part is not complete when the paper is written, the paper says which comparisons have five fold
+     seeds and which have one.
+   - The paper marks the analysis as made after the test runs.
+4. Checks.
+   - Before the runs: `exp/lsr_seeds.sh` is run for fold seed 0 of MovieLens-1M on the cached lists of fold seed 0.
+     For every validation user and every test user it must give the ranks of the published files of fold seed 0:
+     `results/lsr/compare/lsr_plain_ml-1m.npz` and, for `agg`, `lgbm`, EASE and Feature-MLP,
+     `results/lsr/compare/baselines_ml-1m.npz`. This check gives no new number.
+   - The lists: the log of every new list run is compared with the log of the final run of the same fold seed
+     (`results/lsr/final/lists_<name>_s<seed>.log`), line by line apart from the run times. The numbers of training
+     lists and of held-out lists of every new training are compared with those in the log of that final run.
+   - Feature-MLP is trained again inside every new run. Its ranks are compared with those of Feature-MLP of the
+     final run of the same fold seed, and the difference in HR@10 is reported.
+5. The time of re-ranking one list is measured by a separate program after part 1, when no other job runs on the
+   machine. Its plan gets its own entry before it runs.
+
+Programs and machine: `exp/lsr_seeds.sh` (SHA-256 `0486acfd`), `exp/lsr.py` `1e2d392e`, `exp/link_lists.py`
+`7ba77997`, `exp/rerank_baselines.py` `7da6a78e`; the Dell (Intel Core i7-9850H with 6 cores, 16 GB of memory,
+Quadro RTX 3000 with 6 GB, PyTorch 2.5.1, LightGBM 4.7.0). From the run times of fold seed 0, part 1 takes about
+7 to 8 hours, most of it for the lists, and parts 2 and 3 about 10 hours more.
+
+**Fold seeds 1 to 4: the check before the runs, and the start (19 December 2026, 22:41 GMT).** `exp/lsr_seeds.sh` was
+run for part 1 with fold seed 0 of MovieLens-1M on the cached lists of fold seed 0 (22:38 to 22:40 GMT, on the
+Dell). All 24 arrays of its two result files were identical to the published files of fold seed 0: the ranks of the
+validation item and of the test item under EASE, Feature-MLP and the plain list transformer
+(`results/lsr/compare/lsr_plain_ml-1m.npz`, also the ranks among the sampled items) and under EASE, Feature-MLP,
+the MLP on link statistics and LambdaMART (`results/lsr/compare/baselines_ml-1m.npz`). So the script repeats the
+runs of fold seed 0 exactly, and a re-ranker gives the same ranks whether it is trained in one call with the other
+re-rankers or without them. Part 1 was started on the Dell at 22:40:41 GMT (`~/dev_v4/run_seeds1.sh`, one job at
+a time: for each fold seed and dataset the lists, then the plain list transformer, then the two re-rankers).
+
+**Time of re-ranking one list: the plan, written before the run (19 December 2026, 22:47 GMT).** The paper gives the
+time of a complete run of LST, but not the time that one request takes. The same reader of the draft asked for it.
+1. What is measured. `exp/rerank_time.py` is new and changes no earlier file. For 1,000 test users of every dataset,
+   drawn at random with seed 0, it runs one user at a time and takes the time of every step between the history of
+   the user and the final order of the shortlist: the EASE scores of all items and the 50 best ones; the six list
+   features and their scaling; Feature-MLP (three heads and their average); the link tokens, the EASE weights
+   between the candidates, the user numbers and the scaling of all inputs; LST with one network and with three
+   networks and their average, on one CPU thread and on the GPU (the list is moved to the GPU and the scores back);
+   LambdaMART (its 55 inputs and three models with their average, on one CPU thread). It reports the median and the
+   95th percentile, in milliseconds, of every step and of the sum of the steps that one request runs: EASE alone,
+   EASE with Feature-MLP, EASE with LambdaMART, EASE with LST (one or three networks, CPU or GPU).
+2. Where. On the Dell (Intel Core i7-9850H, 16 GB of memory, Quadro RTX 3000), after part 1 of the runs of the fold
+   seeds, when no other job of this study runs there (`~/dev_v4/run_time.sh` waits for the end of part 1). All five
+   datasets, results in `results/lsr/time/`.
+3. What it is not. The networks of LST and the heads of Feature-MLP have the sizes of the paper but are not trained
+   in this program, because the time does not depend on the values of the weights. LambdaMART is trained as in
+   fold seed 0, because the number of its trees is learned. The code is the research code in Python and is not
+   optimized; the counts of users who have both items, which the tokens hold, are computed from the interaction
+   matrix for every request. One machine, one list at a time, no batching; memory is not measured.
+4. The check inside the program. Where the frozen code loops over many users (the shortlist, the features, the
+   tokens), the program repeats its lines for one user. For every sampled user the shortlist and all inputs are
+   compared with the cached test lists of fold seed 0, which the frozen code wrote, and the program reports for how
+   many users they are identical.
+5. How it will be reported (fixed now). All times as measured, for all five datasets, in the cost section of the
+   paper and in a table of the supplement, with the machine, the single CPU thread and the points of item 3. No
+   statement that LST is fast enough for a given service is made from them.
+6. A first try. The program was tried on 60 test users of MovieLens-1M while part 1 was running (about 22:46 GMT): the
+   shortlist and all inputs were identical to the cached lists for 60 of 60 users, one network of LST had 22,170
+   parameters, and LambdaMART had 214, 81 and 37 trees, as in the published log of fold seed 0. The times of this
+   try were seen (the tokens took about 6 of the 10 milliseconds of a request with three networks on the CPU, on a
+   busy machine). They are not used. `exp/rerank_time.py` has the SHA-256 `90b0259d`.
+
+**Fold seeds 1 to 4, parts 2 and 3: confirmed (19 December 2026, 22:57 GMT).** The author answered that parts 2 and
+3 stay in the queue. No result of part 1 had been read at that time: only the list logs and the first lines of the
+training logs, for the checks of item 4, and the exit codes of the runs.
+
+**Programs that read the runs of fold seeds 1 to 4 and the times, written before the results were complete (19
+December 2026, 23:20 GMT).**
+
+1. `lst_tables.py` has two new blocks at its end. Block U reads the runs of fold seeds 1 to 4 from
+   `results/lsr/seeds` and forms, for every comparison model and every ablation variant, the outcome that the plan
+   above fixed: per user the mean over the five fold seeds, the difference from LST, its standard error over the
+   users, and the word win, tie or loss. It also gives each fold seed alone, the model against EASE and against
+   Feature-MLP, the Feature-MLP of the new runs against that of the final runs, and the verdicts that differ from
+   fold seed 0. A model enters block U only when its four new fold seeds are there for all five datasets. Until
+   then the program writes what it wrote before (checked: the 36 files of a run are byte for byte those of the run
+   before the change). Block V reads the measured times from `results/lsr/time`.
+2. `exp/check_seed_runs.py` is new. It makes the checks of item 4 of the plan (the logs of the lists, the numbers
+   of lists, Feature-MLP, the exit codes of the steps) and computes the numbers of block U again from the result
+   files in another way.
+3. Both were tried on a folder outside the repository in which copies of the runs of fold seed 0, with 3% of the
+   ranks moved between users, stood in for the runs that did not exist yet. These made-up files are not results and
+   are not kept. On them the check computed 1,350 values and verdicts again and none differed.
+4. What had been seen of the real runs by then: the logs and the result files of fold seed 1 of MovieLens-1M and
+   Amazon Beauty for part 1, which lay in the test folder next to the made-up files. The test printed this fold
+   seed alone for MovieLens-1M (LST minus LambdaMART +0.05 points of HR@10, minus the MLP on link statistics +0.40,
+   minus the plain list transformer +0.84). No outcome over five fold seeds existed, and the programs were not
+   changed in response to these values.
+5. A fact that the check shows and that was known for fold seed 0: where a final run was made on the laptop (the
+   three smaller datasets), the Feature-MLP of a new run, made on the CUDA machine, gives some users another rank
+   (674 of 6,040 on MovieLens-1M and 648 of 22,363 on Amazon Beauty at fold seed 1; HR@10 differs by -0.08 and
+   +0.00 points). Where both runs were made on the same machine the ranks are equal. As in the published
+   comparisons of fold seed 0, a model is compared with the LST and the Feature-MLP of the final runs.
+6. SHA-256 (first 16 characters): `lst_tables.py` `52191579caf5f2c5`, `exp/check_seed_runs.py` `35ba1bcc93f959a4`.
+
+**Fold seed 1 of part 1: fetched and checked (20 December 2026, 00:16 GMT).** The 25 files of fold seed 1 (the logs
+of the lists and the runs of the plain list transformer, the MLP on link statistics and LambdaMART, five datasets)
+were copied from the CUDA machine as one compressed archive (27.9 MB of files, 1.03 MB as an `xz` archive) and each
+file has the SHA-256 that it has there. `exp/check_seed_runs.py` on them: every log of the rebuilt lists equals the
+log of the lists of the final run of fold seed 1 in all 8 lines apart from the times; every training log reports
+the numbers of lists of the final run (11,017, 7,130, 82,493, 51,782 and 30,545 training lists; 1,085, 630, 8,298,
+5,169 and 3,089 held out); the Feature-MLP of the new runs has the ranks of the final run for every user on Gowalla
+and Yelp2018, whose final runs were made on the same machine, and another rank for 674 of 6,040, 648 of 22,363 and
+2,454 of 55,187 users on MovieLens-1M, Amazon Beauty and Pinterest-20, whose final runs were made on the laptop
+(HR@10 of Feature-MLP differs by -0.08, +0.00 and -0.01 points). All ten steps of fold seed 1 ended with exit code
+0; the fold seed took 90 minutes. No outcome over five fold seeds exists yet.
+
+**Fold seeds 1 to 4, part 1: the result (20 December 2026, 05:06 GMT).** Part 1 (the plain list transformer, the MLP
+on link statistics and LambdaMART; fold seeds 1 to 4; five datasets) ran on the CUDA machine from 22:40:41 GMT on
+19 December to 04:39:25 GMT on 20 December. All 40 steps ended with exit code 0 and no run was repeated.
+
+1. The files. The 100 files of `results/lsr/seeds/` (111.7 MB) were copied as one `xz` archive of 1.73 MB, and
+   each file has the SHA-256 that it has on the machine of the runs.
+2. The checks of item 4 of the plan (`exp/check_seed_runs.py`, which ended with "ALL CHECKS PASSED"). For all 20
+   pairs of a dataset and a fold seed, the log of the rebuilt lists equals the log of the lists of the final run in
+   all 8 lines apart from the times, and the training logs report the numbers of training lists and of held-out
+   lists of the final run. Feature-MLP of the new runs has the ranks of the final run for every user on Gowalla and
+   Yelp2018 in all four fold seeds. On the three datasets whose final runs were made on the laptop it gives another
+   rank to 674 to 736 of 6,040 users (MovieLens-1M), 531 to 858 of 22,363 (Amazon Beauty) and 936 to 2,454 of
+   55,187 (Pinterest-20), and its HR@10 differs from that of the final run by -0.10 to +0.05 points. As planned,
+   every comparison uses the LST and the Feature-MLP of the final runs.
+3. The second computation. The check program formed the 405 values and verdicts of block U of `lst_tables.py` for
+   these three models again from the result files, and none differed.
+4. The outcome by the rule fixed before the runs (per user the mean over the five fold seeds; LST minus the model
+   in points, with the standard error over the users; HR@10, then NDCG@10; datasets in the order MovieLens-1M,
+   Amazon Beauty, Pinterest-20, Gowalla, Yelp2018).
+   - LambdaMART: +0.02 (0.23) tie, -0.19 (0.07) loss, +0.31 (0.05) win, +0.34 (0.10) win, +0.18 (0.07) win;
+     NDCG@10 +0.15 (0.14) tie, -0.08 (0.03) loss, +0.15 (0.02) win, +0.43 (0.06) win, +0.12 (0.03) win.
+   - MLP on link statistics: +0.51 (0.21) win, +0.10 (0.05) tie, +0.13 (0.04) win, +0.79 (0.10) win, +0.16 (0.06)
+     win; NDCG@10 +0.54, +0.10, +0.06, +0.63, +0.09, a win on all five.
+   - Plain list transformer: +0.96, +0.22, +0.18, +1.10, +0.28 and NDCG@10 +0.68, +0.19, +0.08, +0.89, +0.14, a
+     win in all ten cases.
+   - None of the 30 verdicts differs from the verdict of fold seed 0. The loss to LambdaMART on Amazon Beauty and
+     the tie with it on MovieLens-1M stand. LambdaMART reaches 99% of the gain of LST over EASE in HR@10 on
+     MovieLens-1M, 132% on Amazon Beauty, -6% on Pinterest-20, 85% on Gowalla and 76% on Yelp2018.
+   - Single fold seeds (25 for a model): LST is above LambdaMART in HR@10 in 18, by at least two standard errors
+     in 13, and below it by at least two standard errors in 4, all four on Amazon Beauty. It is above the MLP on
+     link statistics in all 25 (by two standard errors in 15) and above the plain list transformer in all 25 (in
+     24).
+   - The HR@10 of a model varies little over the fold seeds: the standard deviation is 0.04 to 0.16 points for
+     LambdaMART (the largest on MovieLens-1M), 0.03 to 0.06 for the MLP on link statistics and 0.01 to 0.05 for the
+     plain list transformer.
+5. What follows. The statements of the paper about these three models will rest on these numbers. Its text is
+   changed in one pass when parts 2 and 3 are complete; until then it gives fold seed 0 for them, marked as such.
+6. The entries of the plan above were written into this file before the runs. They had not been committed to the
+   repository when the runs were made.
+
+**Time of re-ranking one list: the result (20 December 2026, 05:06 GMT).** `exp/rerank_time.py` ran on the CUDA
+machine from 04:41:00 to 04:54:21 GMT on 20 December, after part 1 had ended and before parts 2 and 3 started
+(04:54:47 GMT). A look at the machine at 04:47 GMT showed no other busy process. The load averages that the launcher
+printed (3.2 to 7.1) come from the preparation of the program itself, which trains LambdaMART and fits EASE on all
+cores before the timed pass on one thread.
+
+1. The check inside the program: on every dataset the shortlist and all inputs were identical to the cached test
+   lists of fold seed 0 for 1,000 of 1,000 users. One network of LST has 22,170 parameters. LambdaMART has 22 to
+   383 trees per model.
+2. One request, median and 95th percentile in milliseconds over 1,000 users (MovieLens-1M, Amazon Beauty,
+   Pinterest-20, Gowalla, Yelp2018):
+   - EASE alone: 0.2 (0.7), 0.2 (0.2), 0.2 (0.2), 0.4 (1.4), 0.5 (1.4);
+   - with Feature-MLP: 0.9 (1.7), 0.8 (0.8), 0.8 (0.9), 1.1 (2.1), 1.2 (2.1);
+   - with LambdaMART: 7.7 (21.8), 3.5 (3.7), 3.6 (4.0), 4.6 (6.2), 3.2 (4.9);
+   - with LST, one network: 7.1 (21.2), 2.4 (2.5), 2.8 (3.1), 2.8 (4.4), 3.1 (4.7);
+   - with LST, three networks: 9.7 (23.8), 4.9 (5.1), 5.4 (5.8), 5.4 (7.1), 5.7 (7.4).
+3. The steps. One network takes 1.21 to 1.26 ms and the two others with the average 2.52 to 2.64 ms. The link
+   tokens with the scaling take 0.95 to 1.27 ms on four datasets and 5.55 ms on MovieLens-1M (95th percentile
+   18.88 ms), where the timed users have a median of 92 history items against 4 to 30. On the GPU, with the list
+   moved to it and the scores back, one network takes 1.70 to 1.78 ms, more than on one CPU thread. A request with
+   three networks takes 11 to 45 times the median time of EASE alone.
+4. The result file names the processor only as `x86_64`; the machine is the one named in the plan.
+5. As planned, all times are given in the cost section of the paper and in a table of its supplement, with the
+   limits of item 3 of the plan, and no statement about a particular service is made from them.
+
+**Fold seeds 1 to 4, parts 2 and 3: the check before the runs, and the start (20 December 2026, 05:11 GMT).**
+`exp/lsr_seeds.sh` was run for parts 2 and 3 with fold seed 0 of MovieLens-1M on the cached lists of fold seed 0
+(04:54:47 to 05:00:28 GMT, on the CUDA machine, after the timing run). All 56 arrays of its four result files were
+identical to the published files of fold seed 0: the ranks of the validation item and of the test item under the
+three other ablation variants (`results/lsr/compare/lsr_nolinks_ml-1m.npz`, `lsr_nolist_ml-1m.npz`,
+`lsr_nocc_ml-1m.npz`, also the ranks among the sampled items) and under EASE, Feature-MLP, score smoothing and the
+PRM-style, DIN-style and MIR-style models (`results/lsr/compare/baselines_ml-1m.npz`). The runs of fold seeds 1 to 4
+started after this check, on the lists that part 1 had built.
+
+**Fold seeds 1 to 4, part 2: the result (20 December 2026, 08:44 GMT).** Part 2 (the variants of LST without link
+tokens, without the attention bias and without the attention across the list; fold seeds 1 to 4; five datasets) ran
+on the CUDA machine from 05:00:28 to 08:24:37 GMT on 20 December, after the check of the entry above. All 20 steps
+ended with exit code 0 and no run was repeated. Part 3 started at 08:24:37 GMT and was still running when this entry
+was written.
+
+1. The files. The 120 files of part 2 in `results/lsr/seeds/` (195.4 MB) were copied as one `xz` archive of
+   1.67 MB, and each file has the SHA-256 that it has on the machine of the runs.
+2. The checks of item 4 of the plan (`exp/check_seed_runs.py`, which ended with "ALL CHECKS PASSED"; part 1: 40 of
+   40 result files, part 2: 60 of 60, part 3: none yet). For all 20 pairs of a dataset and a fold seed, the stored
+   settings name the lists and the variant, the users and the ranks of EASE are those of the final run, and the
+   training logs report the numbers of training lists and of held-out lists of the final run. Feature-MLP has the
+   same ranks in all new runs of a fold seed; against the final runs it differs as written in the entry of part 1.
+3. The second computation. The check program formed the values and verdicts of block U of `lst_tables.py` again
+   from the result files, 810 for the six models that are complete (405 of them for the three variants of part 2),
+   and none differed.
+4. The outcome by the rule fixed before the runs (per user the mean over the five fold seeds; LST minus the variant
+   in points, with the standard error over the users; datasets in the order MovieLens-1M, Amazon Beauty,
+   Pinterest-20, Gowalla, Yelp2018).
+   - Without link tokens: HR@10 +0.64 (0.21) win, +0.16 (0.06) win, +0.18 (0.04) win, +0.81 (0.09) win, +0.23
+     (0.06) win; NDCG@10 +0.42 (0.11), +0.12 (0.03), +0.07 (0.02), +0.66 (0.05), +0.10 (0.03), a win on all five.
+   - Without the attention bias: HR@10 +0.42 (0.15) win, +0.07 (0.03) win, +0.11 (0.04) win, +0.17 (0.06) win,
+     +0.07 (0.04) tie; NDCG@10 +0.37 (0.08) win, +0.05 (0.01) win, +0.05 (0.02) win, +0.15 (0.03) win, +0.03 (0.02)
+     tie.
+   - Without the attention across the list: HR@10 +0.82 (0.20) win, +0.08 (0.06) tie, +0.14 (0.05) win, +0.45
+     (0.08) win, +0.12 (0.05) win; NDCG@10 +0.70 (0.11) win, +0.06 (0.02) win, +0.07 (0.02) win, +0.33 (0.04) win,
+     +0.03 (0.02) tie.
+   - Every variant is below LST on every dataset in both metrics, as with fold seed 0. Over the ten cases of a
+     variant (five datasets, two metrics), the difference is at least two standard errors in ten without link
+     tokens, in eight without the attention bias and in eight without the attention across the list (fold seed 0:
+     nine, eight, seven). With the plain list transformer of part 1 (ten of ten), these are the four variants of
+     the ablation.
+   - Six of the 30 verdicts of these three variants differ from the verdict of fold seed 0. Four ties became wins
+     of LST: without link tokens on Amazon Beauty in HR@10; without the attention bias on Amazon Beauty and on
+     Gowalla in HR@10; without the attention across the list on Amazon Beauty in NDCG@10. Two wins became ties:
+     without the attention bias on Yelp2018, in HR@10 (+0.07, SE 0.04) and in NDCG@10 (+0.03, SE 0.02).
+   - Each variant against Feature-MLP in HR@10 (variant minus Feature-MLP). Without link tokens: +0.23 tie, +0.04
+     tie, +0.03 tie, +0.37 win, +0.06 tie. Without the attention bias: +0.44 (0.22) tie, +0.14 win, +0.10 win,
+     +1.02 win, +0.21 win. Without the attention across the list: +0.04 tie, +0.12 tie, +0.07 tie, +0.73 win, +0.16
+     win. Against EASE the variant without link tokens ties on Pinterest-20 (+0.11, SE 0.06) and wins on the other
+     four datasets; the other two variants win on all five.
+   - The two new inputs alone and together, from the same five-seed means. The link tokens added to the plain list
+     transformer: HR@10 +0.54 win, +0.15 win, +0.07 tie, +0.93 win, +0.20 win. The attention bias added to the
+     plain list transformer: +0.32 win, +0.06 tie, -0.00 tie, +0.29 win, +0.05 tie. The gain from both minus the
+     sum of the two single gains: HR@10 +0.10 tie, +0.01 tie, +0.11 (0.04) win, -0.12 tie, +0.02 tie; in NDCG@10 a
+     win on Pinterest-20 (+0.04, SE 0.02), a loss on Gowalla (-0.08, SE 0.04) and three ties. With fold seed 0
+     alone, none of these ten differences reached two standard errors.
+   - Single fold seeds (25 for a variant): LST is above the variant without link tokens in HR@10 in all 25, by at
+     least two standard errors in 23; above the variant without the attention bias in 23, by at least two standard
+     errors in 15; above the variant without the attention across the list in all 25, by at least two standard
+     errors in 20. In no single fold seed is LST below a variant by two standard errors.
+   - The standard deviation of the HR@10 of a variant over the fold seeds is 0.01 to 0.08 points.
+5. What follows. The statements of the paper about the ablation will rest on these numbers. Its text is changed in
+   one pass when part 3 is complete; until then it gives fold seed 0 for the ablation, marked as such.
+
+**The table program: one more block (20 December 2026, 08:51 GMT).** `lst_tables.py` was extended by block W. It
+was added after the results of parts 1 and 2 had been read and while part 3 was running.
+
+1. What it prints. For each recommender that ranks the whole catalog (the six trained and the three closed-form
+   ones), LST averaged over the five fold seeds minus the recommender, in HR@10 and in NDCG@10, with the standard
+   error, the ratio to it and the verdict; the counts of wins, ties and losses; the verdicts that differ from those
+   with LST of fold seed 0; the case in which the extension of a grid changed the selected setting. It also writes
+   two row files, `tab_d_full_s5.tex` and `tab_d_full_ndcg_s5.tex`.
+2. Nothing is computed in a new way. The block reads the per-user differences that block C already forms and
+   printed in part ("LST 5 seeds minus it": HR@10 for all nine recommenders, NDCG@10 for the trained ones).
+3. Why. With the comparison re-rankers and the ablation variants on five fold seeds, the paper can compare every
+   model with the mean of LST over the five fold seeds, which is the LST of its main table. The differences with
+   LST of fold seed 0 alone stay in blocks C and K and in their tables.
+4. The check of the change. With the new program, the 38 files that it wrote before are identical byte for byte
+   except `numbers.txt`, and `numbers.txt` differs only by the added lines of block W: no earlier line is changed
+   or removed, so blocks U and V are as they were when `exp/check_seed_runs.py` checked them.
+5. The outcome. Against the six trained recommenders: 29 wins and 1 tie of 30 in HR@10 and the same in NDCG@10; the
+   tie is XSimGCL on Pinterest-20 (+0.18, SE 0.10, and +0.10, SE 0.05). Against the three closed-form recommenders:
+   15 wins of 15 in each metric. None of the 90 verdicts differs from the verdict with LST of fold seed 0.
+6. SHA-256 (first 16 characters): `lst_tables.py` `3a2c1d71034a2336` (before this change `52191579caf5f2c5`);
+   `exp/check_seed_runs.py` is unchanged (`35ba1bcc93f959a4`).
+
+**Fold seeds 1 to 4, part 3: the result (20 December 2026, 13:44 GMT).** Part 3 (score smoothing and the PRM-style,
+DIN-style and MIR-style re-rankers; fold seeds 1 to 4; five datasets) ran on the CUDA machine from 08:24:37 to
+11:11:41 GMT on 20 December, directly after part 2. All 20 steps ended with exit code 0 and no run was repeated. The
+run log of parts 2 and 3 has 40 steps, 40 with exit code 0. With this part, all ten models of the plan (four
+re-rankers, two controls, four ablation variants) have five fold seeds on all five datasets.
+
+1. The files. The 40 files of part 3 in `results/lsr/seeds/` (65.2 MB) were copied as one `xz` archive of 1.61 MB,
+   and each file has the SHA-256 that it has on the machine of the runs. The folder now holds 260 files.
+2. The checks of item 4 of the plan (`exp/check_seed_runs.py --all` with the two run logs, which ended with "ALL
+   CHECKS PASSED"; part 1: 40 of 40 result files, part 2: 60 of 60, part 3: 20 of 20). For all 20 pairs of a
+   dataset and a fold seed, the stored settings name the lists and the models, the users and the ranks of EASE are
+   those of the final run, and Feature-MLP has the same ranks in all new runs of a fold seed; against the final
+   runs it differs as written in the entry of part 1.
+3. The second computation. The check program formed the values and verdicts of block U of `lst_tables.py` again
+   from the result files: 50 rows (a dataset and a model), 1,350 values and verdicts, and none differed.
+4. The outcome by the rule fixed before the runs (per user the mean over the five fold seeds; LST minus the model
+   in points, with the standard error over the users; datasets in the order MovieLens-1M, Amazon Beauty,
+   Pinterest-20, Gowalla, Yelp2018).
+   - PRM-style: HR@10 +1.62 (0.25), +0.34 (0.07), +0.22 (0.05), +1.29 (0.11), +0.37 (0.07); NDCG@10 +0.99 (0.14),
+     +0.24 (0.03), +0.10 (0.02), +0.97 (0.06), +0.18 (0.03). A win of LST in all ten cases.
+   - DIN-style: HR@10 -0.81 (0.29) loss, +0.04 (0.08) tie, +0.28 (0.05) win, +1.62 (0.12) win, +0.36 (0.08) win;
+     NDCG@10 -0.61 (0.18) loss, +0.04 (0.04) tie, +0.12 (0.02) win, +1.22 (0.07) win, +0.17 (0.04) win.
+   - MIR-style: HR@10 -1.05 (0.29) loss, +0.01 (0.07) tie, +0.23 (0.05) win, +1.48 (0.11) win, +0.43 (0.08) win;
+     NDCG@10 -0.86 (0.17) loss, +0.03 (0.04) tie, +0.11 (0.02) win, +1.15 (0.06) win, +0.20 (0.04) win.
+   - Score smoothing (a control without training): HR@10 +1.38 (0.31), +0.63 (0.08), +0.29 (0.06), +2.24 (0.13),
+     +0.70 (0.09); NDCG@10 +1.02 (0.18), +0.44 (0.05), +0.13 (0.03), +1.57 (0.07), +0.38 (0.05). A win of LST in all
+     ten cases. Against EASE, score smoothing is a tie in HR@10 on all five datasets (+0.25, -0.03, +0.01, +0.05,
+     +0.03), as with fold seed 0.
+   - The four re-rankers together (LambdaMART of part 1 and the three of this part), 20 comparisons per metric: 14
+     wins, 3 ties and 3 losses of LST in HR@10 and the same counts in NDCG@10. The losses are the DIN-style and the
+     MIR-style model on MovieLens-1M and LambdaMART on Amazon Beauty; the ties are LambdaMART on MovieLens-1M and
+     the DIN-style and the MIR-style model on Amazon Beauty. On the three datasets without time information
+     (Pinterest-20, Gowalla, Yelp2018) LST wins all 12 comparisons in each metric, by +0.18 to +1.62 points of
+     HR@10. The counts and the cases are those of fold seed 0, where the range was +0.20 to +1.54 points.
+   - Verdicts of LST against a model that differ from fold seed 0: none of the 60 against the four re-rankers
+     and the two controls. Over all ten models, 6 of 100 differ, and all six belong to the ablation variants
+     (entry of part 2). The verdicts of a model against Feature-MLP are not in this count; several of them
+     differ between fold seed 0 and the five fold seeds (the lines "minus Feature-MLP" of sections D, E and U of
+     the ledger).
+   - Single fold seeds (25 for a model). LST is above score smoothing and above the PRM-style model in HR@10 in all
+     25, by at least two standard errors in all 25. Against the DIN-style and against the MIR-style model it is
+     above in 18, by at least two standard errors in 15, and below by at least two standard errors in 5: the five
+     fold seeds of MovieLens-1M (-0.70 to -0.93 and -0.86 to -1.24 points).
+   - The standard deviation of the HR@10 of a model over the fold seeds: score smoothing 0.00 to 0.07, PRM-style
+     0.02 to 0.25, DIN-style 0.01 to 0.04, MIR-style 0.01 to 0.16 points.
+   - Each model against Feature-MLP in HR@10 (model minus Feature-MLP). PRM-style: -0.76 loss, -0.13 loss, -0.00
+     tie, -0.10 tie, -0.09 loss. DIN-style: +1.68 win, +0.16 tie, -0.07 tie, -0.43 loss, -0.08 tie. MIR-style:
+     +1.91 win, +0.20 win, -0.02 tie, -0.30 loss, -0.15 loss. Score smoothing: -0.51 tie, -0.43 loss, -0.08 tie,
+     -1.06 loss, -0.42 loss.
+   - The plain list transformer minus the PRM-style model: HR@10 +0.66 win, +0.12 win, +0.04 tie, +0.18 win, +0.09
+     win; NDCG@10 a win on all five (+0.30, +0.05, +0.03, +0.08, +0.05).
+   - The highest mean HR@10 among the re-rankers of the shortlist: the MIR-style model on MovieLens-1M (13.41; LST
+     12.36), LambdaMART on Amazon Beauty (8.65; LST 8.46), LST on Pinterest-20 (8.09), Gowalla (20.66) and Yelp2018
+     (7.99).
+5. What follows. The comparisons of the paper with the re-rankers, the controls and the ablation variants rest on
+   these five fold seeds, whichever way they went: the two losses on MovieLens-1M and the loss on Amazon Beauty are
+   stated as losses. The condition of 17 December was judged on fold seed 0 and is not judged again. The text for
+   parts 1 and 2 and for the recommenders that rank the whole catalog was prepared in the sources of the paper
+   while part 3 ran (this replaces the last sentence of the entry of part 2); the paper was built only after part 3
+   had been checked.
+6. SHA-256 (first 16 characters), unchanged: `lst_tables.py` `3a2c1d71034a2336`, `exp/check_seed_runs.py`
+   `35ba1bcc93f959a4`.
+
+**Sensitivity of LST to three of its settings: the plan, written before any run (20 December 2026, 16:17 GMT).**
+LST has 32 hidden units, 16 link tokens per candidate and two blocks. These three settings were fixed once, before
+any result of LST was seen, and were never varied. A reader may ask how much the results depend on them. The study
+below answers this. It is made after all test results of LST, of the comparison models and of the ablation variants
+are known, it reads the test item again, and it is exploratory. The frozen model is not changed by it, whatever it
+shows, and no other number of the study changes.
+
+1. What is run. No model code is new or changed. `exp/lsr.py` (SHA-256 `1e2d392e43f0369f`, the program of the final
+   runs) takes the three settings as options. `exp/lsr_sens.sh` (new) calls it for one dataset and one fold seed
+   with six settings, each of which differs from the frozen model in ONE setting:
+   - hidden units 16 (`d16`) and 64 (`d64`); frozen: 32. The four attention heads stay.
+   - blocks 1 (`b1`) and 3 (`b3`); frozen: 2.
+   - link tokens per candidate 8 (`t8`) and 32 (`t32`); frozen: 16. The cached lists hold, for a history of more
+     than 32 items, the 24 links with the largest and the 8 with the smallest forward weight, strongest first. The
+     frozen model reads the first 12 and the last 4 of them. With 8 tokens the program reads the first 4 and the
+     last 4, and with 32 tokens all that the lists hold, that is 24 and 8. A candidate of a user with fewer history
+     items than tokens has one token per history item in every setting.
+   Everything else is as in the final runs: the cached lists of the fold seed with the validation and the test
+   item (fold seed 0: the lists of the comparison runs of fold seed 0; fold seeds 1 to 4: the lists of the runs of
+   19 and 20 December), three network seeds, 15 epochs, the optimizer, the batch size, the dropout, the choice of
+   the epoch on the held-out tenth of the fold users, and the average of the three standardized scores.
+   Five datasets, five fold seeds and six settings make 150 runs, on the CUDA machine, fold seed 0 first. Results:
+   `results/lsr/sens/lsr_<setting>_<name>_s<seed>.npz` and `.log`.
+   Not varied: the length of the shortlist (50). It is fixed in the cached lists, and another length would need new
+   lists and new fits of EASE for every fold. The number of averaged networks was already examined (section P of
+   the ledger).
+2. The reference is LST of the final runs with its five fold seeds (`results/lsr/final`). It is not trained again.
+   As in the comparison runs of fold seeds 1 to 4, the final runs of three datasets were made on another machine.
+3. The rule for reading the result, fixed now. Per user, the outcome of a setting is its mean over the five fold
+   seeds, as for LST. The difference is the setting minus LST, its mean over the users is reported in points with
+   the standard error over the users, for HR@10 and NDCG@10 on the test item. A setting is called better or worse
+   than the frozen one on a dataset only if the difference is at least two standard errors; otherwise we say that
+   no difference was detected, which is not a proof of equality. All six settings on all five datasets are
+   reported, whichever way they go, with the value of each fold seed, the standard deviation over the fold seeds
+   and the number of parameters of a network. The validation item is reported in the same way.
+   What will be said. If a setting is better than the frozen one on a dataset, this is stated with its size, and
+   it is stated that the frozen setting was chosen before any result and is kept: the better setting is not
+   adopted and no comparison of the study is repeated with it. If no setting is better anywhere, we say that we
+   detected no better setting among the six, and no more.
+4. Checks before the runs. (i) Memory, measured without training anything: the largest dataset (82,017 training
+   lists) needs at most 10.3 GB with 16 tokens and 13.9 GB with 32 tokens while the lists are prepared; the machine
+   has 15 GB and swap space, and the preparation took 34 seconds. (ii) The command of `exp/lsr_sens.sh` with the
+   frozen settings is run on the cached lists of Yelp2018, fold seed 0, whose final run was made on this machine.
+   The runs start only if every array of its result equals the saved file of the final run.
+5. Checks after the runs. All 150 result files exist; the settings stored in each file are those of its name;
+   the users and the ranks of EASE in each file equal those of the final run of its fold seed; each log reports
+   the numbers of training lists of the final run; the launcher log shows exit code 0 for every step; the numbers
+   of the tables are computed a second time by a separate program.
+6. A run that fails is repeated with the same command and noted. If a setting cannot be run on a dataset for lack
+   of memory, it is reported as not run there and given for the other datasets.
+
+**Sensitivity of LST: the check before the runs, and the start (20 December 2026, 16:24 GMT).** The launcher on
+the CUDA machine first trained the frozen settings through `exp/lsr_sens.sh` on the cached lists of Yelp2018, fold
+seed 0 (16:19:31 to 16:22:51 GMT). All 14 arrays of the result were identical to the saved file of the final run of
+that fold seed (`results/lsr/final/lsr_final_yelp2018_s0.npz`): the users and the ranks of the validation and the
+test item under EASE, Feature-MLP and LST, also among the sampled items. The file of the final run on that machine
+holds the same arrays as the published file, which differs only in the folder name stored with it. So the command
+and the cached lists give the frozen model exactly, and a run of the study differs from it in the one setting that
+its name states. The 150 runs started at 16:22:51 GMT, fold seed 0 first, one at a time. Programs: `exp/lsr_sens.sh`
+(SHA-256, first 16 characters, `29667ff182be2890`), `exp/lsr.py` `1e2d392e43f0369f`.
+
+**The table program and a check program for the sensitivity runs (20 December 2026, 16:34 GMT).** Written while
+the runs were going and before any of their results was read.
+
+1. `lst_tables.py` has one more block, X. It writes nothing until all 150 result files of `results/lsr/sens` exist.
+   Then it prints, per dataset and setting, the accuracy over five fold seeds, each fold seed, the standard
+   deviation over the fold seeds, the setting minus LST (final runs) in HR@10 and NDCG@10 with the standard error
+   and the word of the rule (better, worse, no difference), each fold seed alone, and the same for the validation
+   item; summaries over the datasets; the number of parameters of a network for each setting; and six row files
+   (`tab_sens_hr`, `tab_sens_ndcg`, `tab_sens_val_hr`, `tab_sens_val_ndcg`, `tab_sens_levels`, `tab_sens_each`).
+   The numbers of parameters come from a formula that counts the layers of the class `LSR` of `exp/lsr.py`; for the
+   five sizes of the study it gives the count of the class itself (22,170 for the frozen model; 5,978 and 85,274
+   with 16 and 64 hidden units; 13,626 and 30,714 with 1 and 3 blocks). The option `--sens DIR` exists for tests.
+2. The check of the change: with the new program and without the new runs, all 49 files that it wrote before are
+   identical byte for byte to those of the checked run of 13:44 GMT, so blocks A to W are as they were.
+3. `exp/check_sens_runs.py` is new. It makes the checks of item 5 of the plan and computes the numbers of block X
+   a second time from the result files, in another way, and counts the parameters on the class itself.
+4. Both were tried on made-up result files in a scratch folder (the ranks of the final runs with a few entries
+   moved). These files are not results and were deleted from no result folder, because they never were in one.
+   On them the check program passed, and it failed, as it must, when one number of the ledger was altered.
+5. SHA-256 (first 16 characters): `lst_tables.py` `e7a5833d93220bad` (before this change `3a2c1d71034a2336`),
+   `exp/check_sens_runs.py` `de7f6751e096aba5`, `exp/check_seed_runs.py` unchanged (`35ba1bcc93f959a4`).
+
+**Sensitivity of LST: the result (21 December 2026, 08:41 GMT).** The 150 runs ran on the CUDA machine from 16:22:51
+GMT on 20 December to 02:26:07 GMT on 21 December, after the check of the entry above. All 25 steps (five datasets,
+five fold seeds) ended with exit code 0 and no run was repeated.
+
+1. The files. The 150 result files and their 150 logs in `results/lsr/sens/` (488.6 MB) were copied as one `xz`
+   archive of 2.70 MB, and each file has the SHA-256 that it has on the machine of the runs.
+2. The checks of item 5 of the plan (`exp/check_sens_runs.py --all` with the run log, which ended with "ALL CHECKS
+   PASSED"). All 150 result files exist; the settings stored in each file are those of its name and all others are
+   the frozen ones; the users and the ranks of EASE equal those of the final run of the same fold seed; every log
+   reports the numbers of training lists and held-out lists of the final run and the setting of its name; the run
+   log has 25 steps, 25 with exit code 0. Feature-MLP has the same ranks in all six runs of a dataset and fold seed;
+   on Gowalla and Yelp2018 it equals the final runs, and on the three datasets whose final runs were made on the
+   laptop it gives some users another rank, as in the entries of the comparison runs.
+3. The second computation. The check program formed the 780 values and verdicts of block X again from the result
+   files, and none differed; it counted the parameters of each size on the network class itself, and they equal
+   the ledger. With the new results the ledger differs from that of 13:44 GMT on 20 December only by the 50 added
+   lines of block X.
+4. The outcome by the rule fixed before the runs (per user the mean over the five fold seeds; the setting minus the
+   frozen LST in points, with the standard error over the users; datasets in the order MovieLens-1M, Amazon Beauty,
+   Pinterest-20, Gowalla, Yelp2018; test item unless said otherwise).
+   - 16 hidden units (5,978 parameters): HR@10 -0.61 (0.17) worse, +0.00 (0.04), -0.05 (0.02) worse, -0.20 (0.05)
+     worse, -0.00 (0.03); NDCG@10 worse on the same three datasets.
+   - 64 hidden units (85,274 parameters): HR@10 +0.66 (0.18) better, +0.09 (0.04) better, +0.00 (0.02), +0.21 (0.05)
+     better, +0.02 (0.03); NDCG@10 better on the same three datasets (+0.45, +0.09, +0.11). On the validation item
+     it is better on Amazon Beauty, Gowalla and Yelp2018 and worse on MovieLens-1M, by 1.97 points of HR@10 (SE 0.24).
+     With single fold seeds it is higher in HR@10 in 22 of 25 cases, by at least two standard errors in 11, and
+     never lower by two standard errors.
+   - 1 block (13,626 parameters): HR@10 worse on Pinterest-20 (-0.06, SE 0.02) and Gowalla (-0.13, SE 0.05), no
+     difference detected on the other three; NDCG@10 the same.
+   - 3 blocks (30,714 parameters): no difference detected in HR@10 on any dataset (-0.03 to +0.11); NDCG@10 better on
+     Amazon Beauty (+0.06, SE 0.02) and worse on Pinterest-20 (-0.02, SE 0.01).
+   - 8 link tokens: no difference detected in HR@10 on any dataset (-0.08 to +0.03); NDCG@10 worse on Gowalla (-0.06,
+     SE 0.02).
+   - 32 link tokens: no difference detected on any dataset in either metric (HR@10 -0.04 to +0.23).
+   - Over the 30 cases of a metric (six settings, five datasets): HR@10 3 better, 5 worse, 22 with no difference
+     detected; NDCG@10 4 better, 7 worse, 19.
+5. What follows, by the rule. A wider network than the frozen one, with 64 instead of 32 hidden units, is more
+   accurate on three of the five datasets in both metrics, by 0.09 to 0.66 points of HR@10. The frozen setting was
+   chosen before any result and is kept: the wider network is not adopted, and no comparison of the study is
+   repeated with it. The paper states this, with its size, and that the LST it reports is therefore not the most
+   accurate version of its design that we found. Narrower or shallower networks lose on two or three datasets;
+   neither a third block nor another number of link tokens changed HR@10 by two standard errors on any dataset.

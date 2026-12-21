@@ -1,9 +1,13 @@
 #!/usr/bin/env python
 """Tables and numbers of the study of the link-set transformer (LST), computed from the saved result files only.
 
-    python lst_tables.py [--out DIR]     writes DIR/numbers.txt (every number that the text, the tables and the
+    python lst_tables.py [--out DIR] [--seeds DIR] [--time DIR]
+                                         writes DIR/numbers.txt (every number that the text, the tables and the
                                          supplement of the paper quote, with the file it comes from) and
                                          DIR/tab_*.tex (the rows of the tables). DIR is tables/lst by default.
+                                         --seeds and --time name the folders with the comparison runs of fold seeds
+                                         1 to 4 and with the measured times (results/lsr/seeds and results/lsr/time
+                                         by default; blocks U and V are written when these files are there).
 
 No model is trained (under a minute on a laptop). Nothing is typed by hand: every value is read from the
 per-user ranks in results/lsr, from the result files of the trained recommenders in exp/results, or from the
@@ -975,6 +979,345 @@ if "TK" in globals() and all(os.path.exists(os.path.join(roldir, f"lsr_role-{t}_
             "Links of LST that the choice by cosine keeps (of 16) & " + " & ".join(f"{RD[(n, 'kept')][0]:.2f}" for n, _, _ in DATA) + "\\\\",
             "Links of LST that the random choice keeps (of 16) & " + " & ".join(f"{RD[(n, 'kept')][1]:.2f}" for n, _, _ in DATA) + "\\\\", "\\addlinespace"] + rows
     write("tab_roles_long", rows)
+
+# ------------------------------------------------------------------ U. comparison models and ablation variants on five fold seeds (after the test runs)
+# The plan and the rule for reading the result were written into NOTES.md ("Fold seeds 1 to 4 for the comparison runs")
+# before the runs. Fold seed 0 of a model is its published run (blocks D and E, results/lsr/compare); fold seeds 1 to 4
+# are in results/lsr/seeds (exp/lsr_seeds.sh, the same commands). LST and Feature-MLP of a fold seed are those of the
+# final runs (block B). Per user, the outcome of a model is its mean over the five fold seeds; a difference is the mean
+# over the users of the difference of these means, and its standard error is taken over the users.
+import ast
+SEEDDIR = os.path.abspath(sys.argv[sys.argv.index("--seeds") + 1]) if "--seeds" in sys.argv else os.path.join(RES, "seeds")
+RR_FILE = {"agg": "closest", "lgbm": "closest", "smooth": "others", "prm": "others", "din": "others", "mir": "others"}
+ALL10 = RERANK + VARIANTS
+def seed_file(m, name, s): return os.path.join(SEEDDIR, f"{RR_FILE[m]}_{name}_s{s}.npz" if m in RR_FILE else f"lsr_{m}_{name}_s{s}.npz")
+DONE5 = {m: all(os.path.exists(seed_file(m, n, s)) for n, _, _ in DATA for s in range(1, 5)) for m, _ in ALL10}
+if any(DONE5.values()):
+    say("\nU. COMPARISON MODELS AND ABLATION VARIANTS ON FIVE FOLD SEEDS, test item. Fold seed 0 of a model: its run of blocks D and E (results/lsr/compare). Fold seeds 1 to 4: "
+        "results/lsr/seeds/closest_<name>_s<seed>.npz (MLP on link statistics, LambdaMART), others_<name>_s<seed>.npz (score smoothing, PRM-style, DIN-style, MIR-style) and "
+        "lsr_<variant>_<name>_s<seed>.npz (exp/lsr_seeds.sh, the commands of the runs of fold seed 0). LST and Feature-MLP of a fold seed: the final runs (block B). Per user, the "
+        "outcome of a model is its mean over the five fold seeds. Runs and analysis made after the test runs; the rule for reading them was written down before the runs.")
+    say("  models with the four new fold seeds on all five datasets: " + (", ".join(lab for m, lab in ALL10 if DONE5[m]) or "none") + "; not complete: "
+        + (", ".join(f"{lab} ({sum(os.path.exists(seed_file(m, n, s)) for n, _, _ in DATA for s in range(1, 5))} of 20 runs)" for m, lab in ALL10 if not DONE5[m]) or "none"))
+    def avg(rs, fn, k=10): return np.mean([fn(r, k) for r in rs], 0)
+    def un(d): return d[0] / d[1] if d[1] > 0 else 0.0
+    def dse(d): return f"{d[0]:+.2f} (SE {d[1]:.2f}, {un(d):+.1f} SE, {verdict(*d)})"
+    def neg(d): return (-d[0], d[1])
+    done5 = [(m, lab) for m, lab in ALL10 if DONE5[m]]
+    S5, S5F, C5 = {}, {}, {}
+    for name, key, label in DATA:
+        f = F[name]; rule = "recent" if RECENT[name] else "random"; say(f"  {label}")
+        for m, lab in done5:
+            rr = m in RR_FILE
+            z0 = np.load(os.path.join(RES, "compare", f"baselines_{name}.npz" if rr else f"lsr_{m}_{name}.npz"))
+            kt, kf, ke = (f"test_{m}", "test_FTR", "EASE") if rr else ("test_lsr", "test_ftr", "ease")
+            assert np.array_equal(z0[kt], B[name][m] if rr else V[name][m]), (name, m)
+            rs, fr = [z0[kt]], [z0[kf]]
+            for s in range(1, 5):
+                z = np.load(seed_file(m, name, s)); a = ast.literal_eval(str(z["args"]))
+                assert a["tag"] == f"{name}_lam{LAM[name]}_{rule}_s{s}" and a["seeds"] == 3, (name, m, s, a["tag"])
+                assert (m in a["models"].split(",")) if rr else (a["variant"] == m), (name, m, s)
+                assert np.array_equal(z["test_users"], f["users"]) and np.array_equal(z["test_" + ke], f["ease"]) and np.array_equal(z["eval_" + ke], f["v_ease"]), (name, m, s)
+                rs.append(z[kt]); fr.append(z[kf])
+            S5[(name, m)] = rs; S5F[(name, m)] = fr; hs = [lev(hit(r)) for r in rs]
+            LEV[(name, m + "@5")] = tuple(float(np.mean([lev(fn(r, k)) for r in rs])) for k in (10, 20) for fn in (hit, gain)); L = LEV[(name, m + "@5")]
+            c = dict(sd=float(np.std(hs, ddof=1)), seeds=hs, each=[mse(hit(a_) - hit(b_)) for a_, b_ in zip(f["lst"], rs)])
+            for nm, fn in (("HR", hit), ("NDCG", gain)):
+                c[nm] = mse(avg(f["lst"], fn) - avg(rs, fn))                     # LST minus the model
+                c[nm + "_ease"] = mse(avg(rs, fn) - fn(f["ease"])); c[nm + "_ftr"] = mse(avg(rs, fn) - avg(f["ftr"], fn))
+            C5[(name, m)] = c
+            say(f"    {lab:36s} HR@10 {L[0]:.2f} (sd over the fold seeds {c['sd']:.2f}; seeds {' '.join(f2(x) for x in hs)}) NDCG@10 {L[1]:.2f} HR@20 {L[2]:.2f} NDCG@20 {L[3]:.2f}; "
+                f"LST minus it: HR@10 {dse(c['HR'])}, NDCG@10 {dse(c['NDCG'])}; each fold seed alone, HR@10: " + " ".join(f"{d:+.2f} ({un((d, s_)):+.1f} SE)" for d, s_ in c["each"])
+                + f"; it minus EASE: HR@10 {dse(c['HR_ease'])}; it minus Feature-MLP: HR@10 {dse(c['HR_ftr'])}, NDCG@10 {dse(c['NDCG_ftr'])}")
+        m0 = done5[0][0]; same = [all(np.array_equal(S5F[(name, m)][s], S5F[(name, m0)][s]) for m, _ in done5) for s in range(5)]
+        nd = [int((np.asarray(a_) != np.asarray(b_)).sum()) for a_, b_ in zip(S5F[(name, m0)], f["ftr"])]; hd = [mse(hit(a_) - hit(b_))[0] for a_, b_ in zip(S5F[(name, m0)], f["ftr"])]
+        say(f"    Feature-MLP trained in these runs against Feature-MLP of the final run of the same fold seed, fold seeds 0 to 4: users with another rank {' '.join(str(x) for x in nd)} of {len(f['users'])}; "
+            f"difference in HR@10 {' '.join(f'{x:+.2f}' for x in hd)}; the same ranks in every one of these runs of a fold seed: {' '.join('yes' if x else 'no' for x in same)}")
+    # ---- summaries over the datasets
+    def s0v(n, m, nm): return verdict(*CMP[(n, m)][nm + "_s0"]) if m in RR_FILE else verdict(*neg(CMP[(n, m)][nm]))     # LST minus the model, fold seed 0 (blocks D and E)
+    changed = []
+    for m, lab in done5:
+        dd = [C5[(n, m)] for n, _, _ in DATA]; ea = [x for d in dd for x in d["each"]]
+        say(f"  LST against {lab}, five fold seeds: HR@10 {[verdict(*d['HR']) for d in dd]}, range {min(d['HR'][0] for d in dd):+.2f} to {max(d['HR'][0] for d in dd):+.2f}; "
+            f"NDCG@10 {[verdict(*d['NDCG']) for d in dd]}, range {min(d['NDCG'][0] for d in dd):+.2f} to {max(d['NDCG'][0] for d in dd):+.2f}; fold seed 0 alone (blocks D and E): "
+            f"HR@10 {[s0v(n, m, 'HR') for n, _, _ in DATA]}, NDCG@10 {[s0v(n, m, 'NDCG') for n, _, _ in DATA]}; of the {len(ea)} single fold seeds (five datasets), LST is higher in HR@10 in "
+            f"{sum(d > 0 for d, _ in ea)}, by at least 2 SE in {sum(d >= 2 * s_ for d, s_ in ea)}, lower by at least 2 SE in {sum(d <= -2 * s_ for d, s_ in ea)}; "
+            f"sd of its HR@10 over the fold seeds {' '.join(f2(d['sd']) for d in dd)}")
+        for (n, _, l), d in zip(DATA, dd):
+            for nm in ("HR", "NDCG"):
+                if s0v(n, m, nm) != verdict(*d[nm]): changed.append(f"{lab}, {l}, {nm}@10: {s0v(n, m, nm)} with fold seed 0, {verdict(*d[nm])} with five ({d[nm][0]:+.2f}, SE {d[nm][1]:.2f})")
+    say(f"  verdicts of LST against a model that differ between fold seed 0 and the five fold seeds ({len(changed)} of {2 * 5 * len(done5)}): " + ("; ".join(changed) or "none"))
+    rrd = [(m, lab) for m, lab in RERANK if DONE5[m]]
+    if all(DONE5[m] for m, _ in four):
+        for nm in ("HR", "NDCG"):
+            v = [verdict(*C5[(n, m)][nm]) for m, _ in four for n, _, _ in DATA]; v3 = [verdict(*C5[(n, m)][nm]) for m, _ in four for n in ("pinterest-20", "gowalla", "yelp2018")]
+            say(f"  LST against the four re-rankers, five fold seeds, {nm}@10: {v.count('win')} wins, {v.count('tie')} ties, {v.count('loss')} losses of {len(v)}; "
+                f"on the three datasets without time information {v3.count('win')} wins of {len(v3)}")
+        rng3 = [C5[(n, m)]["HR"][0] for m, _ in four for n in ("pinterest-20", "gowalla", "yelp2018")]
+        say(f"  LST minus the four re-rankers on the three datasets without time information, five fold seeds, HR@10: {min(rng3):+.2f} to {max(rng3):+.2f}")
+    for m, lab in rrd:
+        dd = [C5[(n, m)] for n, _, _ in DATA]
+        say(f"  {lab} minus Feature-MLP, five fold seeds: HR@10 " + ", ".join(f"{l} {d['HR_ftr'][0]:+.2f} ({verdict(*d['HR_ftr'])})" for (_, _, l), d in zip(DATA, dd))
+            + "; NDCG@10 " + ", ".join(f"{l} {d['NDCG_ftr'][0]:+.2f} ({verdict(*d['NDCG_ftr'])})" for (_, _, l), d in zip(DATA, dd))
+            + "; minus EASE, HR@10 " + ", ".join(f"{l} {d['HR_ease'][0]:+.2f} ({verdict(*d['HR_ease'])})" for (_, _, l), d in zip(DATA, dd)))
+    for v, lab in VARIANTS:
+        if not DONE5[v]: continue
+        dd = [C5[(n, v)] for n, _, _ in DATA]
+        for nm in ("HR", "NDCG"):
+            z = [-un(d[nm]) for d in dd]
+            say(f"  {lab}, five fold seeds, {nm}@10: variant minus LST {min(-d[nm][0] for d in dd):+.2f} to {max(-d[nm][0] for d in dd):+.2f}; below LST on {sum(x < 0 for x in z)} of 5 datasets, "
+                f"by at least 2 SE on {sum(x <= -2 for x in z)}; ratios {' '.join(f'{x:+.1f}' for x in z)}")
+        say(f"  {lab} against Feature-MLP, five fold seeds: HR@10 {[verdict(*d['HR_ftr']) for d in dd]}, range {min(d['HR_ftr'][0] for d in dd):+.2f} to {max(d['HR_ftr'][0] for d in dd):+.2f}; "
+            f"NDCG@10 {[verdict(*d['NDCG_ftr']) for d in dd]}, range {min(d['NDCG_ftr'][0] for d in dd):+.2f} to {max(d['NDCG_ftr'][0] for d in dd):+.2f}; "
+            f"against EASE: HR@10 {[verdict(*d['HR_ease']) for d in dd]}, range {min(d['HR_ease'][0] for d in dd):+.2f} to {max(d['HR_ease'][0] for d in dd):+.2f}")
+    P5 = {}
+    if DONE5["plain"] and DONE5["prm"]:
+        for n, _, _ in DATA: P5[n] = (mse(avg(S5[(n, "plain")], hit) - avg(S5[(n, "prm")], hit)), mse(avg(S5[(n, "plain")], gain) - avg(S5[(n, "prm")], gain)))
+        say("  plain list transformer minus PRM-style, five fold seeds: HR@10 " + ", ".join(f"{l} {dse(P5[n][0])}" for n, _, l in DATA) + "; NDCG@10 " + ", ".join(f"{l} {dse(P5[n][1])}" for n, _, l in DATA))
+    sh = [(lab, m) for m, lab in (("plain", "plain list transformer"), ("agg", "MLP on link statistics"), ("lgbm", "LambdaMART")) if DONE5[m]]
+    if sh:
+        say("  share of the gain of LST over EASE (HR@10, five fold seeds) that another model reaches. Feature-MLP: "
+            + ", ".join(f"{l} {100 * GAIN[(n, 'HR', 10)]['fe'][0] / GAIN[(n, 'HR', 10)]['le'][0]:.0f}%" for n, _, l in DATA)
+            + "".join(f"; {lab}: " + ", ".join(f"{l} {100 * C5[(n, m)]['HR_ease'][0] / GAIN[(n, 'HR', 10)]['le'][0]:.0f}%" for n, _, l in DATA) for lab, m in sh))
+    # ---- the two new inputs alone and together, on five fold seeds (block R on fold seed 0)
+    TW5 = {}
+    if all(DONE5[v] for v in ("nocc", "nolinks", "plain")):
+        say("  the two new inputs alone and together, five fold seeds (block R gives fold seed 0):")
+        TWO5 = [(("lst" if a_ == "lst0" else a_), b_, lab) for a_, b_, lab in TWO]
+        for name, key, label in DATA:
+            R5 = {v: S5[(name, v)] for v in ("nocc", "nolinks", "plain")}; R5["lst"] = F[name]["lst"]
+            for a_, b_, lab in TWO5:
+                TW5[(name, a_, b_)] = (mse(avg(R5[a_], hit) - avg(R5[b_], hit)), mse(avg(R5[a_], gain) - avg(R5[b_], gain)))
+            TW5[(name, "inter")] = tuple(mse((avg(R5["lst"], fn) - avg(R5["nolinks"], fn)) - (avg(R5["nocc"], fn) - avg(R5["plain"], fn))) for fn in (hit, gain))
+            say(f"    {label}: " + "; ".join(f"{lab}: HR@10 {dse(TW5[(name, a_, b_)][0])}, NDCG@10 {dse(TW5[(name, a_, b_)][1])}" for a_, b_, lab in TWO5)
+                + f"; interaction (gain from both minus the sum of the two single gains): HR@10 {dse(TW5[(name, 'inter')][0])}, NDCG@10 {dse(TW5[(name, 'inter')][1])}")
+        for a_, b_, lab in TWO5:
+            dd = [TW5[(n, a_, b_)] for n, _, _ in DATA]
+            say(f"    {lab}: HR@10 verdicts {[verdict(*d[0]) for d in dd]}, range {min(d[0][0] for d in dd):+.2f} to {max(d[0][0] for d in dd):+.2f}; NDCG@10 verdicts {[verdict(*d[1]) for d in dd]}, "
+                f"range {min(d[1][0] for d in dd):+.2f} to {max(d[1][0] for d in dd):+.2f}")
+        dd = [TW5[(n, "inter")] for n, _, _ in DATA]
+        say(f"    interaction: HR@10 verdicts {[verdict(*d[0]) for d in dd]}, range {min(d[0][0] for d in dd):+.2f} to {max(d[0][0] for d in dd):+.2f}; NDCG@10 verdicts {[verdict(*d[1]) for d in dd]}")
+    # ---- rows of tables (each written when the models it needs are complete)
+    if all(DONE5[m] for m, _ in four):                 # Table 3 and its copy at cutoff 20, with the re-rankers as means over the five fold seeds
+        MAIN5 = (MAIN[0], MAIN[1], [("lgbm@5", "LambdaMART"), ("prm@5", "PRM-style"), ("din@5", "DIN-style"), ("mir@5", "MIR-style"), ("ftr5", "Feature-MLP"), ("lst5", "LST (ours)")])
+        for tab, cols in (("tab_main_s5", (0, 1)), ("tab_main20_s5", (2, 3))):
+            allm = [m for blk in MAIN5 for m, _ in blk]; col = {}
+            for name, _, _ in DATA:
+                for c_ in cols: col[(name, c_)] = bold_best([LEV[(name, m)][c_] for m in allm])
+            out = []; HEAD = ("Trained recommenders (whole catalog)", "Closed-form recommenders (whole catalog)", "Re-rankers of the EASE shortlist (mean over five fold seeds)")
+            for bi, blk in enumerate(MAIN5):
+                if bi: out.append("\\addlinespace")
+                out.append("\\multicolumn{11}{@{}l}{\\emph{" + HEAD[bi] + "}}\\\\")
+                for m, lab in blk: out.append(lab + " & " + " & ".join(col[(name, c_)][allm.index(m)] for name, _, _ in DATA for c_ in cols) + "\\\\")
+            write(tab, out)
+    if all(DONE5.values()):
+        ROWS5 = [("smooth", "Score smoothing (no training)"), ("agg", "MLP on link statistics"), ("lgbm", "LambdaMART"), ("prm", "PRM-style"), ("din", "DIN-style"), ("mir", "MIR-style"),
+                 ("plain", "LST variant: plain list transformer"), ("nolinks", "LST variant: without link tokens"), ("nolist", "LST variant: without attention across the list"),
+                 ("nocc", "LST variant: without the attention bias")]
+        def lv5(m, n): return LEV[(n, m)] if m in ("ease", "ftr5", "lst5") else LEV[(n, m + "@5")]
+        order = [("ease", "EASE")] + ROWS5[:2] + [("ftr5", "Feature-MLP")] + ROWS5[2:] + [("lst5", "LST")]
+        write("tab_s5_levels", [lab + " & " + " & ".join(f"{lv5(m, n)[0]:.2f} & {lv5(m, n)[1]:.2f}" for n, _, _ in DATA) + "\\\\" for m, lab in order])
+        sdrow = lambda m, n: GAIN[(n, "HR", 10)]["sd_ftr"] if m == "ftr5" else GAIN[(n, "HR", 10)]["sd_lst"] if m == "lst5" else C5[(n, m)]["sd"]
+        VSHORT = dict(VL)                                  # the variants without the prefix "LST variant:", for the narrower tables
+        write("tab_s5_sd", [VSHORT.get(m, lab) + " & " + " & ".join(f"{sdrow(m, n):.2f}" for n, _, _ in DATA) + "\\\\" for m, lab in order if m != "ease"])
+        RR5 = [("smooth", "Score smoothing (no training)"), ("agg", "MLP on link statistics"), ("ftr5", "Feature-MLP"), ("lgbm", "LambdaMART"), ("prm", "PRM-style"), ("din", "DIN-style"), ("mir", "MIR-style")]
+        def d5(m, n, nm): return GAIN[(n, nm, 10)]["lf"] if m == "ftr5" else C5[(n, m)][nm]
+        rows = []
+        for nm in ("HR", "NDCG"):
+            rows.append("\\multicolumn{6}{@{}l}{\\emph{LST minus the model, " + nm + "@10}}\\\\")
+            rows += [lab + " & " + " & ".join(cell(d5(m, n, nm)) for n, _, _ in DATA) + "\\\\" for m, lab in RR5]
+            if nm == "HR": rows.append("\\addlinespace")
+        write("tab_d_rr_s5", rows)
+        rows = []
+        for nm in ("HR", "NDCG"):
+            rows.append("\\multicolumn{6}{@{}l}{\\emph{Minus Feature-MLP, " + nm + "@10}}\\\\")
+            rows += [lab + " & " + " & ".join(cell(C5[(n, m)][nm + "_ftr"]) for n, _, _ in DATA) + "\\\\" for m, lab in RR5 if m != "ftr5"]
+            rows.append("\\addlinespace")
+        rows.append("\\multicolumn{6}{@{}l}{\\emph{Plain list transformer minus PRM-style}}\\\\")
+        rows += [nm + " & " + " & ".join(cell(P5[n][k]) for n, _, _ in DATA) + "\\\\" for k, nm in ((0, "HR@10"), (1, "NDCG@10"))]
+        write("tab_d_rr_ftr_s5", rows)
+        rows = []
+        for nm in ("HR", "NDCG"):
+            rows.append("\\multicolumn{6}{@{}l}{\\emph{Variant minus LST, " + nm + "@10}}\\\\")
+            rows += [lab + " & " + " & ".join(cell(neg(C5[(n, v)][nm])) for n, _, _ in DATA) + "\\\\" for v, lab in VL]
+            rows.append("\\addlinespace")
+        for nm in ("HR", "NDCG"):
+            rows.append("\\multicolumn{6}{@{}l}{\\emph{Variant minus Feature-MLP, " + nm + "@10}}\\\\")
+            rows += [lab + " & " + " & ".join(cell(C5[(n, v)][nm + "_ftr"]) for n, _, _ in DATA) + "\\\\" for v, lab in VL]
+            if nm == "HR": rows.append("\\addlinespace")
+        write("tab_d_abl_s5", rows)
+        rows = []
+        for k, nm in ((0, "HR@10"), (1, "NDCG@10")):
+            rows.append(f"\\multicolumn{{6}}{{@{{}}l}}{{\\emph{{{nm}}}}}\\\\")
+            for (a_, b_, lab), short in zip(TWO5, ("Tokens, without the bias", "Bias, without the tokens", "Tokens, with the bias", "Bias, with the tokens", "Both")):
+                rows.append(short + " & " + " & ".join(cell(TW5[(n, a_, b_)][k]) for n, _, _ in DATA) + "\\\\")
+            rows.append("Interaction & " + " & ".join(cell(TW5[(n, "inter")][k]) for n, _, _ in DATA) + "\\\\")
+            if k == 0: rows.append("\\addlinespace")
+        write("tab_two_inputs_s5", rows)
+        # each fold seed alone: lowest and highest of the five differences LST minus the model in HR@10
+        write("tab_s5_each", [VSHORT.get(m, lab) + " & " + " & ".join(f"{sg(min(d for d, _ in C5[(n, m)]['each']))} to {sg(max(d for d, _ in C5[(n, m)]['each']))}" for n, _, _ in DATA) + "\\\\"
+                              for m, lab in ROWS5])
+
+# ------------------------------------------------------------------ V. time of re-ranking one shortlist (measured after the test runs)
+# The plan was written into NOTES.md ("Time of re-ranking one list") before the run.
+TIMEDIR = os.path.abspath(sys.argv[sys.argv.index("--time") + 1]) if "--time" in sys.argv else os.path.join(RES, "time")
+if all(os.path.exists(os.path.join(TIMEDIR, f"time_{name}.json")) for name, _, _ in DATA):
+    say("\nV. TIME OF RE-RANKING ONE SHORTLIST, one user at a time, in milliseconds (results/lsr/time/time_<name>.json; exp/rerank_time.py). One CPU thread. The networks have the "
+        "sizes of the paper but are not trained, because the time does not depend on the values of the weights; LambdaMART is trained (fold seed 0). Research code, not optimized. "
+        "Measured after the test runs; plan written down before the run.")
+    TM = {}
+    PIPE = [("EASE", "EASE alone"), ("EASE + Feature-MLP", "with Feature-MLP"), ("EASE + LambdaMART", "with LambdaMART"), ("EASE + LST, one network, CPU", "with LST, one network"),
+            ("EASE + LST, three networks, CPU", "with LST, three networks"), ("EASE + LST, one network, GPU", "with LST, one network, GPU"), ("EASE + LST, three networks, GPU", "with LST, three networks, GPU")]
+    STEP = [("shortlist", "EASE scores and shortlist"), ("features", "List features"), ("design", "Scaling for Feature-MLP"), ("ftr", "Feature-MLP, three heads"), ("tokens", "Link tokens and scaling"),
+            ("lst1_cpu", "LST, one network"), ("lst23_cpu", "LST, two more networks"), ("lst1_gpu", "LST, one network, GPU"), ("lst23_gpu", "LST, two more networks, GPU"),
+            ("lgbm", "LambdaMART, inputs and three models")]
+    for name, key, label in DATA:
+        t = json.load(open(os.path.join(TIMEDIR, f"time_{name}.json"))); TM[name] = t
+        assert t["dataset"] == name and t["cpu_threads"] == 1 and t["tag"].endswith("_s0"), name
+        assert t["same_shortlist"] == t["users"] and t["same_inputs"] == t["users"], (name, "the timed inputs differ from the cached lists")
+        say(f"  {label}: {t['users']} test users, {t['items']} items; items in the history: median {t['history_median']:.0f}, 95th percentile {t['history_p95']:.0f}; the same shortlist and the same "
+            f"inputs as the cached test lists of fold seed 0 for {t['same_inputs']} of {t['users']} users; one network {t['parameters_lst']} parameters; trees of LambdaMART {t['trees']}; "
+            f"processor: {t['machine']}; GPU: {t['gpu'] or 'none'}; PyTorch {t['torch']}")
+        for k_, lab in STEP:
+            if k_ in t["steps"]: v_ = t["steps"][k_]; say(f"    step: {lab:38s} median {v_['median']:.2f}, 95th percentile {v_['p95']:.2f}, mean {v_['mean']:.2f}")
+        for k_, lab in PIPE:
+            if k_ in t["pipelines"]: v_ = t["pipelines"][k_]; say(f"    request: {lab:34s} median {v_['median']:.1f}, 95th percentile {v_['p95']:.1f}, mean {v_['mean']:.1f}")
+        m3 = t["pipelines"]["EASE + LST, three networks, CPU"]["mean"]
+        say(f"    share of the mean time of a request with three networks: " + ", ".join(f"{lab} {100 * t['steps'][k_]['mean'] / m3:.0f}%" for k_, lab in STEP if k_ in ("shortlist", "features", "tokens", "lst1_cpu", "lst23_cpu")))
+    for k_, lab in PIPE:
+        if all(k_ in TM[n]["pipelines"] for n, _, _ in DATA):
+            md = [TM[n]["pipelines"][k_]["median"] for n, _, _ in DATA]; p9 = [TM[n]["pipelines"][k_]["p95"] for n, _, _ in DATA]
+            say(f"  request {lab}: median over the datasets {min(md):.1f} to {max(md):.1f}; 95th percentile {min(p9):.1f} to {max(p9):.1f}")
+    for a_, b_, what in (("EASE + LST, three networks, CPU", "EASE", "a request with three networks of LST over EASE alone"),
+                         ("EASE + LST, three networks, CPU", "EASE + LambdaMART", "a request with three networks of LST over one with LambdaMART"),
+                         ("EASE + LST, three networks, CPU", "EASE + LST, one network, CPU", "a request with three networks over one with one network")):
+        if all(a_ in TM[n]["pipelines"] and b_ in TM[n]["pipelines"] for n, _, _ in DATA):
+            say(f"  ratio of the medians, {what}: " + ", ".join(f"{l} {TM[n]['pipelines'][a_]['median'] / TM[n]['pipelines'][b_]['median']:.1f}" for n, _, l in DATA))
+    def tc(v_): return f"{v_['median']:.1f} ({v_['p95']:.1f})"
+    write("tab_time", [f"{label} & {TM[n]['items']:,} & {TM[n]['history_median']:.0f} & " + " & ".join(tc(TM[n]["pipelines"][k_]) if k_ in TM[n]["pipelines"] else "--" for k_, _ in PIPE[:5]) + "\\\\"
+                       for n, _, label in DATA])
+    write("tab_time_steps", [lab + " & " + " & ".join(f"{TM[n]['steps'][k_]['median']:.2f} ({TM[n]['steps'][k_]['p95']:.2f})" if k_ in TM[n]["steps"] else "--" for n, _, _ in DATA) + "\\\\"
+                             for k_, lab in STEP]
+          + ["\\addlinespace"] + [lab[0].upper() + lab[1:] + " & " + " & ".join(tc(TM[n]["pipelines"][k_]) if k_ in TM[n]["pipelines"] else "--" for n, _, _ in DATA) + "\\\\" for k_, lab in PIPE])
+
+# ------------------------------------------------------------------ W. recommenders that rank the whole catalog against LST of five fold seeds
+# Added on 20 December 2026. Block C prints these differences for HR@10 ('LST 5 seeds minus it'); this block gives
+# them for both metrics with the ratio to the standard error, the counts, and the row files of a table.
+say("\nW. RECOMMENDERS THAT RANK THE WHOLE CATALOG AGAINST LST AVERAGED OVER FIVE FOLD SEEDS, test item. The differences 'LST 5 seeds minus it' of block C, "
+    "here for both metrics and with the ratio to the standard error. Per user: the mean over the five fold seeds of the outcome of LST minus the outcome "
+    "of the recommender (its mean over its seeds). The differences with LST of fold seed 0 alone are in blocks C and K.")
+for m, lab in FULL:
+    for kk, nm in (("HR_avg", "HR@10"), ("NDCG_avg", "NDCG@10")):
+        say(f"  LST of five fold seeds minus {lab}, {nm}: " + ", ".join(
+            f"{label} {CMP[(n, m)][kk][0]:+.2f} (SE {CMP[(n, m)][kk][1]:.2f}, {CMP[(n, m)][kk][0] / CMP[(n, m)][kk][1]:+.1f} SE, {verdict(*CMP[(n, m)][kk])})" for n, _, label in DATA))
+for grp, glab in ((TRAINED, "the six trained recommenders"), (CLOSED, "the three closed-form recommenders")):
+    for kk, nm in (("HR_avg", "HR@10"), ("NDCG_avg", "NDCG@10")):
+        vv = [verdict(*CMP[(n, m)][kk]) for m, _ in grp for n, _, _ in DATA]; rr = [CMP[(n, m)][kk][0] / CMP[(n, m)][kk][1] for m, _ in grp for n, _, _ in DATA]
+        dd = [CMP[(n, m)][kk][0] for m, _ in grp for n, _, _ in DATA]
+        say(f"  LST of five fold seeds against {glab}, {nm}: {vv.count('win')} wins, {vv.count('tie')} ties, {vv.count('loss')} losses of {len(vv)}; "
+            f"among the wins, the smallest difference {min(x for x, y in zip(dd, vv) if y == 'win'):+.2f} and the smallest ratio to the standard error {min(x for x, y in zip(rr, vv) if y == 'win'):.1f}")
+flips_w = [f"{lab} on {label}, {nm}: {verdict(*CMP[(n, m)][k0])} with fold seed 0, {verdict(*CMP[(n, m)][k5])} with five" for m, lab in FULL for n, _, label in DATA
+           for k0, k5, nm in (("HR_s0", "HR_avg", "HR@10"), ("NDCG_s0", "NDCG_avg", "NDCG@10")) if verdict(*CMP[(n, m)][k0]) != verdict(*CMP[(n, m)][k5])]
+say(f"  verdicts that differ between LST of fold seed 0 and LST of five fold seeds ({len(flips_w)} of {2 * len(FULL) * len(DATA)}): " + ("; ".join(flips_w) or "none"))
+for n, _, label in DATA:
+    for m, lab in TRAINED:
+        if m in TR0[n]:                                # the extension of the grid changed the selected setting (block O)
+            a_, b_ = CMP[(n, m + "_grid")], CMP[(n, m)]
+            say(f"  {lab} on {label}, LST of five fold seeds minus it: with the setting selected on the grid alone HR@10 {a_['HR_avg'][0]:+.2f} (SE {a_['HR_avg'][1]:.2f}, {verdict(*a_['HR_avg'])}), "
+                f"NDCG@10 {a_['NDCG_avg'][0]:+.2f} (SE {a_['NDCG_avg'][1]:.2f}, {verdict(*a_['NDCG_avg'])}); after the extension HR@10 {b_['HR_avg'][0]:+.2f} (SE {b_['HR_avg'][1]:.2f}, {verdict(*b_['HR_avg'])}), "
+                f"NDCG@10 {b_['NDCG_avg'][0]:+.2f} (SE {b_['NDCG_avg'][1]:.2f}, {verdict(*b_['NDCG_avg'])})")
+for tab, k in (("tab_d_full_s5", "HR_avg"), ("tab_d_full_ndcg_s5", "NDCG_avg")):
+    rows = []
+    for i, (m, lab) in enumerate(FULL):
+        if i == len(TRAINED): rows.append("\\addlinespace")
+        rows.append(lab + " & " + " & ".join(cell(CMP[(n, m)][k]) for n, _, _ in DATA) + "\\\\")
+    write(tab, rows)
+
+# ------------------------------------------------------------------ X. sensitivity of LST to three settings (after the test runs)
+# Added on 20 December 2026. The plan and the rule for reading the result were written into NOTES.md ("Sensitivity of LST
+# to three of its settings") before the runs. Each setting differs from the frozen model (32 hidden units, 2 blocks, 16
+# link tokens per candidate) in one of the three; five fold seeds each (results/lsr/sens, exp/lsr_sens.sh). The reference
+# is LST of the final runs (block B). Per user, the outcome of a setting is its mean over the five fold seeds; a difference
+# is the setting minus LST, and its standard error is taken over the users. Nothing is written until all 150 runs exist.
+SENSDIR = os.path.abspath(sys.argv[sys.argv.index("--sens") + 1]) if "--sens" in sys.argv else os.path.join(RES, "sens")
+SENS = [("d16", "16 hidden units", "d", 16), ("d64", "64 hidden units", "d", 64), ("b1", "1 block", "layers", 1), ("b3", "3 blocks", "layers", 3),
+        ("t8", "8 link tokens", "L", 8), ("t32", "32 link tokens", "L", 32)]
+FROZEN = dict(d=32, layers=2, L=16)
+def sens_file(v, name, s): return os.path.join(SENSDIR, f"lsr_{v}_{name}_s{s}.npz")
+def lst_params(d, layers, fc=11, fl=6, fu=4, nh=4):
+    """Number of parameters of one network of exp/lsr.py (class LSR, variant full), counted layer by layer."""
+    link = (fl * d + d) + (d * d + d); att = d + 1; pool = 3 * d * d + d; cand = fc * d + d; user = fu * d + d
+    blk = 2 * (2 * d) + (3 * d * d + 3 * d) + (d * d + d) + (2 * d * d + 2 * d) + (2 * d * d + d)
+    return link + att + pool + cand + user + layers * blk + (2 * nh + nh) + (2 * d + d + 1) + (fc + 1)
+assert lst_params(32, 2) == 22170
+if all(os.path.exists(sens_file(v, n, s)) for v, _, _, _ in SENS for n, _, _ in DATA for s in range(5)):
+    import ast as _ast
+    NPAR = {v: lst_params(val if k_ == "d" else 32, val if k_ == "layers" else 2) for v, _, k_, val in SENS}
+    say("\nX. SENSITIVITY OF LST TO THREE SETTINGS, five fold seeds (results/lsr/sens/lsr_<setting>_<name>_s<seed>.npz; exp/lsr_sens.sh, which calls exp/lsr.py with one option changed). "
+        "Each setting differs from the frozen model (32 hidden units, 2 blocks, 16 link tokens per candidate) in one setting. Reference: LST of the final runs (block B). Per user, the outcome "
+        "of a setting is its mean over the five fold seeds; a difference is the setting minus LST. A setting is called better or worse only if the difference is at least two standard errors. "
+        "Runs and analysis made after the test runs; the rule for reading them was written down before the runs.")
+    say("  parameters of one network: frozen LST " + f"{lst_params(32, 2):,}" + "; " + "; ".join(f"{lab} {NPAR[v]:,}" for v, lab, _, _ in SENS))
+    def xavg(rs, fn, k=10): return np.mean([fn(r, k) for r in rs], 0)
+    def xun(d): return d[0] / d[1] if d[1] > 0 else 0.0
+    def sword(d): return "no difference" if abs(d[0]) < 2 * d[1] else ("better" if d[0] > 0 else "worse")
+    def xdse(d): return f"{d[0]:+.2f} (SE {d[1]:.2f}, {xun(d):+.1f} SE, {sword(d)})"
+    X5 = {}
+    for name, key, label in DATA:
+        f = F[name]; rule = "recent" if RECENT[name] else "random"
+        fh = [lev(hit(r)) for r in f["lst"]]
+        say(f"  {label}: frozen LST, five fold seeds: HR@10 {lev(xavg(f['lst'], hit)):.2f} (sd over the fold seeds {float(np.std(fh, ddof=1)):.2f}) NDCG@10 {lev(xavg(f['lst'], gain)):.2f}; "
+            f"validation item HR@10 {lev(xavg(f['v_lst'], hit)):.2f} NDCG@10 {lev(xavg(f['v_lst'], gain)):.2f}")
+        for v, lab, k_, val in SENS:
+            rs, vs = [], []; want = dict(FROZEN); want[k_] = val
+            for s in range(5):
+                z = np.load(sens_file(v, name, s)); a = _ast.literal_eval(str(z["args"]))
+                assert a["tag"] == f"{name}_lam{LAM[name]}_{rule}_s{s}" and a["seeds"] == 3 and a["variant"] == "full" and a["epochs"] == 15, (name, v, s, a["tag"])
+                assert all(a[q] == want[q] for q in want), (name, v, s, {q: a[q] for q in want})
+                assert np.array_equal(z["test_users"], f["users"]) and np.array_equal(z["test_ease"], f["ease"]) and np.array_equal(z["eval_ease"], f["v_ease"]), (name, v, s)
+                rs.append(z["test_lsr"]); vs.append(z["eval_lsr"])
+            hs = [lev(hit(r)) for r in rs]
+            c = dict(seeds=hs, sd=float(np.std(hs, ddof=1)), each=[mse(hit(a_) - hit(b_)) for a_, b_ in zip(rs, f["lst"])])      # the setting minus LST of the same fold seed
+            for nm, fn in (("HR", hit), ("NDCG", gain)):
+                c[nm] = mse(xavg(rs, fn) - xavg(f["lst"], fn)); c["v" + nm] = mse(xavg(vs, fn) - xavg(f["v_lst"], fn))
+                c[nm + "_lev"] = lev(xavg(rs, fn)); c["v" + nm + "_lev"] = lev(xavg(vs, fn))
+            X5[(name, v)] = c
+            say(f"    {lab:18s} HR@10 {c['HR_lev']:.2f} (sd over the fold seeds {c['sd']:.2f}; seeds {' '.join(f2(x) for x in hs)}) NDCG@10 {c['NDCG_lev']:.2f}; it minus LST: HR@10 {xdse(c['HR'])}, "
+                f"NDCG@10 {xdse(c['NDCG'])}; each fold seed alone, HR@10: " + " ".join(f"{d:+.2f} ({xun((d, s_)):+.1f} SE)" for d, s_ in c["each"])
+                + f"; validation item: HR@10 {c['vHR_lev']:.2f}, it minus LST HR@10 {xdse(c['vHR'])}, NDCG@10 {xdse(c['vNDCG'])}")
+    # ---- summaries over the datasets
+    for v, lab, _, _ in SENS:
+        dd = [X5[(n, v)] for n, _, _ in DATA]; ea = [x for d in dd for x in d["each"]]
+        say(f"  {lab} against the frozen LST: HR@10 {[sword(d['HR']) for d in dd]}, range {min(d['HR'][0] for d in dd):+.2f} to {max(d['HR'][0] for d in dd):+.2f}; "
+            f"NDCG@10 {[sword(d['NDCG']) for d in dd]}, range {min(d['NDCG'][0] for d in dd):+.2f} to {max(d['NDCG'][0] for d in dd):+.2f}; validation item HR@10 {[sword(d['vHR']) for d in dd]}, "
+            f"range {min(d['vHR'][0] for d in dd):+.2f} to {max(d['vHR'][0] for d in dd):+.2f}; of the {len(ea)} single fold seeds (five datasets), the setting is higher in HR@10 in "
+            f"{sum(d > 0 for d, _ in ea)}, by at least 2 SE in {sum(d >= 2 * s_ for d, s_ in ea)}, lower by at least 2 SE in {sum(d <= -2 * s_ for d, s_ in ea)}")
+    for kk, nm in (("HR", "HR@10 on the test item"), ("NDCG", "NDCG@10 on the test item"), ("vHR", "HR@10 on the validation item"), ("vNDCG", "NDCG@10 on the validation item")):
+        ws = [sword(X5[(n, v)][kk]) for v, _, _, _ in SENS for n, _, _ in DATA]
+        say(f"  the six settings on the five datasets, {nm}: {ws.count('better')} better, {ws.count('worse')} worse, {ws.count('no difference')} with no difference detected, of {len(ws)}")
+    for kk, nm in (("HR", "HR@10"), ("NDCG", "NDCG@10")):
+        best = max(((X5[(n, v)][kk], lab, label) for v, lab, _, _ in SENS for n, _, label in DATA), key=lambda t: t[0][0])
+        worst = min(((X5[(n, v)][kk], lab, label) for v, lab, _, _ in SENS for n, _, label in DATA), key=lambda t: t[0][0])
+        say(f"  largest and smallest difference of a setting from the frozen LST, {nm}, test item: {best[0][0]:+.2f} (SE {best[0][1]:.2f}; {best[1]}, {best[2]}) and "
+            f"{worst[0][0]:+.2f} (SE {worst[0][1]:.2f}; {worst[1]}, {worst[2]})")
+    # ---- row files: a setting per row, a dataset per column
+    def xlab(v, lab): return f"{lab} & {NPAR[v]:,}"
+    for tab, kk in (("tab_sens_hr", "HR"), ("tab_sens_ndcg", "NDCG"), ("tab_sens_val_hr", "vHR"), ("tab_sens_val_ndcg", "vNDCG")):
+        rows = []
+        for i, (v, lab, _, _) in enumerate(SENS):
+            if i in (2, 4): rows.append("\\addlinespace")
+            rows.append(xlab(v, lab) + " & " + " & ".join(cell(X5[(n, v)][kk]) for n, _, _ in DATA) + "\\\\")
+        write(tab, rows)
+    rows = [f"Frozen LST & {lst_params(32, 2):,} & " + " & ".join(f"{lev(xavg(F[n]['lst'], hit)):.2f} ({float(np.std([lev(hit(r)) for r in F[n]['lst']], ddof=1)):.2f})" for n, _, _ in DATA) + "\\\\", "\\addlinespace"]
+    for i, (v, lab, _, _) in enumerate(SENS):
+        if i in (2, 4): rows.append("\\addlinespace")
+        rows.append(xlab(v, lab) + " & " + " & ".join(f"{X5[(n, v)]['HR_lev']:.2f} ({X5[(n, v)]['sd']:.2f})" for n, _, _ in DATA) + "\\\\")
+    write("tab_sens_levels", rows)
+    rows = []
+    for i, (v, lab, _, _) in enumerate(SENS):
+        if i in (2, 4): rows.append("\\addlinespace")
+        rows.append(lab + " & " + " & ".join(f"{sg(min(d for d, _ in X5[(n, v)]['each']))} to {sg(max(d for d, _ in X5[(n, v)]['each']))}" for n, _, _ in DATA) + "\\\\")
+    write("tab_sens_each", rows)
 
 open(os.path.join(OUT, "numbers.txt"), "w").write("\n".join(LINES) + "\n")
 print("\nwrote", OUT)

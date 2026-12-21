@@ -59,8 +59,9 @@ means over users, with their standard error in brackets.
 ## Comparisons
 
 A difference of at least two standard errors is called a win or a loss, and anything smaller a tie. This rule is
-descriptive and is not adjusted for the number of comparisons. Most models were trained once. Unless stated
-otherwise, LST is the run with fold seed 0 here.
+descriptive and is not adjusted for the number of comparisons. LST, the re-rankers of the same shortlists and
+the variants of LST are averaged over five fold seeds; the two analyses marked "fold seed 0" and the transfer
+experiment use the run with fold seed 0. Most trained recommenders were trained once.
 
 - **Trained recommenders** (MF, NeuMF, LightGCN, SGL, SimGCL, XSimGCL, each with the setting selected on the
   validation item). In HR@10, LST wins 29 of the 30 comparisons and ties one (XSimGCL on Pinterest-20). In 17 of
@@ -68,18 +69,21 @@ otherwise, LST is the run with fold seed 0 here.
   under a rule written down before the added runs. One selection changed (SGL on Pinterest-20, where LST is
   ahead by 0.86 points instead of 0.95) and no verdict did.
 - **Recent closed-form recommenders** (EDLAE, DEQL, Turbo-CF). LST wins all 15 comparisons in HR@10.
-- **Re-rankers trained on the same shortlists** (LambdaMART and PRM-style, DIN-style and MIR-style networks). Of
-  the 20 comparisons in HR@10, LST wins 14, ties 3 and loses 3. The losses and ties are all on MovieLens-1M and
-  Amazon Beauty, the two datasets whose files carry time stamps: LST loses to the DIN-style and MIR-style networks
-  on MovieLens-1M and to LambdaMART on Amazon Beauty. On the other three datasets LST wins all 12, but there the
-  three networks are not above Feature-MLP, so these wins weigh little.
+- **Re-rankers trained on the same shortlists** (LambdaMART and PRM-style, DIN-style and MIR-style networks),
+  each averaged over five fold seeds like LST. Of the 20 comparisons in HR@10, LST wins 14, ties 3 and loses 3.
+  The losses and ties are all on MovieLens-1M and Amazon Beauty, the two datasets whose files carry time stamps:
+  LST loses to the DIN-style and MIR-style networks on MovieLens-1M and to LambdaMART on Amazon Beauty. On the
+  other three datasets LST wins all 12, but there the three networks are not above Feature-MLP, so these wins
+  weigh little. No verdict of LST against these re-rankers differs from the verdict with fold seed 0 alone, on
+  which the condition for the claim about the design was judged.
 - **SASRec**, a sequential model that reads the order of a user's interactions, which no other model here uses.
   It is a reference on the two datasets with time stamps, not a baseline that LST is claimed to beat. On
   MovieLens-1M it is far ahead of every other model (HR@10 28.71 against 12.36 for LST). On Amazon Beauty LST is
   ahead (8.46 against 8.02).
 - **Parts of the network.** Four variants with one part removed (no link tokens, no attention bias, no attention
   across the list, and a plain list transformer with neither tokens nor bias) are below LST in HR@10 on all five
-  datasets, by at least two standard errors on 4, 3, 4 and 5 of them.
+  datasets, by at least two standard errors on 5, 4, 4 and 5 of them over five fold seeds (with fold seed 0
+  alone: 4, 3, 4 and 5). The plain list transformer shows no difference from Feature-MLP in HR@10 on any dataset.
 - **What a token must hold** (analysis made after the test runs, fold seed 0). LST was trained again with part of
   the six numbers of a token set to their mean. With the three co-occurrence statistics alone (co-occurrence
   count, cosine, popularity of the history item) it stays within one standard error of the network with all six
@@ -91,19 +95,32 @@ otherwise, LST is the run with fold seed 0 here.
 - **Whether the links and the bias need the EASE weights** (analysis made after the test runs, fold seed 0). LST
   chooses the links of a candidate by their EASE weights and takes its attention bias from the EASE weights
   between the candidates. Four variants were trained with other rules: links chosen by cosine, links drawn at
-  random, the bias from the cosine between the candidates, and a network with no single EASE weight in the tokens,
-  in the choice of the links or in the bias. By the rule that was written down before these runs (`NOTES.md`,
-  "Roles of the EASE weights"), neither the choice of the links nor the bias needs the EASE weights: with the
-  cosine in their place the network stays within two standard errors of LST in 19 of the 20 cases, and the one
-  exception favors the cosine. For links drawn at random and for the network with no single EASE weight the
-  outcome is undecided. That last network is within two standard errors of LST in all ten cases but is the lower
-  one in HR@10 on four of the five datasets; it stays above EASE in all ten cases. In every variant EASE still
-  forms the shortlist and gives the list features.
+  random, the bias from the cosine between the candidates, and a network with no single EASE weight in the
+  tokens, in the choice of the links or in the bias. By the rule that was written down before these runs
+  (`NOTES.md`, "Roles of the EASE weights"), neither the choice of the links nor the bias needs the EASE
+  weights: with the cosine in their place the network stays within two standard errors of the reference (LST
+  trained again on the same lists) in 19 of the 20 cases, and the one exception favors the cosine. We read this
+  as no detected advantage of the weights over the cosine, not as proof that the two are equivalent. For links
+  drawn at random and for the network with no single EASE weight the outcome is undecided. That last network is
+  within two standard errors of the reference in all ten cases but is the lower one in HR@10 on four of the five
+  datasets; it stays above EASE in all ten cases. In every variant EASE still forms the shortlist and gives the
+  list features.
 - **Transfer.** Because no input identifies a user or an item, networks trained on four datasets can re-rank the
   shortlists of the fifth without any training on it. They beat EASE on Gowalla and Yelp2018 and tie it on the
   other three, and the network trained on the target is more accurate on all five. This is not a transfer method.
 - **Popularity.** The gains are found mostly among the less popular items. On Pinterest-20 and Yelp2018 LST is
   below EASE on the most popular fifth of the test items.
+- **Sensitivity to three settings** (made after the test runs; five fold seeds; the rule for reading it is in
+  `NOTES.md`, "Sensitivity of LST to three of its settings"). LST was trained again with one setting changed at a
+  time: 16 or 64 hidden units instead of 32, 1 or 3 blocks instead of 2, 8 or 32 link tokens per candidate
+  instead of 16. With 64 hidden units it is more accurate on MovieLens-1M, Amazon Beauty and Gowalla (by 0.66,
+  0.09 and 0.21 points of HR@10); with 16 hidden units or one block it is less accurate on two or three datasets;
+  a third block or another number of tokens changed HR@10 by less than two standard errors everywhere. The
+  settings of LST were fixed before any result and are kept, so the reported LST is not the most accurate version
+  of its design, and no comparison was repeated with the wider network.
+- **Time of one request** (measured after the test runs; research code in Python, not optimized, one user at a
+  time on one processor thread). From the history of a user to the final order of the shortlist, the median is
+  0.2 to 0.5 ms for EASE alone, 4.9 to 9.7 ms with LST (three networks) and 3.2 to 7.7 ms with LambdaMART.
 
 `tables/lst/numbers.txt` holds every one of these numbers with the file it comes from, and `python lst_tables.py`
 writes it again from the saved result files.
@@ -137,6 +154,11 @@ exp/lsr.py               LST and its variants: the network, the training on fold
 exp/lsr_final.sh         Final runs of LST and Feature-MLP (five fold seeds).
 exp/rerank_baselines.py  The comparison re-rankers on the same shortlists.
 exp/lsr_compare.sh       Runs the variants and the comparison re-rankers (fold seed 0).
+exp/lsr_seeds.sh         Runs the variants, the comparison re-rankers and the controls on another fold seed.
+exp/check_seed_runs.py   Checks the runs of fold seeds 1 to 4 and computes their block of the ledger a second time.
+exp/rerank_time.py       Times one request step by step: EASE, the shortlist, the tokens, the networks, LambdaMART.
+exp/lsr_sens.sh          LST with one of three settings changed (hidden units, blocks, link tokens per candidate).
+exp/check_sens_runs.py   Checks these runs and computes their block of the ledger a second time.
 exp/lsr_tokens.py        LST with part of the six numbers of a token left out (exp/lsr_tokens.sh runs the four
                          variants on one dataset, fold seed 0).
 exp/link_roles.py        For the same shortlists: links chosen by cosine or at random, and the cosine between the
@@ -153,8 +175,10 @@ exp/check_extension_runs.py
 exp/ease.py, exp/ease_head*.py, exp/fold_head.py
                          EASE and the six-feature re-ranker (Feature-MLP) of the first phase of the work.
 lst_tables.py            Every number of the paper, computed from the saved result files.
-results/lsr/             Result files of LST: final runs, comparisons, transfer, closed-form baselines, SASRec,
-                         development logs. The .npz files hold the rank of the test item of every user.
+results/lsr/             Result files of LST: final runs, comparisons (compare/ for fold seed 0, seeds/ for fold
+                         seeds 1 to 4), sensitivity to three settings (sens/), request times (time/), transfer,
+                         closed-form baselines, SASRec, development logs. The .npz files hold the rank of the test
+                         item of every user.
 exp/results/, exp/logs/  One result file and one log per run of the trained recommenders.
 exp_ext/                 The runs of the extension of the grids: result files, logs, the rule and a summary.
 results/final/ and the other folders of results/
@@ -221,10 +245,12 @@ re-ranker on MovieLens-1M, Pinterest-20 and Gowalla were known. Amazon Beauty an
 and their test items were read once, after the design was fixed. The comparison re-rankers, the two controls,
 the runs of the variants on the test item and the three closed-form baselines were added after the first test
 results of LST were known. Before any of the re-rankers or variants was run on a test item, the condition for
-the claim about the design was written down. That condition, the rules of the searches (the closed-form
-baselines, the continued search for DEQL, the extension of the grids of the trained recommenders) and the
-protocol of the transfer experiment are in [NOTES.md](NOTES.md) with their dates. They were not registered with
-a third party.
+the claim about the design was written down. It was judged on fold seed 0. Afterward the re-rankers, the controls
+and the variants were also run on fold seeds 1 to 4, under a rule for reading these runs that was written down
+before them: the condition is not judged again and every result is reported. That condition, this rule, the
+rules of the searches (the closed-form baselines, the continued search for DEQL, the extension of the grids of
+the trained recommenders) and the protocol of the transfer experiment are in [NOTES.md](NOTES.md) with their
+dates. They were not registered with a third party.
 
 ## License
 
