@@ -1,0 +1,44 @@
+yelp2018_lam300_random_s1: 30545 training lists (3089 held out); models ['smooth', 'prm', 'din', 'mir']; device cuda; 17s
+  smooth: alpha +0.05 chosen on the fold lists (fold items in the top 10 of their lists: 36.95%)
+  prm seed 0: best epoch 14/15, held-out loss 3.7643; 125s
+  prm seed 1: best epoch 12/15, held-out loss 3.7627; 137s
+  prm seed 2: best epoch 8/15, held-out loss 3.7612; 149s
+  din seed 0: best epoch 1/15, held-out loss 3.7849; 185s
+  din seed 1: best epoch 1/15, held-out loss 3.7858; 221s
+  din seed 2: best epoch 2/15, held-out loss 3.7794; 257s
+  mir seed 0: best epoch 1/15, held-out loss 3.7754; 304s
+  mir seed 1: best epoch 1/15, held-out loss 3.7817; 350s
+  mir seed 2: best epoch 1/15, held-out loss 3.7766; 397s
+  smooth alone per seed, HR@10: 6.91
+  prm alone per seed, HR@10: 7.23 7.30 7.31
+  din alone per seed, HR@10: 7.17 7.27 7.19
+  mir alone per seed, HR@10: 7.18 7.25 7.23
+DEVELOPMENT target (31668 users), full ranking
+  EASE   HR@10   6.90 NDCG@10   3.60 HR@20  10.84 NDCG@20   4.59
+  FTR    HR@10   7.37 NDCG@10   3.84 HR@20  11.51 NDCG@20   4.88
+  smooth HR@10   6.91 NDCG@10   3.60 HR@20  10.89 NDCG@20   4.60
+  prm    HR@10   7.32 NDCG@10   3.84 HR@20  11.39 NDCG@20   4.86
+  din    HR@10   7.27 NDCG@10   3.79 HR@20  11.36 NDCG@20   4.81
+  mir    HR@10   7.24 NDCG@10   3.78 HR@20  11.30 NDCG@20   4.80
+  FTR    HR@10 minus EASE +0.47 (SE 0.09)
+  smooth HR@10 minus EASE +0.01 (SE 0.03); minus FTR -0.46 (SE 0.09)
+  prm    HR@10 minus EASE +0.42 (SE 0.09); minus FTR -0.05 (SE 0.06)
+  din    HR@10 minus EASE +0.37 (SE 0.09); minus FTR -0.10 (SE 0.07)
+  mir    HR@10 minus EASE +0.34 (SE 0.08); minus FTR -0.13 (SE 0.07)
+  smooth alone per seed, HR@10: 7.31
+  prm alone per seed, HR@10: 7.68 7.64 7.61
+  din alone per seed, HR@10: 7.57 7.61 7.40
+  mir alone per seed, HR@10: 7.55 7.51 7.61
+TEST target (31668 users), full ranking
+  EASE   HR@10   7.26 NDCG@10   3.80 HR@20  11.45 NDCG@20   4.85
+  FTR    HR@10   7.66 NDCG@10   4.03 HR@20  11.92 NDCG@20   5.10
+  smooth HR@10   7.31 NDCG@10   3.81 HR@20  11.51 NDCG@20   4.87
+  prm    HR@10   7.64 NDCG@10   4.03 HR@20  11.85 NDCG@20   5.09
+  din    HR@10   7.66 NDCG@10   4.02 HR@20  11.79 NDCG@20   5.05
+  mir    HR@10   7.58 NDCG@10   3.99 HR@20  11.80 NDCG@20   5.06
+  FTR    HR@10 minus EASE +0.40 (SE 0.09)
+  smooth HR@10 minus EASE +0.05 (SE 0.03); minus FTR -0.35 (SE 0.09)
+  prm    HR@10 minus EASE +0.38 (SE 0.09); minus FTR -0.02 (SE 0.06)
+  din    HR@10 minus EASE +0.40 (SE 0.09); minus FTR +0.00 (SE 0.07)
+  mir    HR@10 minus EASE +0.32 (SE 0.08); minus FTR -0.09 (SE 0.07)
+done 431s

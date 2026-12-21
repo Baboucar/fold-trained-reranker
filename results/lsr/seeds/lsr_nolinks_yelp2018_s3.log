@@ -1,0 +1,21 @@
+yelp2018_lam300_random_s3: 30218 training lists (3062 held out to choose the epoch); variant nolinks; d 32; layers 2; 9s
+  network seed 0: best epoch 11/15, held-out loss 3.7397; 116s
+  network seed 1: best epoch 15/15, held-out loss 3.7430; 131s
+  network seed 2: best epoch 13/15, held-out loss 3.7387; 146s
+DEVELOPMENT target, full ranking (31668 users)
+  EASE                                     HR@10   6.90 NDCG@10   3.60 HR@20  10.84 NDCG@20   4.59
+  EASE + six-feature head (FTR)            HR@10   7.32 NDCG@10   3.84 HR@20  11.56 NDCG@20   4.90
+  EASE + LSR (nolinks, mean of 3)          HR@10   7.44 NDCG@10   3.91 HR@20  11.62 NDCG@20   4.96
+  each network alone, HR@10: 7.46 7.39 7.51
+  FTR - EASE: HR@10 +0.42 (paired SE 0.09, z = +4.8)
+  LSR - EASE: HR@10 +0.54 (paired SE 0.09, z = +5.9)
+  LSR - FTR : HR@10 +0.12 (paired SE 0.07, z = +1.8)
+TEST target, full ranking (31668 users)
+  EASE                                     HR@10   7.26 NDCG@10   3.80 HR@20  11.45 NDCG@20   4.85
+  EASE + six-feature head (FTR)            HR@10   7.74 NDCG@10   4.07 HR@20  11.97 NDCG@20   5.14
+  EASE + LSR (nolinks, mean of 3)          HR@10   7.75 NDCG@10   4.09 HR@20  12.12 NDCG@20   5.19
+  each network alone, HR@10: 7.76 7.76 7.88
+  FTR - EASE: HR@10 +0.49 (paired SE 0.09, z = +5.2)
+  LSR - EASE: HR@10 +0.50 (paired SE 0.09, z = +5.3)
+  LSR - FTR : HR@10 +0.01 (paired SE 0.07, z = +0.1)
+done 166s

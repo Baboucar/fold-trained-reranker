@@ -1,0 +1,8 @@
+yelp2018: 31668 users, 38048 items, 1498070 training pairs; EASE lam 300; folds random; seed 2; dev target: val
+evaluation world ready: target in the shortlist of 50: 18.9%; EASE HR@10 6.90; 190s
+fold 0: 6111 lists; fold EASE HR@10 of the removed item 7.11; 536s
+fold 1: 6015 lists; fold EASE HR@10 of the removed item 7.28; 696s
+fold 2: 6107 lists; fold EASE HR@10 of the removed item 7.20; 855s
+fold 3: 6085 lists; fold EASE HR@10 of the removed item 7.13; 1015s
+fold 4: 6035 lists; fold EASE HR@10 of the removed item 7.11; 1174s
+done 1174s

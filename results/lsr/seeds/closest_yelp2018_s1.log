@@ -1,0 +1,26 @@
+yelp2018_lam300_random_s1: 30545 training lists (3089 held out); models ['agg', 'lgbm']; device cuda; 10s
+  agg seed 0: best epoch 15/15, held-out loss 3.7408; 112s
+  agg seed 1: best epoch 12/15, held-out loss 3.7409; 117s
+  agg seed 2: best epoch 13/15, held-out loss 3.7408; 121s
+  lgbm: 55 inputs per candidate; trees per seed [104, 126, 131]; 167s
+  agg alone per seed, HR@10: 7.53 7.52 7.54
+  lgbm alone per seed, HR@10: 7.27 7.43 7.29
+DEVELOPMENT target (31668 users), full ranking
+  EASE   HR@10   6.90 NDCG@10   3.60 HR@20  10.84 NDCG@20   4.59
+  FTR    HR@10   7.37 NDCG@10   3.84 HR@20  11.51 NDCG@20   4.88
+  agg    HR@10   7.57 NDCG@10   3.96 HR@20  11.80 NDCG@20   5.02
+  lgbm   HR@10   7.46 NDCG@10   3.89 HR@20  11.77 NDCG@20   4.98
+  FTR    HR@10 minus EASE +0.47 (SE 0.09)
+  agg    HR@10 minus EASE +0.67 (SE 0.10); minus FTR +0.20 (SE 0.07)
+  lgbm   HR@10 minus EASE +0.56 (SE 0.10); minus FTR +0.09 (SE 0.09)
+  agg alone per seed, HR@10: 7.80 7.81 7.76
+  lgbm alone per seed, HR@10: 7.68 7.70 7.77
+TEST target (31668 users), full ranking
+  EASE   HR@10   7.26 NDCG@10   3.80 HR@20  11.45 NDCG@20   4.85
+  FTR    HR@10   7.66 NDCG@10   4.03 HR@20  11.92 NDCG@20   5.10
+  agg    HR@10   7.86 NDCG@10   4.11 HR@20  12.15 NDCG@20   5.19
+  lgbm   HR@10   7.88 NDCG@10   4.11 HR@20  12.16 NDCG@20   5.18
+  FTR    HR@10 minus EASE +0.40 (SE 0.09)
+  agg    HR@10 minus EASE +0.60 (SE 0.10); minus FTR +0.20 (SE 0.07)
+  lgbm   HR@10 minus EASE +0.62 (SE 0.10); minus FTR +0.21 (SE 0.09)
+done 196s
