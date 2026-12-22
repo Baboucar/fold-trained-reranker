@@ -60,6 +60,11 @@ exp/lsr_summary.py          LST with a perceptron on 25 fixed statistics of the 
 exp/check_summary_runs.py   Checks these runs and computes section AA of the ledger again.
 exp/check_same_runs.py      Checks the runs of the frozen model on the graphics card (exp/lsr_summary.sh with
                             BRANCH=tokens and OUT=results/lsr/same) and computes section AB of the ledger again.
+exp/link_lists_first.py     Builds the lists with another first stage: calls exp/link_lists.py with the fit of EASE
+                            exchanged for that of DEQL (with the word ease it exchanges nothing).
+exp/lsr_first.sh            The frozen model on the lists of DEQL, one dataset and one fold seed: builds the lists in
+                            a cache folder of its own, trains with exp/lsr.py, removes the lists.
+exp/check_first_runs.py     Checks these runs and computes section AC of the ledger again.
 exp/diag_history.py         Diagnostic on development data: the DIN-style and MIR-style models with a shuffled history.
 exp/lst_transfer.py         Transfer across datasets: trains on the lists of some datasets, re-ranks those of another.
 exp/lst_transfer.sh         Runs the whole transfer experiment. exp/lst_transfer_report.py prints its summary.
@@ -258,6 +263,15 @@ BRANCH=tokens OUT=results/lsr/same bash exp/lsr_summary.sh data/<name> <lambda> 
 python exp/check_same_runs.py --all [--runlog <file>]
 ```
 
+**The frozen model on the shortlists of DEQL (all five fold seeds).** Needs the saved search of DEQL
+(`results/lsr/recent/deql_<name>.json`) and an empty cache folder of its own, because the lists of DEQL and of EASE
+can carry the same name. `--recent` for MovieLens-1M and Amazon Beauty, as in the final runs.
+
+```
+bash exp/lsr_first.sh data/<name> <cache dir> <fold seed> [--recent]
+python exp/check_first_runs.py --all [--runlog <file>]
+```
+
 **Time of one request.** Needs the cached lists of fold seed 0.
 
 ```
@@ -334,6 +348,7 @@ and `lst_tables.py` writes it from the files below. Its sections:
 | Z | Sampled protocol, user by user: users whose sampled hit or rank differs between EASE and a re-ranker, five fold seeds | the files of section B |
 | AA | Fixed summaries in place of the set of tokens: LST against the same network with a perceptron on 25 fixed statistics of the link tokens, five fold seeds | `results/lsr/summary/lsr_summary_<name>_s<seed>.npz`, `results/lsr/final/`, the files of section U |
 | AB | LST trained again on the device of the comparison runs (17 fold seeds whose final run was made elsewhere), and every comparison of LST on these four datasets computed again with it | `results/lsr/same/lsr_same_<name>_s<seed>.npz`, `results/lsr/final/`, the files of sections C, U, X and AA |
+| AC | LST on the shortlists of DEQL: the frozen model trained on lists built from the weights of DEQL in place of those of EASE, against DEQL alone, five fold seeds | `results/lsr/first/lsr_deql_<name>_s<seed>.npz`, `results/lsr/recent/deql_<name>.json` and `.npz`, `results/lsr/final/`, `results/lsr/same/` |
 
 The figures of the paper are drawn from the same result files by scripts that are kept with the manuscript; a
 check compares every plotted number with the ledger.
@@ -2466,3 +2481,211 @@ and are exploratory. Nothing of the frozen model is changed or tuned.
    8 link tokens on Gowalla, name the second reading. (iii) Every number of the paper stays computed with the
    final runs, and no final run is replaced. (iv) The limit "trained on two machines" is replaced in the paper by
    this result.
+
+**The exact tests of block Y with the CUDA reference: the plan, written before they are computed here (21 December 2026, 16:44 GMT).**
+Why. The plan of 13:42 GMT left the exact tests of block Y out of the second reading ("Not computed again: the exact
+tests of block Y"). A reader's fourth review of 21 December (obtained by the first author from ChatGPT, on the files
+of commit 5ffd832) reports that it repeated the three families of block Y with the CUDA reference, that 39 of the
+44 differences that the rule counts then have an adjusted p below 0.05 (43 with the final runs), and it names four
+comparisons that cross 0.05: Pinterest-20 for the MLP on link statistics, for the variant without the attention
+bias and for the variant without attention across the list, and Yelp2018 for the variant without attention across
+the list. The article names adjusted results in three places (Sections 4.5 and 5.4 and the list of contributions),
+so they must be given for both references. The claim of the review is known before this computation; it is checked
+here, not taken over.
+What is computed. The three families of block Y (LST against the four re-rankers, 20 comparisons; against the two
+controls, 10; against the four ablation variants, 20), HR@10, exact two-sided paired randomization test on the
+number of fold seeds with a hit, Holm adjustment within each family, with the CUDA reference of block AB in place
+of the LST of the final runs on the four datasets (on Yelp2018 the two are the same runs; the adjustment is over
+the whole family, so a value of Yelp2018 can change). Family (d) does not involve LST and is not computed again.
+The numbers are written as a part (e) of block AB by `lst_tables.py` and computed a second time by
+`exp/check_same_runs.py`.
+How it is read. The verdicts of the article remain those of the rule of two standard errors with the final runs,
+and the adjusted tests remain a second reading. Every comparison whose adjusted p is on another side of 0.05 with
+the CUDA reference than with the final runs is listed, whichever way it goes. Where the article says that a
+difference remains after the adjustment, it will say so only for the datasets on which this holds with both
+references, and it will name the others.
+
+**The exact tests of block Y with the CUDA reference: the result (21 December 2026, 16:46 GMT).**
+Part (e) of block AB. With the final runs the rule counts a difference in 44 of the 50 comparisons and 43 of these
+have an adjusted p below 0.05; with the CUDA reference the rule counts the same 44 and 39 of them have an adjusted
+p below 0.05. Four comparisons are on another side of 0.05, all from below to above: the MLP on link statistics on
+Pinterest-20 (0.0175 with the final runs, 0.0543 with the CUDA reference), the variant without the attention bias on
+Pinterest-20 (0.0424, 0.1330), the variant without attention across the list on Pinterest-20 (0.0186, 0.0616) and on
+Yelp2018 (0.0424, 0.0518; the runs of Yelp2018 are the same, its place in the ordered family changed). The review's
+four comparisons and its count are confirmed to the printed digits. Against the four re-rankers no adjusted decision
+changes. Without the link tokens and for the plain list transformer the adjusted p is below 0.05 on all five
+datasets with both references. Without the attention bias it is below 0.05 with both on MovieLens-1M and Gowalla
+(with the final runs also on Pinterest-20); without attention across the list with both on MovieLens-1M and Gowalla
+(with the final runs also on Pinterest-20 and Yelp2018). With the CUDA reference the rule and the adjusted test
+disagree in five cases (one with the final runs).
+Checks: `exp/check_same_runs.py` computes part (e) a second time (3,144 values and verdicts of block AB, 0 differ)
+and fails on a copy of the ledger with one adjusted value altered. The ledger gained the 26 lines of part (e) and
+lost none; one row file was added (`tab_exactp_cuda`). SHA-256 (first 16 characters): `lst_tables.py`
+`b3c988be9c3c1d2d` (before `786b75f0e9e528c7`), `exp/check_same_runs.py` `449870390cbe3689` (before
+`53b411f77646eaec`).
+For the paper: the statements that a loss "remains after the adjustment" are restricted to the datasets on which
+it does with both references (the bias: MovieLens-1M and Gowalla), and Section 4.5 no longer speaks of one case of
+disagreement only.
+
+**LST on the shortlists of DEQL: the plan, written before any run (21 December 2026, 17:03 GMT).**
+Why. Every experiment of the study uses EASE as the first stage. The paper names this as a limit: whether the link
+tokens of another linear model, such as DEQL, serve as well was not tested. A reader's proposal of 21 December
+(obtained by the first author from ChatGPT) suggests this test among others, and the author decided on 21 December
+to make it ("Run it"). The other suggestions of that proposal are not followed here; in particular nothing of the
+frozen model is changed. The runs are made after all test results are known, read the test item again and are
+exploratory.
+
+1. What is run. The frozen model and its training code (`exp/lsr.py`, SHA-256 `1e2d392e43f0369f`) are trained, with
+   the frozen settings, on lists that are built from the item-item weights of DEQL in place of those of EASE.
+   `exp/link_lists.py` (the program that builds the lists; not changed) takes the weights from one function,
+   `ease_head.fit`. A new program, `exp/link_lists_first.py`, calls `exp/link_lists.py` with that one function
+   exchanged for the DEQL fit of `exp/recent_baselines.py` (not changed). Everything else is as in the final runs:
+   the shortlist of the 50 items with the highest first-stage score, the link tokens and the rule that keeps 16 of
+   them, the list features, the user numbers, the weights between the candidates, the folds with their random
+   draws (the most recent items where the files carry time stamps), fold seeds 0 to 4, three networks with seeds 0
+   to 2, 15 epochs, the choice of the epoch, and Feature-MLP, which the same code trains on the same lists.
+   - DEQL has the setting that was selected for DEQL alone on the validation item in the first search of 17
+     December (`results/lsr/recent/deql_<name>.json`, "selected"), the DEQL of the main table. It is not tuned for
+     the re-ranker. In each fold DEQL is fitted again on the fold's data with this setting, as EASE is.
+   - The diagonal of the DEQL matrix is set to zero. It does not enter the score of an item that the user has not
+     interacted with, so the ranking of DEQL does not change; the weights between the candidates then have the form
+     that they have with EASE (zero for a candidate with itself).
+   - Five datasets and five fold seeds, 25 runs, on the CUDA machine: the lists on its processor, the networks on
+     its graphics card. `exp/lsr_first.sh` (new) runs one dataset and one fold seed. Results:
+     `results/lsr/first/lsr_deql_<name>_s<seed>.npz`, with their logs and the logs of the lists.
+   - Only DEQL is run. EDLAE and other first stages are not run in this study.
+2. What stays. Every number of the paper stays as it is. The model of the paper is LST on the shortlists of EASE.
+3. The rule for reading the result, fixed now. Per user, the outcome of DEQL with LST is its mean over the five fold
+   seeds. The difference is DEQL with LST minus DEQL alone (the first-stage ranks of the same lists), in points of
+   HR@10 and NDCG@10 on the test item, with the standard error over the users. It counts as a gain on a dataset
+   only if it is at least two standard errors in HR@10, and as a loss if it is at least two standard errors below
+   zero. The paired randomization test of the primary outcome (100,000 sign changes, Holm adjustment over the five
+   datasets) is given next to it as a second reading.
+   (a) Gain on all five datasets: the paper says that the frozen design also improves a second linear first stage
+       on all five datasets, with the sizes.
+   (b) Gain on three or four datasets and loss on none: the paper says on how many and which, and that no
+       difference was detected on the others.
+   (c) Gain on fewer than three datasets, or a loss on any: the paper says that the gain of LST over its first
+       stage was not shown to carry over to DEQL in general, reports every dataset, and keeps its claims to EASE.
+   In every case all 25 runs are reported, whichever way they go, with each fold seed, the standard deviation over
+   the fold seeds, NDCG@10 and the validation item, and the share of test items that DEQL puts into the shortlist.
+   Reported as descriptions, with no claim planned: DEQL with LST minus DEQL with Feature-MLP, DEQL with
+   Feature-MLP minus DEQL, DEQL with LST minus LST on the shortlists of EASE (final runs and CUDA reference), and
+   the gain over DEQL next to the gain over EASE.
+4. Checks before the runs. (i) `exp/link_lists_first.py ease`, which exchanges nothing, must give files that equal
+   those of `exp/link_lists.py` array by array (MovieLens-1M, fold seed 0, on each machine on which it is tried).
+   (ii) With `deql`, the first-stage rank of the test item in the test lists must equal the saved rank of DEQL alone
+   (`results/lsr/recent/deql_<name>.npz`) for at least 99% of the users, with a difference in HR@10 of at most 0.05
+   points; a small difference can come from the precision of the product of the scores, which is not the same in
+   the two programs. This is checked on the first run of each dataset before its other fold seeds are read. The
+   first-stage accuracy of DEQL is already published; no accuracy of a re-ranker is read for this check. (iii) The
+   check of the final runs that no input depends on the test item (`--selfcheck`) is run once for every dataset on
+   the lists of DEQL and must pass. (iv) The programs on the CUDA machine have the SHA-256 values of this
+   repository.
+5. Checks after the runs. All 25 result files exist; each stores the variant "full", the device "cuda" and the
+   frozen settings; the users equal those of the final runs; the first-stage ranks are the same in the five fold
+   seeds of a dataset and meet check (ii); each log reports three trained networks; the launcher log shows exit code
+   0 for every step; the numbers of the new block of the ledger are computed a second time by a separate program.
+6. A run that fails is repeated with the same command and noted. No run is stopped or repeated because of what it
+   shows. The launcher log and the watcher print no metric, the table program writes nothing of this study until all
+   25 result files exist, and no accuracy number of a re-ranker of these runs is read before all 25 runs have ended
+   and the checks of item 5 on the files have passed.
+
+**LST on the shortlists of DEQL: the programs, the checks on the laptop, and the start (21 December 2026, 17:23 GMT).**
+
+1. The programs. `exp/link_lists_first.py` (SHA-256, first 16 characters, `51dae13488c1927b`) calls
+   `exp/link_lists.py` with `ease_head.fit` exchanged for the DEQL fit of `exp/recent_baselines.py`; with the word
+   `ease` in place of `deql` it exchanges nothing. `exp/lsr_first.sh` (`e3cece5ceee6824e`) builds the lists of one
+   dataset and one fold seed in a cache folder of its own, trains with `exp/lsr.py`, and removes the lists. No
+   frozen file is changed (`exp/link_lists.py` `7ba7799766071865`, `exp/ease_head.py` `ec08d0cf0b9c3df5`,
+   `exp/recent_baselines.py` `40c8f1448f9a7bbb`, `exp/lsr.py` `1e2d392e43f0369f`).
+2. Checks on the laptop, MovieLens-1M, fold seed 0, lists only (no re-ranker was trained). Check (i): the program
+   with `ease` wrote seven files (validation, test, five folds) whose 121 arrays all equal those of
+   `exp/link_lists.py`. Check (ii): with `deql`, the first-stage rank of the test item equals the saved rank of DEQL
+   alone for 99.98% of the 6,040 users (largest difference one rank; the hit rate at 10 is the same). The files of
+   the DEQL lists have the arrays and the shapes of the EASE lists, every value is finite, and the weight of a
+   candidate with itself is zero. The two first stages give different shortlists: on average 43 of the 50 items
+   are shared.
+3. The start. The programs and the saved files of DEQL on the CUDA machine have the SHA-256 values of this
+   repository. The launcher (kept outside the repository, `868f0c614975fec6`) was started once at 17:22:51 GMT. It
+   first repeats check (i) on that machine against the cached lists of MovieLens-1M, then runs check (iii) on the
+   lists of DEQL for every dataset, then the 25 runs, fold seed 0 first; after fold seed 0 of a dataset it makes
+   check (ii) and stops if the check does not pass. Its log prints the exit code and the time of each step and the
+   two numbers of check (ii), and no accuracy of a re-ranker.
+
+**LST on the shortlists of DEQL: the table program and a check program (21 December 2026, 17:28 GMT).**
+
+1. `lst_tables.py` has one more block, AC, for the rule of item 3 of the plan. It writes nothing until all 25 result
+   files of `results/lsr/first` exist: run without them, it wrote the 64 files of before the change, each identical
+   byte for byte, the ledger included. Next to the randomization test with 100,000 sign changes that the plan names,
+   the block gives the same test computed exactly (the difference of a user, times five, is a whole number), because
+   the exact value can be computed a second time by another program and the drawn value cannot.
+2. `exp/check_first_runs.py` is new. It makes the checks of item 5 of the plan and computes the numbers of block AC a
+   second time in its own way; the drawn p-value is compared with the exact one within the error of 100,000 draws.
+3. Both were tried on made-up files in a scratch folder (the saved ranks of DEQL alone as the first stage, and for
+   the re-rankers those ranks with a random part moved; not results, not kept). The two programs agree on all 580
+   values and verdicts of the block. The check fails, as it must, when a difference, a p-value or the case of the
+   rule is altered in the ledger, when a step of the launcher log has another exit code than 0, and when the
+   first-stage ranks of one file are changed.
+4. SHA-256 (first 16 characters): `lst_tables.py` `631b0b9b32608aaa` (before this change `b3c988be9c3c1d2d`),
+   `exp/check_first_runs.py` `fe1dfd6b85989e11`.
+
+**LST on the shortlists of DEQL: the runs, the checks and the result (22 December 2026, 01:17 GMT).**
+
+1. The runs. The launcher log begins on 21 December at 17:22:49 GMT and ends on 22 December at 01:10:36 GMT. Check
+   (i) passed on the CUDA machine (seven files, all arrays identical), check (iii) passed on the lists of DEQL for
+   all five datasets, and check (ii) passed after fold seed 0 of every dataset: the first-stage rank of the test
+   item equals the saved rank of DEQL alone for 99.98%, 99.97%, 99.99%, 99.99% and 99.98% of the users, and the hit
+   rate at 10 of the first stage differs by 0.000 points. All 25 steps ended with exit code 0. No run failed, none
+   was repeated, and none was stopped.
+2. The files. 80 files were fetched (25 result files, their 25 logs, the 25 logs of the lists and the five logs of
+   check (iii)); each equals the file on the CUDA machine by SHA-256. The checks of item 5 of the plan
+   (`exp/check_first_runs.py --all`, without the ledger) passed before any accuracy of a re-ranker was read: 25
+   result files; each stores the variant "full", the device "cuda" and the frozen settings; the users equal those
+   of the final runs; the first-stage ranks are the same in the five fold seeds of a dataset and meet check (ii);
+   every log reports three trained networks; the launcher log shows exit code 0 for every step.
+3. The ledger. `lst_tables.py` (not changed, `631b0b9b32608aaa`) then wrote block AC: the ledger gained 31 lines and
+   lost none, three row files were added (`tab_first_lev`, `tab_first_d`, `tab_first_desc`), and no other table
+   file changed. `exp/check_first_runs.py --all` (not changed, `fe1dfd6b85989e11`) computed the 580 values and
+   verdicts of the block a second time: none differs. `exp/check_same_runs.py`, `exp/check_summary_runs.py`,
+   `exp/check_seed_runs.py` and `exp/check_sens_runs.py` pass on the new ledger.
+4. The result by the rule of item 3 of the plan: case (a), a gain on all five datasets. DEQL with LST minus DEQL
+   alone, HR@10 on the test item, in points (standard error): MovieLens-1M +1.48 (0.32), Amazon Beauty +0.53 (0.08),
+   Pinterest-20 +0.24 (0.06), Gowalla +2.08 (0.13), Yelp2018 +0.45 (0.08). The smallest ratio to its standard error
+   is 3.9 (Pinterest-20). NDCG@10: +0.94 (0.18), +0.41 (0.04), +0.12 (0.03), +1.44 (0.07), +0.22 (0.04), a gain on
+   all five. Levels of HR@10: DEQL alone 10.79, 7.93, 7.81, 18.91, 7.65; DEQL with LST 12.27, 8.46, 8.06, 20.99, 8.10
+   (standard deviation over the fold seeds 0.07, 0.02, 0.02, 0.08, 0.03). Second reading: the randomization test
+   with 100,000 sign changes gives an adjusted p of 0.00005 on four datasets and of 0.00015 on Pinterest-20, and
+   the same test computed exactly gives an adjusted p below 0.001 on all five. Each of the 25 single fold seeds
+   shows a gain of at least two standard errors (the smallest is 3.2 standard errors, Pinterest-20, fold seed 1).
+5. The validation item. DEQL with LST minus DEQL alone in HR@10: -2.27 (0.43) on MovieLens-1M, a loss, and +0.41
+   (0.09), +0.42 (0.07), +2.14 (0.14), +0.40 (0.08) on the other four, gains. The final runs with EASE show the same
+   pattern (block B: -1.76 (0.44), +0.43 (0.09), +0.48 (0.07), +2.05 (0.14), +0.76 (0.09)): on the validation item
+   of MovieLens-1M both re-rankers are below their first stage, with either first stage (Feature-MLP: -2.50 (0.42)
+   with DEQL, -2.02 (0.39) with EASE). The rule of the plan reads the test item; the loss on the validation item of
+   MovieLens-1M is reported with it.
+6. Descriptions, with no claim planned (HR@10, test item, points and standard error).
+   - DEQL with LST minus DEQL with Feature-MLP: +0.65 (0.23), +0.23 (0.06), +0.22 (0.05), +1.03 (0.11), +0.32
+     (0.07); at least two standard errors on all five.
+   - DEQL with Feature-MLP minus DEQL alone: +0.83 (0.31), +0.30 (0.08), +0.02 (0.05), +1.05 (0.11), +0.13 (0.06);
+     at least two standard errors on four, no difference detected on Pinterest-20. Feature-MLP reaches 56%, 57%, 7%,
+     51% and 29% of the gain of LST over DEQL.
+   - The gain of LST over DEQL next to its gain over EASE in the final runs: +1.48 and +1.63, +0.53 and +0.61, +0.24
+     and +0.30, +2.08 and +2.29, +0.45 and +0.73. The gain over DEQL is the smaller one on every dataset; the two
+     were not tested against each other.
+   - DEQL with LST minus EASE with LST: with the final runs -0.09 (0.20), +0.00 (0.03), -0.04 (0.03), +0.33 (0.07),
+     +0.12 (0.05); with the CUDA reference -0.11 (0.21), -0.01 (0.03), -0.01 (0.03), +0.30 (0.08), +0.12 (0.05). No
+     difference is detected on MovieLens-1M, Amazon Beauty and Pinterest-20; on Gowalla and Yelp2018 LST on the
+     lists of DEQL is higher by at least two standard errors with both references. These are the two datasets on
+     which DEQL alone is above EASE (DEQL minus EASE: +0.07 (0.21), +0.08 (0.05), +0.02 (0.04), +0.54 (0.10), +0.39
+     (0.08)).
+   - The test item is in the shortlist of DEQL for 31.5%, 15.3%, 23.5%, 37.2% and 20.5% of the users (of EASE:
+     31.9%, 15.2%, 23.3%, 36.2%, 19.7%).
+7. What the paper says, by case (a): the frozen design, with no setting changed, also improves a second linear
+   first stage, DEQL, on all five datasets, with the sizes of item 4. What it does not say: that this holds for
+   first stages of another kind (only DEQL, a closed-form linear model close to EASE, was run); that the gain comes
+   from the DEQL weights in the tokens (the limits on the claims about single weights stay as they are); or that
+   LST on the lists of DEQL is the model of the paper. The model of the paper remains LST on the shortlists of
+   EASE, every number with EASE stays as it is, and the comparison of the two first stages under LST is given as a
+   description. The runs were made after all test results were known and read the test item again; the paper says
+   so.

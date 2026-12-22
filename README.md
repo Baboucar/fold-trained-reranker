@@ -139,9 +139,11 @@ experiment use the run with fold seed 0. Most trained recommenders were trained 
   least two standard errors on Gowalla and Yelp2018; on Pinterest-20 it is so only with the LST of the final runs,
   which was trained on another machine, and not with LST trained on the device of this network (see the next
   point); on MovieLens-1M and Amazon Beauty no difference was detected. The learned encoding of the set therefore
-  adds to fixed summaries of the same links on two of the five datasets, and this is not established on the other
-  three. On the validation item the difference reaches two standard errors on MovieLens-1M and Gowalla only, and
-  one size of the perceptron and one set of statistics were tried.
+  improves on fixed summaries of the same links by at least two standard errors, with both versions of LST, on two
+  of the five datasets, and after an adjustment for multiple comparisons on Gowalla only. On the other three
+  datasets such a gain was not shown, which is no proof that the two inputs are equal there. On the validation
+  item the difference reaches two standard errors on MovieLens-1M and Gowalla only, and one size of the perceptron
+  and one set of statistics were tried.
 - **The frozen model on the device of the comparison runs** (made after the test runs; `NOTES.md`, "LST trained
   again on the device of the comparison runs"). The result files record the device of every run. The final runs of
   LST on MovieLens-1M, Amazon Beauty and Pinterest-20 were made on another machine than the runs that are compared
@@ -152,8 +154,27 @@ experiment use the run with fold seed 0. Most trained recommenders were trained 
   recommenders that rank the whole catalog changes. In all, 286 comparisons were computed with both versions, and
   15 of them change their verdict: three interaction terms of the two new inputs and twelve verdicts of the
   sensitivity study, in both directions; the wider network is better on the same three datasets with both
-  versions. The verdict for the fixed summaries on Pinterest-20 changes as well (see the point above). Every
-  number of the paper stays computed with the final runs.
+  versions. The verdict for the fixed summaries on Pinterest-20 changes as well (see the point above). These
+  verdicts are those of the rule of two standard errors. The adjusted exact tests were repeated as well: of the 44
+  differences that the rule counts, 43 have an adjusted p below 0.05 with the final runs and 39 with the
+  device-matched model (the four that cross are on Pinterest-20 and Yelp2018; none concerns the re-rankers, the
+  link tokens or the plain list transformer). Every number of the paper stays computed with the final runs.
+- **Another first stage: DEQL** (made after the test runs; five fold seeds; the plan and the rule for reading the
+  result are in `NOTES.md`, "LST on the shortlists of DEQL"). Every other run of the study uses EASE as the first
+  stage. Here the frozen model was trained, with no setting changed, on lists that are built from the item-item
+  weights of DEQL: the shortlist holds the 50 items with the highest DEQL score, the link tokens and the attention
+  bias hold DEQL weights, and DEQL is fitted again in every fold. DEQL has the setting that was selected for DEQL
+  alone. By the rule that was written down before the runs, the result is a gain on all five datasets: DEQL with
+  LST is above DEQL alone by 1.48 (SE 0.32), 0.53 (SE 0.08), 0.24 (SE 0.06), 2.08 (SE 0.13) and 0.45 (SE 0.08)
+  points of HR@10, at least 3.9 standard errors, with an adjusted p below 0.001 on every dataset and a gain of at
+  least two standard errors in each of the 25 single fold seeds. On the validation item of MovieLens-1M it is 2.27
+  points below DEQL (SE 0.43), as LST is below EASE there. As descriptions, with no claim planned: the gains over
+  DEQL are smaller than those over EASE on every dataset (the two were not tested against each other); LST on the
+  lists of DEQL shows no detectable difference from LST on the lists of EASE on three datasets and is above it on
+  Gowalla (+0.33, SE 0.07) and Yelp2018 (+0.12, SE 0.05), where DEQL alone is the more accurate first stage. DEQL
+  was the only other first stage that was run, and it is a closed-form linear model close to EASE; no ablation and
+  no analysis of the weights was repeated on its lists. The model of the paper stays LST on the shortlists of
+  EASE, and no other number changes.
 
 `tables/lst/numbers.txt` holds every one of these numbers with the file it comes from, and `python lst_tables.py`
 writes it again from the saved result files.
@@ -199,6 +220,10 @@ exp/check_summary_runs.py
                          Checks these runs and computes their block of the ledger a second time.
 exp/check_same_runs.py   Checks the runs of the frozen model on the device of the comparison runs (exp/lsr_summary.sh
                          with BRANCH=tokens) and computes their block of the ledger a second time.
+exp/link_lists_first.py  The same shortlists and tokens with another first stage: calls exp/link_lists.py with
+                         the fit of EASE exchanged for that of DEQL.
+exp/lsr_first.sh         The frozen model on the lists of DEQL, one dataset and one fold seed.
+exp/check_first_runs.py  Checks these runs and computes their block of the ledger a second time.
 exp/lsr_tokens.py        LST with part of the six numbers of a token left out (exp/lsr_tokens.sh runs the four
                          variants on one dataset, fold seed 0).
 exp/link_roles.py        For the same shortlists: links chosen by cosine or at random, and the cosine between the
@@ -218,7 +243,8 @@ lst_tables.py            Every number of the paper, computed from the saved resu
 results/lsr/             Result files of LST: final runs, comparisons (compare/ for fold seed 0, seeds/ for fold
                          seeds 1 to 4), sensitivity to three settings (sens/), fixed summaries in place of the
                          set of tokens (summary/), the frozen model trained again on the device of the
-                         comparison runs (same/), request times (time/), transfer,
+                         comparison runs (same/), the frozen model on the shortlists of DEQL (first/),
+                         request times (time/), transfer,
                          closed-form baselines, SASRec, development logs. The .npz files hold the rank of the test
                          item of every user.
 exp/results/, exp/logs/  One result file and one log per run of the trained recommenders.
@@ -289,10 +315,12 @@ the runs of the variants on the test item and the three closed-form baselines we
 results of LST were known. Before any of the re-rankers or variants was run on a test item, the condition for
 the claim about the design was written down. It was judged on fold seed 0. Afterward the re-rankers, the controls
 and the variants were also run on fold seeds 1 to 4, under a rule for reading these runs that was written down
-before them: the condition is not judged again and every result is reported. That condition, this rule, the
-rules of the searches (the closed-form baselines, the continued search for DEQL, the extension of the grids of
-the trained recommenders) and the protocol of the transfer experiment are in [NOTES.md](NOTES.md) with their
-dates. They were not registered with a third party.
+before them: the condition is not judged again and every result is reported. Later analyses (the sensitivity to
+three settings, the fixed summaries, the frozen model on the device of the comparison runs and the frozen model on
+the shortlists of DEQL) were each made under a rule that was written down before their runs. That condition, these
+rules, the rules of the searches (the closed-form baselines, the continued search for DEQL, the extension of the
+grids of the trained recommenders) and the protocol of the transfer experiment are in [NOTES.md](NOTES.md) with
+their dates. They were not registered with a third party.
 
 ## License
 

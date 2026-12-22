@@ -386,6 +386,47 @@ if os.path.exists(LEDGER) and have == len(PLAN) and NEW == PLAN:
                     pairs += [("comparison", w_, what, None), ("verdict with the final runs", a1, w1, None), ("verdict with the CUDA reference", a2, w2, None), ("difference, final runs", d1, x1[0], 0.0051), ("its SE", s1, x1[1], 0.0051),
                               ("difference, CUDA reference", d2, x2[0], 0.0051), ("its SE", s2, x2[1], 0.0051)]
                 cmp("all datasets", "the verdicts that differ between the two references", pairs); whole = True
+            # ---- (e) the exact tests of block Y with each reference
+            FAM = [("a", [("lgbm", "LambdaMART"), ("prm", "PRM-style"), ("din", "DIN-style"), ("mir", "MIR-style")]), ("b", [("smooth", "Score smoothing"), ("agg", "MLP on link statistics")]),
+                   ("c", [("nolinks", "without link tokens"), ("nocc", "without the attention bias"), ("nolist", "without attention across the list"), ("plain", "plain list transformer")])]
+            ns = [d[0] for d in DATA]; lab = {d[0]: d[3] for d in DATA}; P1, P2, DR, cross, okE = {}, {}, {}, [], True
+            for fk, models in FAM:
+                keys = [(n, m) for m, _ in models for n in ns]; p1, p2 = [], []
+                for n, m in keys:
+                    M5 = model5(n, m); Lf, Lr = stack(n, "test_lsr", False), stack(n, "test_lsr", True)
+                    p1.append(exact_p(H(Lf).sum(0) - H(M5).sum(0))); p2.append(exact_p(H(Lr).sum(0) - H(M5).sum(0))); DR[(n, m)] = (paired(H(Lf).mean(0) - H(M5).mean(0)), paired(H(Lr).mean(0) - H(M5).mean(0)))
+                for k_, a_, b_ in zip(keys, holm(p1), holm(p2)): P1[k_], P2[k_] = float(a_), float(b_)
+                for m, lab_ in models:
+                    ln = after("  (e) the exact tests of block Y with each reference", f"      {lab_}: ")
+                    cells = ln and re.findall(r"(?:; |: )([A-Za-z0-9-]+(?: [A-Za-z0-9-]+)?) (<?[\d.]+) \| (<?[\d.]+)", ln)
+                    if not (cells and len(cells) == 5): okE = False; check(False, f"block AB, part (e): the line of {lab_} does not have the expected form"); continue
+                    cmp(lab_, "part (e), adjusted p", [x for (dn, a1, a2), n in zip(cells, ns) for x in (("dataset", dn, lab[n], None), (f"{lab[n]}, final runs", a1, p3(P1[(n, m)]), None), (f"{lab[n]}, CUDA reference", a2, p3(P2[(n, m)]), None))])
+                lns = [l_ for l_ in lines if l_.startswith("      with the CUDA reference, by the rule of two standard errors:")]; q = [f for f, _ in FAM].index(fk)
+                cm = len(lns) == len(FAM) and re.search(r"errors: (\d+) wins, (\d+) ties, (\d+) losses of (\d+); with an adjusted p below 0\.05: (\d+) in favor of LST, (\d+) in favor of the other model, (\d+) neither$", lns[q])
+                if not cm: okE = False; check(False, f"block AB, part (e): the line of the counts of family ({fk}) does not have the expected form"); continue
+                r2 = [word(*DR[k_][1]) for k_ in keys]; s2 = [P2[k_] < 0.05 for k_ in keys]; pos = [DR[k_][1][0] > 0 for k_ in keys]
+                cmp(f"family ({fk})", "part (e), counts", [(w_, int(a_), b_, None) for w_, a_, b_ in zip(("wins", "ties", "losses", "comparisons", "for LST", "for the other model", "neither"), cm.groups(),
+                    (r2.count("win"), r2.count("tie"), r2.count("loss"), len(keys), sum(a_ and b_ for a_, b_ in zip(s2, pos)), sum(a_ and not b_ for a_, b_ in zip(s2, pos)), s2.count(False)))])
+                cross += [(dict(models)[m], lab[n], P1[(n, m)], P2[(n, m)]) for n, m in keys if (P1[(n, m)] < 0.05) != (P2[(n, m)] < 0.05)]
+            allk = [(n, m) for _, models in FAM for m, _ in models for n in ns]
+            ln = line("    all three families, 50 comparisons: with the final runs the rule counts a difference in")
+            cm = ln and re.search(r"difference in (\d+) and (\d+) of these have an adjusted p below 0\.05; with the CUDA reference the rule counts a difference in (\d+) and (\d+) of these have an adjusted p below 0\.05$", ln)
+            if not cm: okE = False; check(False, "block AB, part (e): the line of all three families does not have the expected form")
+            else: cmp("all families", "part (e), totals", [(w_, int(a_), b_, None) for w_, a_, b_ in zip(("differences by the rule, final runs", "of these below 0.05", "differences by the rule, CUDA reference", "of these below 0.05"), cm.groups(),
+                      (sum(word(*DR[k_][0]) != "tie" for k_ in allk), sum(word(*DR[k_][0]) != "tie" and P1[k_] < 0.05 for k_ in allk), sum(word(*DR[k_][1]) != "tie" for k_ in allk), sum(word(*DR[k_][1]) != "tie" and P2[k_] < 0.05 for k_ in allk)))])
+            ln = line("    comparisons whose adjusted p is on another side of 0.05 with the CUDA reference than with the final runs")
+            hm = ln and re.match(r"    comparisons whose adjusted p is on another side of 0\.05 with the CUDA reference than with the final runs \((\d+) of (\d+)\): (.*)$", ln)
+            if not hm: okE = False; check(False, "block AB, part (e): the line of the comparisons that cross 0.05 does not have the expected form")
+            else:
+                ent = [] if hm.group(3) == "none" else re.findall(r"(.*?), ([A-Za-z0-9-]+(?: [A-Za-z0-9-]+)?): adjusted p (\d\.\d+) with the final runs, (\d\.\d+) with the CUDA reference(?:; |$)", hm.group(3))
+                pairs = [("number that cross", int(hm.group(1)), len(cross), None), ("comparisons", int(hm.group(2)), len(allk), None), ("entries listed", len(ent), len(cross), None)]
+                for (m_, n_, a1, a2), (lm, ln_, x1, x2) in zip(ent, cross): pairs += [("model", m_, lm, None), ("dataset", n_, ln_, None), ("adjusted p, final runs", a1, x1, 0.000051), ("adjusted p, CUDA reference", a2, x2, 0.000051)]
+                cmp("all families", "part (e), the comparisons that cross 0.05", pairs)
+            for m, lab_ in FAM[2][1]:
+                ln = line(f"    {lab_}: adjusted p below 0.05 with the final runs on"); s1 = [lab[n] for n in ns if P1[(n, m)] < 0.05]; s2 = [lab[n] for n in ns if P2[(n, m)] < 0.05]; sb = [x for x in s1 if x in s2]
+                mine = f"{len(s1)} ({', '.join(s1) or 'none'}), with the CUDA reference on {len(s2)} ({', '.join(s2) or 'none'}), with both on {len(sb)} ({', '.join(sb) or 'none'})"
+                cmp(lab_, "part (e), datasets below 0.05", [("datasets", ln and ln.split("with the final runs on ", 1)[1], mine, None)])
+            whole = whole and okE
         check(wrong == 0 and whole and len(got) == len(SD), f"block AB of the ledger: {len(got)} datasets with new runs, {compared} values and verdicts computed again, {wrong} differ"
               + ("" if whole else "; NOT EVERY PART OF THE BLOCK WAS COMPARED"))
         try:

@@ -1672,6 +1672,42 @@ if all(os.path.exists(same_file(n, s)) for n, s in NEWRUN) and all(DONE5[m] for 
             say(f"      LST against {glab}, {nm}@10: final runs {w1.count('win')} wins, {w1.count('tie')} ties, {w1.count('loss')} losses; CUDA reference (Yelp2018: the final runs) {w2.count('win')} wins, "
                 f"{w2.count('tie')} ties, {w2.count('loss')} losses, of {len(w2)}")
     say(f"  verdicts that differ between the two references in (b) and (d) ({len(DIFFS)} of {NCMP} comparisons): " + ("; ".join(DIFFS) or "none"))
+    # ---- (e) the exact tests of block Y with the CUDA reference. Added on 21 December 2026 after a reader's review; the plan is in
+    # NOTES.md ("The exact tests of block Y with the CUDA reference"), written before this part was computed. The three families
+    # of block Y, the same test and the same adjustment, with the CUDA reference in place of the LST of the final runs.
+    say("  (e) the exact tests of block Y with each reference: HR@10, exact two-sided paired randomization test, Holm adjustment within each family; a cell is the adjusted p, 'final runs | CUDA reference'")
+    PY2, CROSS = {}, []; labY = {"agg": "MLP on link statistics", "smooth": "Score smoothing"}; nameY = {n: l for n, _, l in DATA}
+    def refd(k_): return U2[(k_[0], k_[1], "HR")] if k_[0] in sdn else C5[k_]["HR"]              # LST minus the model with the CUDA reference
+    for fk, flab, models in FAM:
+        keys = [(n, m) for m, _ in models for n, _, _ in DATA]
+        ps = [exact_sign_p(hits5(REF[n]["lst"]) - hits5(S5[(n, m)])) for n, m in keys]
+        for k_, p_, a_ in zip(keys, ps, holm(ps)): PY2[k_] = (p_, float(a_))
+        say(f"    family ({fk}): {flab}, {len(keys)} comparisons")
+        for m, lab in models:
+            say(f"      {labY.get(m, lab)}: " + "; ".join(f"{l} {p3(PY[(n, m)][1])} | {p3(PY2[(n, m)][1])}" for n, _, l in DATA))
+        rule2 = [verdict(*refd(k_)) for k_ in keys]; sig2 = [PY2[k_][1] < 0.05 for k_ in keys]; pos2 = [refd(k_)[0] > 0 for k_ in keys]
+        say(f"      with the CUDA reference, by the rule of two standard errors: {rule2.count('win')} wins, {rule2.count('tie')} ties, {rule2.count('loss')} losses of {len(keys)}; with an adjusted p below 0.05: "
+            f"{sum(s_ and q for s_, q in zip(sig2, pos2))} in favor of LST, {sum(s_ and not q for s_, q in zip(sig2, pos2))} in favor of the other model, {sig2.count(False)} neither")
+        odd = [f"{labY.get(m, dict(models)[m])}, {nameY[n]}: {refd((n, m))[0]:+.2f}, {abs(un(refd((n, m)))):.2f} standard errors, adjusted {PY2[(n, m)][1]:.3f}" for (n, m), r, s_ in zip(keys, rule2, sig2) if r != "tie" and not s_]
+        say("      differences that the rule counts with the CUDA reference and whose adjusted p is 0.05 or more: " + ("; ".join(odd) or "none"))
+        CROSS += [f"{labY.get(m, dict(models)[m])}, {nameY[n]}: adjusted p {PY[(n, m)][1]:.4f} with the final runs, {PY2[(n, m)][1]:.4f} with the CUDA reference" for n, m in keys if (PY[(n, m)][1] < 0.05) != (PY2[(n, m)][1] < 0.05)]
+    allk2 = [(n, m) for _, _, models in FAM for m, _ in models for n, _, _ in DATA]
+    nr1 = sum(verdict(*C5[k_]["HR"]) != "tie" for k_ in allk2); ns1 = sum(verdict(*C5[k_]["HR"]) != "tie" and PY[k_][1] < 0.05 for k_ in allk2)
+    nr2 = sum(verdict(*refd(k_)) != "tie" for k_ in allk2); ns2 = sum(verdict(*refd(k_)) != "tie" and PY2[k_][1] < 0.05 for k_ in allk2)
+    say(f"    all three families, {len(allk2)} comparisons: with the final runs the rule counts a difference in {nr1} and {ns1} of these have an adjusted p below 0.05; with the CUDA reference the rule counts a difference in {nr2} and "
+        f"{ns2} of these have an adjusted p below 0.05")
+    say(f"    comparisons whose adjusted p is on another side of 0.05 with the CUDA reference than with the final runs ({len(CROSS)} of {len(allk2)}): " + ("; ".join(CROSS) or "none"))
+    for m, lab in VARIANTS:
+        s1 = [l for n, _, l in DATA if PY[(n, m)][1] < 0.05]; s2 = [l for n, _, l in DATA if PY2[(n, m)][1] < 0.05]; sb = [l for l in s1 if l in s2]
+        say(f"    {lab}: adjusted p below 0.05 with the final runs on {len(s1)} ({', '.join(s1) or 'none'}), with the CUDA reference on {len(s2)} ({', '.join(s2) or 'none'}), with both on {len(sb)} ({', '.join(sb) or 'none'})")
+    rows = []
+    for i, (fk, flab, models) in enumerate(FAM):
+        if i: rows.append("\\addlinespace")
+        for m, lab in models:
+            name = {"agg": "MLP on link statistics", "nolinks": "Without link tokens", "nocc": "Without the attention bias", "nolist": "Without attention across the list",
+                    "plain": "Plain list transformer"}.get(m, lab)
+            rows.append(name + " & " + " & ".join(pfmt(PY2[(n, m)][1]) + ("$^{\\dagger}$" if verdict(*refd((n, m))) == "tie" else "") for n, _, _ in DATA) + "\\\\")
+    write("tab_exactp_cuda", rows)
     # ---- row files: a dataset per column; a dash where the two references are the same runs
     dash = "--"
     write("tab_same_change", [lab + " & " + " & ".join(cell(CH[n][k]) if n in sdn else dash for n, _, _ in DATA) + "\\\\" for k, lab in
@@ -1687,6 +1723,99 @@ if all(os.path.exists(same_file(n, s)) for n, s in NEWRUN) and all(DONE5[m] for 
                             "NDCG@10 (SE), CUDA reference & " + " & ".join(cell(B2[n]["NDCG"]) if n in sdn else dash for n, _, _ in DATA) + "\\\\",
                             "Adjusted $p$, HR@10, final runs & " + " & ".join(pfmt(A5[n]["adj"]) for n, _, _ in DATA) + "\\\\",
                             "Adjusted $p$, HR@10, CUDA reference & " + " & ".join(pfmt(B2[n]["adj"]) for n, _, _ in DATA) + "\\\\"])
+
+# ------------------------------------------------------------------ AC. LST on the shortlists of DEQL (after the test runs)
+# Added on 21 December 2026. The plan and the rule for reading the result were written into NOTES.md ("LST on the
+# shortlists of DEQL") before the runs. The frozen model is trained, with the frozen settings, on lists that are built
+# from the item-item weights of DEQL in place of those of EASE (exp/link_lists_first.py; exp/lsr_first.sh; five fold
+# seeds; all runs on CUDA). DEQL has the setting that was selected for DEQL alone (block C). Every number of the other
+# blocks is unchanged. Nothing is written until all 25 runs exist.
+FIRSTDIR = os.path.abspath(sys.argv[sys.argv.index("--first") + 1]) if "--first" in sys.argv else os.path.join(RES, "first")
+def first_file(name, s): return os.path.join(FIRSTDIR, f"lsr_deql_{name}_s{s}.npz")
+if all(os.path.exists(first_file(n, s)) for n, _, _ in DATA for s in range(5)) and all(DONE5[m] for m, _ in ALL10) and all("deql" in REC[n] for n, _, _ in DATA):
+    say("\nAC. LST ON THE SHORTLISTS OF DEQL, five fold seeds (results/lsr/first/lsr_deql_<name>_s<seed>.npz; exp/lsr_first.sh, which builds the lists with exp/link_lists_first.py and trains "
+        "with exp/lsr.py). The frozen model and the frozen settings, trained on lists that are built from the item-item weights of DEQL in place of those of EASE: the shortlist of the 50 items "
+        "with the highest DEQL score, link tokens with the DEQL weights, the DEQL weights between the candidates, folds in which DEQL is fitted again. DEQL has the setting selected for DEQL alone "
+        "(block C); the diagonal of its matrix is set to zero. Per user, the outcome of a re-ranker is the mean over the five fold seeds; DEQL alone is the first-stage rank of the same lists. In a "
+        "cell, 'win' means that the first of the two is above the second by at least two standard errors, 'loss' that it is below, 'tie' neither. Runs and analysis made after the test runs; the "
+        "rule for reading them was written down before the runs.")
+    D5 = {}
+    for name, key, label in DATA:
+        f = F[name]; rule = "recent" if RECENT[name] else "random"; prm = REC[name]["deql"]["info"]["selected"]; Z = []
+        for s in range(5):
+            z = np.load(first_file(name, s)); a = ast.literal_eval(str(z["args"]))
+            assert a["tag"] == f"{name}_lam{prm['lam']:g}_{rule}_s{s}" and a["variant"] == "full" and a["device"] == "cuda", (name, s, a["tag"], a["variant"], a["device"])
+            assert (a["seeds"], a["epochs"], a["d"], a["layers"], a["L"]) == (3, 15, 32, 2, 16), (name, s, a)
+            assert np.array_equal(z["test_users"], f["users"]), (name, s)
+            Z.append(z)
+        d, vd = Z[0]["test_ease"], Z[0]["eval_ease"]                               # DEQL alone: the first-stage ranks of the lists
+        assert all(np.array_equal(z["test_ease"], d) and np.array_equal(z["eval_ease"], vd) for z in Z), name
+        pub = REC[name]["deql"]["ranks"]; lst = [z["test_lsr"] for z in Z]; ftr = [z["test_ftr"] for z in Z]; vl = [z["eval_lsr"] for z in Z]; vf = [z["eval_ftr"] for z in Z]
+        hs = [lev(hit(r)) for r in lst]; fs = [lev(hit(r)) for r in ftr]
+        c = dict(reach=100 * float((np.asarray(d) < 50).mean()), same=100 * float((np.asarray(d, float) == np.asarray(pub, float)).mean()), dpub=mse(hit(d) - hit(pub)), seeds=hs,
+                 sd=float(np.std(hs, ddof=1)), sd_ftr=float(np.std(fs, ddof=1)), each=[mse(hit(r) - hit(d)) for r in lst], p=randomization_p(avg(lst, hit) - hit(d)),
+                 px=exact_sign_p(hits5(lst) - 5 * hit(d)), prm=prm)
+        for nm, fn in (("HR", hit), ("NDCG", gain)):
+            c[nm + "_d"] = lev(fn(d)); c[nm + "_f"] = lev(avg(ftr, fn)); c[nm + "_l"] = lev(avg(lst, fn))
+            c[nm + "20_d"] = lev(fn(d, 20)); c[nm + "20_l"] = lev(avg(lst, fn, 20))
+            c[nm] = mse(avg(lst, fn) - fn(d)); c[nm + "_lf"] = mse(avg(lst, fn) - avg(ftr, fn)); c[nm + "_fd"] = mse(avg(ftr, fn) - fn(d))
+            c["v" + nm + "_d"] = lev(fn(vd)); c["v" + nm + "_l"] = lev(avg(vl, fn)); c["v" + nm] = mse(avg(vl, fn) - fn(vd)); c["v" + nm + "_fd"] = mse(avg(vf, fn) - fn(vd))
+            c[nm + "_xe"] = mse(avg(lst, fn) - avg(f["lst"], fn))                 # DEQL with LST minus EASE with LST of the final runs
+            c[nm + "_xr"] = mse(avg(lst, fn) - avg(REF[name]["lst"], fn)) if "REF" in globals() else None
+            c[nm + "_de"] = mse(fn(d) - fn(f["ease"]))                             # DEQL minus EASE, each as the first stage of its lists
+        c["share_f"] = 100 * c["HR_fd"][0] / c["HR"][0] if c["HR"][0] else float("nan")
+        D5[name] = c
+    for (name, key, label), a_, x_ in zip(DATA, holm([D5[n]["p"] for n, _, _ in DATA]), holm([D5[n]["px"] for n, _, _ in DATA])):
+        c = D5[name]; c["adj"], c["adjx"] = float(a_), float(x_); pr = c["prm"]
+        say(f"  {label}: DEQL setting p {pr['p']:g}, lam {pr['lam']:g}, b {pr['b']:g}; first-stage rank of the test item equal to the saved rank of DEQL alone for {c['same']:.2f}% of the users, "
+            f"difference in HR@10 {c['dpub'][0]:+.3f}; test item in the shortlist of DEQL {c['reach']:.1f}% (of EASE {DS[name]['reach']:.1f}%)")
+        say(f"    DEQL: HR@10 {c['HR_d']:.2f} NDCG@10 {c['NDCG_d']:.2f} HR@20 {c['HR20_d']:.2f} NDCG@20 {c['NDCG20_d']:.2f}; with Feature-MLP: HR@10 {c['HR_f']:.2f} (sd over the fold seeds {c['sd_ftr']:.2f}) "
+            f"NDCG@10 {c['NDCG_f']:.2f}; with LST: HR@10 {c['HR_l']:.2f} (sd over the fold seeds {c['sd']:.2f}; seeds {' '.join(f2(x) for x in c['seeds'])}) NDCG@10 {c['NDCG_l']:.2f} HR@20 {c['HR20_l']:.2f} "
+            f"NDCG@20 {c['NDCG20_l']:.2f}")
+        say(f"    DEQL with LST minus DEQL: HR@10 {dse(c['HR'])}, NDCG@10 {dse(c['NDCG'])}; validation item: HR@10 {dse(c['vHR'])}, NDCG@10 {dse(c['vNDCG'])}; randomization test of HR@10 (100,000 sign "
+            f"changes): p {c['p']:.2g}, adjusted over the five datasets {c['adj']:.2g}; the same test computed exactly: p {p3(c['px'])}, adjusted {p3(c['adjx'])}; each fold seed alone, HR@10: "
+            + " ".join(f"{d_:+.2f} ({un((d_, s_)):+.1f} SE)" for d_, s_ in c["each"]))
+        say(f"    descriptions: DEQL with LST minus DEQL with Feature-MLP: HR@10 {dse(c['HR_lf'])}, NDCG@10 {dse(c['NDCG_lf'])}; DEQL with Feature-MLP minus DEQL: HR@10 {dse(c['HR_fd'])}, NDCG@10 "
+            f"{dse(c['NDCG_fd'])}; validation item, DEQL with Feature-MLP minus DEQL: HR@10 {dse(c['vHR_fd'])}; DEQL with LST minus EASE with LST of the final runs: HR@10 {dse(c['HR_xe'])}, NDCG@10 "
+            f"{dse(c['NDCG_xe'])}" + (f"; minus EASE with LST of the CUDA reference: HR@10 {dse(c['HR_xr'])}, NDCG@10 {dse(c['NDCG_xr'])}" if c["HR_xr"] is not None else "")
+            + f"; DEQL minus EASE: HR@10 {dse(c['HR_de'])}, NDCG@10 {dse(c['NDCG_de'])}; EASE with LST minus EASE (block B): HR@10 {dse(GAIN[(name, 'HR', 10)]['le'])}; share of the gain of LST over "
+            f"DEQL in HR@10 that Feature-MLP reaches: {c['share_f']:.0f}%; validation item levels, HR@10: DEQL {c['vHR_d']:.2f}, with LST {c['vHR_l']:.2f}")
+    dd = [D5[n] for n, _, _ in DATA]; ea = [x for d_ in dd for x in d_["each"]]; vh = [verdict(*d_["HR"]) for d_ in dd]
+    say(f"  DEQL with LST against DEQL: HR@10 {vh}, range {min(d_['HR'][0] for d_ in dd):+.2f} to {max(d_['HR'][0] for d_ in dd):+.2f}, smallest ratio to its SE {min(un(d_['HR']) for d_ in dd):.1f}; "
+        f"NDCG@10 {[verdict(*d_['NDCG']) for d_ in dd]}, range {min(d_['NDCG'][0] for d_ in dd):+.2f} to {max(d_['NDCG'][0] for d_ in dd):+.2f}; validation item HR@10 {[verdict(*d_['vHR']) for d_ in dd]}, "
+        f"range {min(d_['vHR'][0] for d_ in dd):+.2f} to {max(d_['vHR'][0] for d_ in dd):+.2f}, NDCG@10 {[verdict(*d_['vNDCG']) for d_ in dd]}; of the {len(ea)} single fold seeds (five datasets), "
+        f"DEQL with LST is higher in HR@10 in {sum(x > 0 for x, _ in ea)}, by at least 2 SE in {sum(x >= 2 * s_ for x, s_ in ea)}, lower by at least 2 SE in {sum(x <= -2 * s_ for x, s_ in ea)}")
+    nw, nl = vh.count("win"), vh.count("loss"); case = "a" if nw == 5 else ("b" if nw >= 3 and nl == 0 else "c"); nm_ = {n: l for n, _, l in DATA}
+    say(f"  the rule of the plan (HR@10): gain on {nw} of the five datasets ({', '.join(l for (_, _, l), v_ in zip(DATA, vh) if v_ == 'win') or 'none'}), loss on {nl} "
+        f"({', '.join(l for (_, _, l), v_ in zip(DATA, vh) if v_ == 'loss') or 'none'}), no difference detected on {vh.count('tie')} ({', '.join(l for (_, _, l), v_ in zip(DATA, vh) if v_ == 'tie') or 'none'}): "
+        f"case ({case}) of the plan")
+    say(f"  adjusted randomization test of HR@10 below 0.05: with 100,000 sign changes on {sum(d_['adj'] < 0.05 for d_ in dd)} of the five datasets, computed exactly on {sum(d_['adjx'] < 0.05 for d_ in dd)} "
+        f"({', '.join(l for (_, _, l), d_ in zip(DATA, dd) if d_['adjx'] < 0.05) or 'none'}); largest adjusted p of the exact test {p3(max(d_['adjx'] for d_ in dd))}")
+    for k_, lab in (("HR_lf", "DEQL with LST minus DEQL with Feature-MLP"), ("HR_fd", "DEQL with Feature-MLP minus DEQL"), ("HR_xe", "DEQL with LST minus EASE with LST of the final runs"),
+                    ("HR_xr", "DEQL with LST minus EASE with LST of the CUDA reference"), ("HR_de", "DEQL minus EASE")):
+        if dd[0][k_] is None: continue
+        kn = k_.replace("HR", "NDCG")
+        say(f"  {lab}: HR@10 {[verdict(*d_[k_]) for d_ in dd]}, range {min(d_[k_][0] for d_ in dd):+.2f} to {max(d_[k_][0] for d_ in dd):+.2f}; NDCG@10 {[verdict(*d_[kn]) for d_ in dd]}, "
+            f"range {min(d_[kn][0] for d_ in dd):+.2f} to {max(d_[kn][0] for d_ in dd):+.2f}")
+    say(f"  share of the gain of LST over DEQL in HR@10 that Feature-MLP reaches: {min(d_['share_f'] for d_ in dd):.0f}% to {max(d_['share_f'] for d_ in dd):.0f}%; test item in the shortlist of DEQL: "
+        f"{min(d_['reach'] for d_ in dd):.1f}% to {max(d_['reach'] for d_ in dd):.1f}%; first-stage rank equal to the saved rank of DEQL alone for at least {min(d_['same'] for d_ in dd):.2f}% of the users")
+    # ---- row files: a dataset per column
+    write("tab_first_lev", ["DEQL & " + " & ".join(f"{d_['HR_d']:.2f}" for d_ in dd) + "\\\\",
+                            "DEQL with Feature-MLP (sd) & " + " & ".join(f"{d_['HR_f']:.2f} ({d_['sd_ftr']:.2f})" for d_ in dd) + "\\\\",
+                            "DEQL with LST (sd) & " + " & ".join(f"{d_['HR_l']:.2f} ({d_['sd']:.2f})" for d_ in dd) + "\\\\",
+                            "DEQL, NDCG@10 & " + " & ".join(f"{d_['NDCG_d']:.2f}" for d_ in dd) + "\\\\",
+                            "DEQL with LST, NDCG@10 & " + " & ".join(f"{d_['NDCG_l']:.2f}" for d_ in dd) + "\\\\"])
+    write("tab_first_d", ["HR@10 (SE) & " + " & ".join(cell(d_["HR"]) for d_ in dd) + "\\\\", "NDCG@10 (SE) & " + " & ".join(cell(d_["NDCG"]) for d_ in dd) + "\\\\",
+                          "Adjusted $p$, HR@10 & " + " & ".join(pfmt(d_["adjx"]) for d_ in dd) + "\\\\",
+                          "Single fold seeds, HR@10 & " + " & ".join(f"{sg(min(x for x, _ in d_['each']))} to {sg(max(x for x, _ in d_['each']))}" for d_ in dd) + "\\\\",
+                          "Validation item, HR@10 (SE) & " + " & ".join(cell(d_["vHR"]) for d_ in dd) + "\\\\", "Validation item, NDCG@10 (SE) & " + " & ".join(cell(d_["vNDCG"]) for d_ in dd) + "\\\\"])
+    write("tab_first_desc", ["EASE with LST minus EASE, HR@10 (SE) & " + " & ".join(cell(GAIN[(n, "HR", 10)]["le"]) for n, _, _ in DATA) + "\\\\",
+                             "DEQL with LST minus DEQL with Feature-MLP & " + " & ".join(cell(d_["HR_lf"]) for d_ in dd) + "\\\\",
+                             "DEQL with Feature-MLP minus DEQL & " + " & ".join(cell(d_["HR_fd"]) for d_ in dd) + "\\\\",
+                             "DEQL with LST minus EASE with LST & " + " & ".join(cell(d_["HR_xe"]) for d_ in dd) + "\\\\",
+                             "DEQL minus EASE & " + " & ".join(cell(d_["HR_de"]) for d_ in dd) + "\\\\",
+                             "Test item in the shortlist of DEQL (\\%) & " + " & ".join(f"{d_['reach']:.1f}" for d_ in dd) + "\\\\",
+                             "Test item in the shortlist of EASE (\\%) & " + " & ".join(f"{DS[n]['reach']:.1f}" for n, _, _ in DATA) + "\\\\"])
 
 open(os.path.join(OUT, "numbers.txt"), "w").write("\n".join(LINES) + "\n")
 print("\nwrote", OUT)
