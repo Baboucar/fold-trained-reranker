@@ -174,7 +174,9 @@ experiment use the run with fold seed 0. Most trained recommenders were trained 
   Gowalla (+0.33, SE 0.07) and Yelp2018 (+0.12, SE 0.05), where DEQL alone is the more accurate first stage. DEQL
   was the only other first stage that was run, and it is a closed-form linear model close to EASE; no ablation and
   no analysis of the weights was repeated on its lists. The model of the paper stays LST on the shortlists of
-  EASE, and no other number changes.
+  EASE, and no other number changes. The result files of these runs (`results/lsr/first/`) keep the array names of
+  the program that wrote them: the arrays that are named after EASE (`test_ease`, `eval_ease`, and the two with
+  `_samp`) hold the rank under DEQL.
 
 `tables/lst/numbers.txt` holds every one of these numbers with the file it comes from, and `python lst_tables.py`
 writes it again from the saved result files.

@@ -122,6 +122,7 @@ below 10, and the gain is 1 / log2(rank + 2) for such a rank.
 | `results/lsr/compare/baselines_<name>.npz` | `test_EASE`, `test_FTR`, `test_smooth`, `test_agg`, `test_prm`, `test_din`, `test_mir`, `test_lgbm`, and the same with `eval_` |
 | `results/lsr/seeds/lsr_<variant>_<name>_s<seed>.npz` | As the files of `results/lsr/compare/`; `test_lsr` is the variant |
 | `results/lsr/sens/lsr_<setting>_<name>_s<seed>.npz` | As the files of `results/lsr/final/`; `test_lsr` is LST with the setting of the name |
+| `results/lsr/first/lsr_deql_<name>_s<seed>.npz` | As the files of `results/lsr/final/`, with the same array names: here `test_ease` and `eval_ease` (also with `_samp`) hold the rank under DEQL, the first stage of these runs, and `test_ftr` and `test_lsr` the rank under Feature-MLP and LST trained on the lists of DEQL |
 | `results/lsr/seeds/closest_<name>_s<seed>.npz`, `others_<name>_s<seed>.npz` | `test_EASE`, `test_FTR` and the models of the file (`test_agg`, `test_lgbm`; `test_smooth`, `test_prm`, `test_din`, `test_mir`), and the same with `eval_` |
 | `results/lsr/transfer/apply_<target>.npz` | One array of ranks per model set, named `test\|LST from <source>` or `test\|FTR-MLP from <source>` |
 | `results/lsr/recent/<model>_<name>.npz` | `test_users`, `test_ranks` |
@@ -2689,3 +2690,16 @@ exploratory.
    EASE, every number with EASE stays as it is, and the comparison of the two first stages under LST is given as a
    description. The runs were made after all test results were known and read the test item again; the paper says
    so.
+
+**LST on the shortlists of DEQL: the names of the arrays in the result files (22 December 2026, 08:59 GMT).**
+A note for readers of the files; no program, no result file and no number changes. The 25 files of
+`results/lsr/first/` were written by `exp/lsr.py`, which is not changed, so their arrays have the names of the
+final runs: `test_ease` and `eval_ease` (and the two with `_samp`) hold the rank under the first stage of the
+lists, and in these files the first stage is DEQL, not EASE. `test_ftr` and `test_lsr` hold the rank under
+Feature-MLP and LST trained on these lists. Checked on the 25 files for this note: `test_ease` equals the saved
+rank of DEQL alone (`results/lsr/recent/deql_<name>.npz`) for 99.97% to 99.99% of the users of a dataset, as in
+check (ii) of the plan, and the hit rate at 10 of `test_ease` and of `eval_ease` equals the test value and the
+validation value of DEQL alone in `results/lsr/recent/deql_<name>.json`; the rank under EASE in the final runs is
+the same for 3% to 10% of the users only. A reader's fifth review of 22 December (obtained by the first author
+from ChatGPT, on the files of commit 6e63cab) made the same comparison of the test ranks and asked that the names
+be explained. The README and the table "What the result files hold" above now say so.
