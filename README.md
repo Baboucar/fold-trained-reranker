@@ -160,23 +160,22 @@ experiment use the run with fold seed 0. Most trained recommenders were trained 
   device-matched model (the four that cross are on Pinterest-20 and Yelp2018; none concerns the re-rankers, the
   link tokens or the plain list transformer). Every number of the paper stays computed with the final runs.
 - **Another first stage: DEQL** (made after the test runs; five fold seeds; the plan and the rule for reading the
-  result are in `NOTES.md`, "LST on the shortlists of DEQL"). Every other run of the study uses EASE as the first
-  stage. Here the frozen model was trained, with no setting changed, on lists that are built from the item-item
-  weights of DEQL: the shortlist holds the 50 items with the highest DEQL score, the link tokens and the attention
-  bias hold DEQL weights, and DEQL is fitted again in every fold. DEQL has the setting that was selected for DEQL
-  alone. By the rule that was written down before the runs, the result is a gain on all five datasets: DEQL with
-  LST is above DEQL alone by 1.48 (SE 0.32), 0.53 (SE 0.08), 0.24 (SE 0.06), 2.08 (SE 0.13) and 0.45 (SE 0.08)
-  points of HR@10, at least 3.9 standard errors, with an adjusted p below 0.001 on every dataset and a gain of at
-  least two standard errors in each of the 25 single fold seeds. On the validation item of MovieLens-1M it is 2.27
-  points below DEQL (SE 0.43), as LST is below EASE there. As descriptions, with no claim planned: the gains over
-  DEQL are smaller than those over EASE on every dataset (the two were not tested against each other); LST on the
-  lists of DEQL shows no detectable difference from LST on the lists of EASE on three datasets and is above it on
-  Gowalla (+0.33, SE 0.07) and Yelp2018 (+0.12, SE 0.05), where DEQL alone is the more accurate first stage. DEQL
-  was the only other first stage that was run, and it is a closed-form linear model close to EASE; no ablation and
-  no analysis of the weights was repeated on its lists. The model of the paper stays LST on the shortlists of
-  EASE, and no other number changes. The result files of these runs (`results/lsr/first/`) keep the array names of
-  the program that wrote them: the arrays that are named after EASE (`test_ease`, `eval_ease`, and the two with
-  `_samp`) hold the rank under DEQL.
+  result are in `NOTES.md`, "LST on the shortlists of DEQL"). In every other experiment of the study the re-rankers
+  read the shortlist of EASE. Here the frozen model was trained, with no setting changed, on lists that are built from
+  the item-item weights of DEQL: the shortlist holds the 50 items with the highest DEQL score, the link tokens and the
+  attention bias hold DEQL weights, and DEQL is fitted again in every fold. DEQL has the setting that was selected for
+  DEQL alone. By the rule that was written down before the runs, the result is a gain on all five datasets: DEQL with
+  LST is above DEQL alone by 1.48 (SE 0.32), 0.53 (SE 0.08), 0.24 (SE 0.06), 2.08 (SE 0.13) and 0.45 (SE 0.08) points
+  of HR@10, at least 3.9 standard errors, with an adjusted p below 0.001 on every dataset and a gain of at least two
+  standard errors in each of the 25 single fold seeds. On the validation item of MovieLens-1M it is 2.27 points below
+  DEQL (SE 0.43), as LST is below EASE there. As descriptions, with no claim planned: the gains over DEQL are smaller
+  than those over EASE on every dataset (the two were not tested against each other); LST on the lists of DEQL shows
+  no detectable difference from LST on the lists of EASE on three datasets and is above it on Gowalla (+0.33, SE 0.07)
+  and Yelp2018 (+0.12, SE 0.05), where DEQL alone is the more accurate first stage. DEQL was the only other first
+  stage that was run, and it is a closed-form linear model close to EASE; no ablation and no analysis of the weights
+  was repeated on its lists. The model of the paper stays LST on the shortlists of EASE, and no other number changes.
+  The result files of these runs (`results/lsr/first/`) keep the array names of the program that wrote them: the
+  arrays that are named after EASE (`test_ease`, `eval_ease`, and the two with `_samp`) hold the rank under DEQL.
 
 `tables/lst/numbers.txt` holds every one of these numbers with the file it comes from, and `python lst_tables.py`
 writes it again from the saved result files.
@@ -312,7 +311,7 @@ The commands of all other runs are in [NOTES.md](NOTES.md).
 The settings of LST were fixed on development data before LST was run on any test item, and they are the same
 for every dataset. The six-feature re-ranker came first: LST was designed after the test results of that
 re-ranker on MovieLens-1M, Pinterest-20 and Gowalla were known. Amazon Beauty and Yelp2018 were added afterward,
-and their test items were read once, after the design was fixed. The comparison re-rankers, the two controls,
+and their test items were first read after the design was fixed. The comparison re-rankers, the two controls,
 the runs of the variants on the test item and the three closed-form baselines were added after the first test
 results of LST were known. Before any of the re-rankers or variants was run on a test item, the condition for
 the claim about the design was written down. It was judged on fold seed 0. Afterward the re-rankers, the controls
