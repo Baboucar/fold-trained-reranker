@@ -1,0 +1,3 @@
+first stage: DEQL with the setting selected for DEQL alone: p 0.5, lam 300, b 1.5, zero diagonal in its own solution: False; the diagonal of the matrix is set to zero for the lists
+yelp2018: 31668 users, 38048 items, 1498070 training pairs; EASE lam 300; folds random; seed 0; dev target: val
+selfcheck: shortlists, link tokens and all other inputs identical under different test targets: True; validation item absent from every test shortlist: True; training items absent from the test shortlists: True

@@ -1,0 +1,9 @@
+first stage: DEQL with the setting selected for DEQL alone: p 0.5, lam 30, b 0.75, zero diagonal in its own solution: False; the diagonal of the matrix is set to zero for the lists
+gowalla: 29858 users, 40981 items, 967654 training pairs; EASE lam 30; folds random; seed 2; dev target: val
+evaluation world ready: target in the shortlist of 50: 37.5%; EASE HR@10 18.82; 269s
+fold 0: 10676 lists; fold EASE HR@10 of the removed item 17.46; 785s
+fold 1: 10647 lists; fold EASE HR@10 of the removed item 17.61; 1032s
+fold 2: 10717 lists; fold EASE HR@10 of the removed item 17.70; 1387s
+fold 3: 10709 lists; fold EASE HR@10 of the removed item 17.64; 1766s
+fold 4: 10837 lists; fold EASE HR@10 of the removed item 17.92; 2135s
+done 2135s

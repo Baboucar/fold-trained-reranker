@@ -1,0 +1,9 @@
+first stage: DEQL with the setting selected for DEQL alone: p 0.5, lam 100, b 0.25, zero diagonal in its own solution: False; the diagonal of the matrix is set to zero for the lists
+ml-1m: 6040 users, 3706 items, 988129 training pairs; EASE lam 100; folds recent; seed 2; dev target: val
+evaluation world ready: target in the shortlist of 50: 51.5%; EASE HR@10 26.27; 50s
+fold 0: 1895 lists; fold EASE HR@10 of the removed item 9.98; 109s
+fold 1: 2097 lists; fold EASE HR@10 of the removed item 11.32; 124s
+fold 2: 2216 lists; fold EASE HR@10 of the removed item 12.20; 139s
+fold 3: 2363 lists; fold EASE HR@10 of the removed item 14.19; 154s
+fold 4: 2466 lists; fold EASE HR@10 of the removed item 15.56; 171s
+done 171s

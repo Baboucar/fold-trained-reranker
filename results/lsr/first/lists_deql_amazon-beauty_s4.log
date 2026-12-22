@@ -1,0 +1,9 @@
+first stage: DEQL with the setting selected for DEQL alone: p 0.5, lam 100, b 0.25, zero diagonal in its own solution: True; the diagonal of the matrix is set to zero for the lists
+amazon-beauty: 22363 users, 12101 items, 153776 training pairs; EASE lam 100; folds recent; seed 4; dev target: val
+evaluation world ready: target in the shortlist of 50: 20.1%; EASE HR@10 11.36; 33s
+fold 0: 1158 lists; fold EASE HR@10 of the removed item 8.14; 80s
+fold 1: 1388 lists; fold EASE HR@10 of the removed item 10.36; 97s
+fold 2: 1475 lists; fold EASE HR@10 of the removed item 11.54; 114s
+fold 3: 1502 lists; fold EASE HR@10 of the removed item 12.41; 131s
+fold 4: 1616 lists; fold EASE HR@10 of the removed item 13.11; 147s
+done 147s
